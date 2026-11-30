@@ -233,7 +233,7 @@ export default function ProjectDetails() {
 
               <div className="project-details-info">
                 <div>
-                  <span>Project Category</span>
+                  <span>Nature Involvement</span>
                   <strong>{project.category}</strong>
                 </div>
 
