@@ -198,15 +198,9 @@ app.get("/uploads/models/:filename", async (req, res, next) => {
   }
 });
 
-// Health check endpoint
+// Health check endpoint for external uptime monitoring
 app.get("/health", (req, res) => {
-  const dbReady = mongoose.connection.readyState === 1;
-  res.status(dbReady ? 200 : 503).json({
-    status: dbReady ? "ok" : "unhealthy",
-    dbReady,
-    timestamp: new Date().toISOString(),
-    service: "RCC Infrastructure Backend",
-  });
+  res.status(200).json({ status: "UP" });
 });
 
 // Detailed uptime & server metrics check

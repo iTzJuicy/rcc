@@ -132,12 +132,11 @@ describe("Backend API security, RBAC, empty DB states, enquiries, and uploads", 
     delete process.env.TURNSTILE_SECRET_KEY;
   });
 
-  it("reports an unavailable database in /health status and HTTP response", async () => {
+  it("keeps /health available when the database is unavailable", async () => {
     Object.defineProperty(mongoose.connection, "readyState", { value: 0, configurable: true });
     const res = await request(app).get("/health");
-    assert.equal(res.status, 503);
-    assert.equal(res.body.status, "unhealthy");
-    assert.equal(res.body.dbReady, false);
+    assert.equal(res.status, 200);
+    assert.deepEqual(res.body, { status: "UP" });
 
     const uptime = await request(app).get("/api/uptime");
     assert.equal(uptime.status, 503);
@@ -145,11 +144,10 @@ describe("Backend API security, RBAC, empty DB states, enquiries, and uploads", 
     assert.equal(uptime.body.database.status, "disconnected");
   });
 
-  it("responds healthy when /health has a ready database connection", async () => {
+  it("returns the monitoring response when the database is ready", async () => {
     const res = await request(app).get("/health");
     assert.equal(res.status, 200);
-    assert.equal(res.body.status, "ok");
-    assert.equal(res.body.dbReady, true);
+    assert.deepEqual(res.body, { status: "UP" });
   });
 
   it("rejects untrusted Origin headers with 403", async () => {
