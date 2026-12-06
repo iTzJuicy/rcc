@@ -4,9 +4,22 @@ import Container from "../../common/Container";
 import Icon from "../../common/Icon";
 import api from "../../../services/api";
 import useReveal from "../../../hooks/useReveal";
+import { useSiteContent } from "../../../hooks/useSiteContent";
 
 const preferredFilterOrder = ["Residential", "Commercial", "Renovation", "Construction"];
 const projectStatusOrder = { upcoming: 0, planned: 0, ongoing: 1, completed: 2 };
+
+function renderFeaturedTitle(text) {
+  const lines = String(text || "").split("\n").filter(Boolean);
+  if (lines.length === 0) return null;
+  const accentStart = Math.max(1, lines.length - 2);
+  return lines.map((line, idx) => (
+    <span key={idx}>
+      {idx >= accentStart ? <span>{line}</span> : line}
+      {idx < lines.length - 1 && <br />}
+    </span>
+  ));
+}
 
 export default function FeaturedProjects() {
   const [projectList, setProjectList] = useState([]);
@@ -16,6 +29,15 @@ export default function FeaturedProjects() {
   const [filterChanging, setFilterChanging] = useState(false);
   const { ref, isVisible } = useReveal();
   const sliderRef = useRef(null);
+  const { content } = useSiteContent();
+  const homeContent = content?.home || {};
+
+  const sectionEyebrow = homeContent.featuredProjectsEyebrow || "Featured Projects";
+  const sectionTitle =
+    homeContent.featuredProjectsTitle || "Real\nProjects.\nStronger\nCommunities.";
+  const sectionDescription =
+    homeContent.featuredProjectsDescription ||
+    "A showcase of our commitment to quality and excellence across residential, commercial and infrastructure development in Mangaluru.";
 
   useEffect(() => {
     let active = true;
@@ -104,23 +126,16 @@ export default function FeaturedProjects() {
       <Container className="featured-projects-container">
         <div className="featured-projects-intro">
           <p className="eyebrow">
-            Featured Projects
+            {sectionEyebrow}
             <span className="featured-projects-eyebrow-line" />
           </p>
 
           <h2 className="featured-projects-title">
-            Real
-            <br />
-            Projects.
-            <br />
-            <span>Stronger</span>
-            <br />
-            <span>Communities.</span>
+            {renderFeaturedTitle(sectionTitle)}
           </h2>
 
           <p className="featured-projects-description">
-            A showcase of our commitment to quality and excellence across
-            residential, commercial and infrastructure development in Mangaluru.
+            {sectionDescription}
           </p>
 
           <Link to="/projects" className="featured-projects-all">

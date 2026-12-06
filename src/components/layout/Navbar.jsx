@@ -3,6 +3,20 @@ import { NavLink, Link, useLocation } from "react-router-dom";
 import Icon from "../common/Icon";
 import { useSiteSettings } from "../../context/SiteSettingsContext";
 
+const routePrefetchers = {
+  "/about": () => import("../../pages/About/About"),
+  "/services": () => import("../../pages/Services/Services"),
+  "/projects": () => import("../../pages/Projects/Projects"),
+  "/expertise": () => import("../../pages/Expertise/Expertise"),
+  "/process": () => import("../../pages/Process/Process"),
+  "/contact": () => import("../../pages/Contact/Contact"),
+};
+
+function prefetchRoute(path) {
+  const loader = routePrefetchers[path];
+  if (loader) loader().catch(() => {});
+}
+
 const navLinks = [
   { label: "Home", to: "/", end: true },
   { label: "About Us", to: "/about" },
@@ -87,6 +101,8 @@ export default function Navbar() {
               to={link.to}
               end={link.end}
               onClick={closeMenu}
+              onMouseEnter={() => prefetchRoute(link.to)}
+              onFocus={() => prefetchRoute(link.to)}
               tabIndex={
                 !menuOpen && window.innerWidth <= 1100 ? -1 : undefined
               }

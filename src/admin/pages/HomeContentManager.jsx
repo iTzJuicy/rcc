@@ -10,6 +10,19 @@ export default function HomeContentManager() {
     heroButtonText: "",
     aboutTitle: "",
     aboutDescription: "",
+    servicesEyebrow: "",
+    servicesTitle: "",
+    servicesDescription: "",
+    featuredProjectsEyebrow: "",
+    featuredProjectsTitle: "",
+    featuredProjectsDescription: "",
+    whyChooseEyebrow: "",
+    whyChooseTitle: "",
+    whyChooseDescription: "",
+    whyChooseButtonText: "",
+    processEyebrow: "",
+    processTitle: "",
+    processDescription: "",
   });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -26,6 +39,19 @@ export default function HomeContentManager() {
             heroButtonText: res.data.heroButtonText || "",
             aboutTitle: res.data.aboutTitle || "",
             aboutDescription: res.data.aboutDescription || "",
+            servicesEyebrow: res.data.servicesEyebrow || "",
+            servicesTitle: res.data.servicesTitle || "",
+            servicesDescription: res.data.servicesDescription || "",
+            featuredProjectsEyebrow: res.data.featuredProjectsEyebrow || "",
+            featuredProjectsTitle: res.data.featuredProjectsTitle || "",
+            featuredProjectsDescription: res.data.featuredProjectsDescription || "",
+            whyChooseEyebrow: res.data.whyChooseEyebrow || "",
+            whyChooseTitle: res.data.whyChooseTitle || "",
+            whyChooseDescription: res.data.whyChooseDescription || "",
+            whyChooseButtonText: res.data.whyChooseButtonText || "",
+            processEyebrow: res.data.processEyebrow || "",
+            processTitle: res.data.processTitle || "",
+            processDescription: res.data.processDescription || "",
           });
         }
       } catch (err) {
@@ -187,6 +213,98 @@ export default function HomeContentManager() {
                 required
               />
               <CharCounter current={form.aboutDescription.length} max={300} />
+            </div>
+          </div>
+        </div>
+
+        {/* SERVICES & FEATURED PROJECTS HEADINGS */}
+        <div className="admin-card">
+          <div className="admin-card-header">
+            <div>
+              <h3>Services & Featured Projects Intro</h3>
+              <p className="admin-card-subtitle">
+                Section headings and summaries shown beside your Services and Featured Projects sliders.
+              </p>
+            </div>
+          </div>
+          <div className="admin-card-body">
+            <div className="admin-grid-2-col">
+              <div className="admin-form-group">
+                <label htmlFor="servicesEyebrow">Services Eyebrow</label>
+                <input id="servicesEyebrow" name="servicesEyebrow" type="text" value={form.servicesEyebrow} onChange={handleChange} maxLength={40} />
+              </div>
+              <div className="admin-form-group">
+                <label htmlFor="featuredProjectsEyebrow">Featured Projects Eyebrow</label>
+                <input id="featuredProjectsEyebrow" name="featuredProjectsEyebrow" type="text" value={form.featuredProjectsEyebrow} onChange={handleChange} maxLength={40} />
+              </div>
+            </div>
+            <div className="admin-grid-2-col">
+              <div className="admin-form-group">
+                <label htmlFor="servicesTitle">Services Heading</label>
+                <textarea id="servicesTitle" name="servicesTitle" rows={3} value={form.servicesTitle} onChange={handleChange} maxLength={80} />
+              </div>
+              <div className="admin-form-group">
+                <label htmlFor="featuredProjectsTitle">Featured Projects Heading</label>
+                <textarea id="featuredProjectsTitle" name="featuredProjectsTitle" rows={3} value={form.featuredProjectsTitle} onChange={handleChange} maxLength={80} />
+              </div>
+            </div>
+            <div className="admin-grid-2-col">
+              <div className="admin-form-group">
+                <label htmlFor="servicesDescription">Services Description</label>
+                <textarea id="servicesDescription" name="servicesDescription" rows={3} value={form.servicesDescription} onChange={handleChange} maxLength={240} />
+              </div>
+              <div className="admin-form-group">
+                <label htmlFor="featuredProjectsDescription">Featured Projects Description</label>
+                <textarea id="featuredProjectsDescription" name="featuredProjectsDescription" rows={3} value={form.featuredProjectsDescription} onChange={handleChange} maxLength={240} />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* WHY CHOOSE RCC & PROCESS PREVIEW */}
+        <div className="admin-card">
+          <div className="admin-card-header">
+            <div>
+              <h3>Why Choose RCC & Process Sections</h3>
+              <p className="admin-card-subtitle">
+                Customize the Why Choose RCC and Process Preview headings on the home page.
+              </p>
+            </div>
+          </div>
+          <div className="admin-card-body">
+            <div className="admin-grid-2-col">
+              <div className="admin-form-group">
+                <label htmlFor="whyChooseEyebrow">Why Choose Eyebrow</label>
+                <input id="whyChooseEyebrow" name="whyChooseEyebrow" type="text" value={form.whyChooseEyebrow} onChange={handleChange} maxLength={40} />
+              </div>
+              <div className="admin-form-group">
+                <label htmlFor="whyChooseButtonText">Why Choose Button Text</label>
+                <input id="whyChooseButtonText" name="whyChooseButtonText" type="text" value={form.whyChooseButtonText} onChange={handleChange} maxLength={25} />
+              </div>
+            </div>
+            <div className="admin-grid-2-col">
+              <div className="admin-form-group">
+                <label htmlFor="whyChooseTitle">Why Choose Heading</label>
+                <textarea id="whyChooseTitle" name="whyChooseTitle" rows={3} value={form.whyChooseTitle} onChange={handleChange} maxLength={80} />
+              </div>
+              <div className="admin-form-group">
+                <label htmlFor="whyChooseDescription">Why Choose Description</label>
+                <textarea id="whyChooseDescription" name="whyChooseDescription" rows={3} value={form.whyChooseDescription} onChange={handleChange} maxLength={240} />
+              </div>
+            </div>
+            <div className="admin-grid-2-col">
+              <div className="admin-form-group">
+                <label htmlFor="processEyebrow">Process Eyebrow</label>
+                <input id="processEyebrow" name="processEyebrow" type="text" value={form.processEyebrow} onChange={handleChange} maxLength={40} />
+              </div>
+              <div className="admin-form-group">
+                <label htmlFor="processTitle">Process Heading</label>
+                <textarea id="processTitle" name="processTitle" rows={2} value={form.processTitle} onChange={handleChange} maxLength={80} />
+              </div>
+            </div>
+            <div className="admin-form-group">
+              <label htmlFor="processDescription">Process Description</label>
+              <textarea id="processDescription" name="processDescription" rows={2} value={form.processDescription} onChange={handleChange} maxLength={240} />
             </div>
           </div>
         </div>

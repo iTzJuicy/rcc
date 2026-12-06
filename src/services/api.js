@@ -50,46 +50,125 @@ function normalizeMediaRecord(record) {
   return normalized;
 }
 
-async function request(endpoint, options = {}) {
-  const url = `${API_BASE}${endpoint}`;
-  const { responseType, timeoutMs = REQUEST_TIMEOUT_MS, ...fetchOptions } = options;
-  const headers = {
-    "Content-Type": "application/json",
-    ...fetchOptions.headers,
-  };
-  // If sending FormData (file uploads), let the browser set Content-Type with boundary
-  if (fetchOptions.body instanceof FormData) {
-    delete headers["Content-Type"];
+const PUBLIC_CACHE_PREFIX = "rcc_pub_cache_v1:";
+const PUBLIC_CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes
+const inflightGets = new Map();
+
+function readPublicCache(endpoint) {
+  try {
+    const raw = localStorage.getItem(`${PUBLIC_CACHE_PREFIX}${endpoint}`);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object") return null;
+    return parsed;
+  } catch {
+    return null;
   }
+}
 
-  const config = {
-    credentials: "include",
-    ...fetchOptions,
-    headers,
-  };
+function writePublicCache(endpoint, data) {
+  try {
+    localStorage.setItem(
+      `${PUBLIC_CACHE_PREFIX}${endpoint}`,
+      JSON.stringify({ ts: Date.now(), data })
+    );
+  } catch {
+    // Ignore quota / private browsing errors
+  }
+}
 
-  const response = await fetchWithRetry(url, config, timeoutMs);
+function clearPublicCache() {
+  try {
+    const keys = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith(PUBLIC_CACHE_PREFIX)) keys.push(k);
+    }
+    keys.forEach((k) => localStorage.removeItem(k));
+  } catch {
+    // Ignore storage errors
+  }
+}
 
-  if (response.status === 401 && endpoint.startsWith("/admin")) {
-    localStorage.removeItem("rcc_admin_user");
-    if (window.location.pathname.startsWith("/admin") && window.location.pathname !== "/admin/login") {
-      window.dispatchEvent(new Event("rcc:session-expired"));
+async function request(endpoint, options = {}) {
+  const method = (options.method || "GET").toUpperCase();
+  const isPublicGet = method === "GET" && endpoint.startsWith("/public/") && !options.responseType;
+
+  // Return fresh cached response immediately for /public/ GET endpoints (< 5 min)
+  // while deduplicating in-flight network requests
+  if (isPublicGet) {
+    const cached = readPublicCache(endpoint);
+    if (cached && Date.now() - cached.ts < PUBLIC_CACHE_TTL_MS) {
+      return cached.data;
+    }
+    if (inflightGets.has(endpoint)) {
+      return inflightGets.get(endpoint);
     }
   }
 
-  const data =
-    responseType === "blob" && response.ok
-      ? await response.blob()
-      : await response.json().catch(() => ({}));
+  const execRequest = async () => {
+    const url = `${API_BASE}${endpoint}`;
+    const { responseType, timeoutMs = REQUEST_TIMEOUT_MS, ...fetchOptions } = options;
+    const headers = {
+      "Content-Type": "application/json",
+      ...fetchOptions.headers,
+    };
+    if (fetchOptions.body instanceof FormData) {
+      delete headers["Content-Type"];
+    }
 
-  if (!response.ok) {
-    const error = new Error(data.message || `Request failed with status ${response.status}`);
-    error.status = response.status;
-    error.data = data;
-    throw error;
+    const config = {
+      credentials: "include",
+      ...fetchOptions,
+      headers,
+    };
+
+    try {
+      const response = await fetchWithRetry(url, config, timeoutMs);
+
+      if (response.status === 401 && endpoint.startsWith("/admin")) {
+        localStorage.removeItem("rcc_admin_user");
+        if (window.location.pathname.startsWith("/admin") && window.location.pathname !== "/admin/login") {
+          window.dispatchEvent(new Event("rcc:session-expired"));
+        }
+      }
+
+      const data =
+        responseType === "blob" && response.ok
+          ? await response.blob()
+          : await response.json().catch(() => ({}));
+
+      if (!response.ok) {
+        const error = new Error(data.message || `Request failed with status ${response.status}`);
+        error.status = response.status;
+        error.data = data;
+        throw error;
+      }
+
+      if (isPublicGet) {
+        writePublicCache(endpoint, data);
+      } else if (endpoint.startsWith("/admin") && ["POST", "PUT", "PATCH", "DELETE"].includes(method)) {
+        clearPublicCache();
+      }
+
+      return data;
+    } catch (error) {
+      // If network/cold-start fails on a public GET, serve stale cache if available
+      if (isPublicGet) {
+        const stale = readPublicCache(endpoint);
+        if (stale?.data) return stale.data;
+      }
+      throw error;
+    }
+  };
+
+  if (isPublicGet) {
+    const promise = execRequest().finally(() => inflightGets.delete(endpoint));
+    inflightGets.set(endpoint, promise);
+    return promise;
   }
 
-  return data;
+  return execRequest();
 }
 
 export const api = {

@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { useNavigate, Navigate } from "react-router-dom";
+import "@fortawesome/fontawesome-free/css/all.min.css";
+import "../../styles/admin.css";
 import { useAuth } from "../../context/AuthContext";
 import Icon from "../../components/common/Icon";
 import SEO from "../../components/common/SEO";

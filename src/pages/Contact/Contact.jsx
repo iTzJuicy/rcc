@@ -8,6 +8,30 @@ import api from "../../services/api";
 import { useSiteSettings } from "../../context/SiteSettingsContext";
 import "../../styles/contact.css";
 
+function buildWhatsAppHref(rawValue, prefillText = "") {
+  const value = String(rawValue || "").trim();
+  if (!value) return "";
+
+  let baseUrl = "";
+  if (/^https?:\/\//i.test(value)) {
+    baseUrl = value;
+  } else {
+    const digits = value.replace(/[^0-9]/g, "");
+    if (!digits) return "";
+    baseUrl = `https://wa.me/${digits}`;
+  }
+
+  if (!prefillText) return baseUrl;
+  try {
+    const parsed = new URL(baseUrl);
+    parsed.searchParams.set("text", prefillText);
+    return parsed.toString();
+  } catch {
+    const sep = baseUrl.includes("?") ? "&" : "?";
+    return `${baseUrl}${sep}text=${encodeURIComponent(prefillText)}`;
+  }
+}
+
 export default function Contact() {
   const navigate = useNavigate();
   const settings = useSiteSettings();
@@ -16,7 +40,9 @@ export default function Contact() {
   const phoneClean = phone.replace(/[^0-9+]/g, "");
   const email = settings.email || "";
   const address = settings.address || "Mangaluru, Karnataka, India";
-  const whatsappUrl = settings.socialLinks?.whatsapp || "";
+  const rawWhatsapp = settings.socialLinks?.whatsapp || "";
+  const whatsappUrl = buildWhatsAppHref(rawWhatsapp);
+  const showLocationMap = settings.showLocationMap !== false;
   const mapEmbedUrl =
     settings.mapEmbedUrl ||
     "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d124442.27439162986!2d74.78201948956942!3d12.922983196901844!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3ba35a4c37bf488f%3A0x827bbc7a74fcfe15!2sMangaluru%2C%20Karnataka!5e0!3m2!1sen!2sin!4v1700000000000!5m2!1sen!2sin";
@@ -79,6 +105,25 @@ export default function Contact() {
     }
   };
 
+  const handleWhatsAppMessage = () => {
+    if (!rawWhatsapp) return;
+    const lines = [];
+    if (formData.name.trim()) lines.push(`Name: ${formData.name.trim()}`);
+    if (formData.email.trim()) lines.push(`Email: ${formData.email.trim()}`);
+    if (formData.phone.trim()) lines.push(`Phone: ${formData.phone.trim()}`);
+    if (formData.subject.trim()) lines.push(`Subject: ${formData.subject.trim()}`);
+    if (formData.message.trim()) lines.push(`Message: ${formData.message.trim()}`);
+
+    const text =
+      lines.length > 0
+        ? `Hello, I would like to connect regarding:\n${lines.join("\n")}`
+        : "Hello, I would like to discuss a construction project.";
+    const href = buildWhatsAppHref(rawWhatsapp, text);
+    if (href) {
+      window.open(href, "_blank", "noopener,noreferrer");
+    }
+  };
+
   return (
     <main className="contact-page">
       <SEO
@@ -88,6 +133,7 @@ export default function Contact() {
 
       {/* Page Hero */}
       <PageHero
+        pageKey="contact"
         eyebrow="Let's Connect"
         title="Contact Us"
         description="Tell us about your project. We'd love to hear your ideas and discuss how we can help."
@@ -281,14 +327,27 @@ export default function Contact() {
                   />
                 </div>
 
-                <button
-                  type="submit"
-                  className="btn contact-form-submit"
-                  disabled={submitting}
-                >
-                  {submitting ? "Sending..." : "Send Enquiry"}
-                  <Icon name="arrowUpRight" size={18} />
-                </button>
+                <div className="contact-form-actions">
+                  <button
+                    type="submit"
+                    className="btn contact-form-submit"
+                    disabled={submitting}
+                  >
+                    {submitting ? "Sending..." : "Send Enquiry"}
+                    <Icon name="arrowUpRight" size={18} />
+                  </button>
+
+                  {whatsappUrl && (
+                    <button
+                      type="button"
+                      className="contact-whatsapp-submit"
+                      onClick={handleWhatsAppMessage}
+                    >
+                      <Icon name="whatsapp" size={18} />
+                      <span>Message on WhatsApp</span>
+                    </button>
+                  )}
+                </div>
 
                 <p className="contact-form-note">
                   Submitting directly sends your message to our project
@@ -300,34 +359,36 @@ export default function Contact() {
         </Container>
       </section>
 
-      {/* Map Section */}
-      <section className="section contact-map-section">
-        <Container>
-          <div className="contact-map-header">
-            <p className="eyebrow">Our Location</p>
-            <h2 className="heading">
-              Find Us in <span className="text-red">Mangalore.</span>
-            </h2>
-            <p className="contact-page-description">
-              Conveniently located to serve projects across Mangalore and the
-              coastal Karnataka region.
-            </p>
-          </div>
+      {/* Map Section (Toggleable from Site Settings) */}
+      {showLocationMap && mapEmbedUrl && (
+        <section className="section contact-map-section">
+          <Container>
+            <div className="contact-map-header">
+              <p className="eyebrow">Our Location</p>
+              <h2 className="heading">
+                Find Us in <span className="text-red">Mangalore.</span>
+              </h2>
+              <p className="contact-page-description">
+                Conveniently located to serve projects across Mangalore and the
+                coastal Karnataka region.
+              </p>
+            </div>
 
-          <div className="contact-map-frame">
-            <iframe
-              title="RCC Infrastructure Location Map"
-              src={mapEmbedUrl}
-              width="100%"
-              height="450"
-              style={{ border: 0, borderRadius: "6px" }}
-              allowFullScreen=""
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
-            />
-          </div>
-        </Container>
-      </section>
+            <div className="contact-map-frame">
+              <iframe
+                title="RCC Infrastructure Location Map"
+                src={mapEmbedUrl}
+                width="100%"
+                height="450"
+                style={{ border: 0, borderRadius: "6px" }}
+                allowFullScreen=""
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+              />
+            </div>
+          </Container>
+        </section>
+      )}
     </main>
   );
 }

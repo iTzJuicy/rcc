@@ -214,12 +214,13 @@ app.get("/sitemap.xml", (req, res) => {
 app.use(notFoundHandler);
 app.use(globalErrorHandler);
 
-// Ensure DB connects before accepting traffic
+// Bind HTTP port immediately so Render health checks / cold starts respond faster
+// while MongoDB connects concurrently.
 async function start() {
-  await connectDB();
   app.listen(PORT, () => {
     console.log(`[Server] RCC Infrastructure API running on http://localhost:${PORT}`);
   });
+  await connectDB();
 }
 
 start().catch((err) => {

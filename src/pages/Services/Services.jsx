@@ -1,6 +1,7 @@
 
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import "../../styles/services.css";
 
 import PageHero from "../../components/common/PageHero";
 import Container from "../../components/common/Container";

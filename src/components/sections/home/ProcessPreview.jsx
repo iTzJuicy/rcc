@@ -3,8 +3,9 @@ import { Link } from "react-router-dom";
 import Container from "../../common/Container";
 import Icon from "../../common/Icon";
 import useReveal from "../../../hooks/useReveal";
+import { useSiteContent } from "../../../hooks/useSiteContent";
 
-const processSteps = [
+const defaultProcessSteps = [
   {
     number: "01",
     title: "Consultation",
@@ -27,30 +28,54 @@ const processSteps = [
   },
 ];
 
+function renderLines(text) {
+  const lines = String(text || "").split("\n");
+  return lines.map((line, idx) => (
+    <span key={idx}>
+      {line}
+      {idx < lines.length - 1 && <br />}
+    </span>
+  ));
+}
+
 export default function ProcessPreview() {
   const { ref, isVisible } = useReveal();
+  const { content } = useSiteContent();
+  const homeContent = content?.home || {};
+  const dynamicSteps = Array.isArray(content?.process?.steps) ? content.process.steps : [];
+
+  const eyebrow = homeContent.processEyebrow || "Our Process";
+  const title = homeContent.processTitle || "From Vision\nto Reality.";
+  const description =
+    homeContent.processDescription ||
+    "We follow a structured and transparent process to ensure quality construction and timely delivery in every project we undertake.";
+
+  const processSteps =
+    dynamicSteps.length > 0
+      ? dynamicSteps.slice(0, 4).map((step, idx) => ({
+          number: String(idx + 1).padStart(2, "0"),
+          title: step.title || defaultProcessSteps[idx]?.title || "",
+          description: step.summary || step.description || defaultProcessSteps[idx]?.description || "",
+        }))
+      : defaultProcessSteps;
+
   return (
     <section ref={ref} className={`process-preview ${isVisible ? "is-visible" : ""}`} id="process">
       <Container className="process-preview-container">
         <div className="process-preview-header">
           <div className="process-preview-heading">
             <p className="eyebrow">
-              Our Process
+              {eyebrow}
               <span className="process-eyebrow-line" />
             </p>
 
             <h2 className="process-preview-title">
-              From Vision
-              <br />
-              to Reality.
+              {renderLines(title)}
             </h2>
           </div>
 
           <div className="process-preview-summary">
-            <p>
-              We follow a structured and transparent process to ensure quality
-              construction and timely delivery in every project we undertake.
-            </p>
+            <p>{description}</p>
           </div>
 
           <Link to="/process" className="process-preview-button">

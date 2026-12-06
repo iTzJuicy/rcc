@@ -9,15 +9,18 @@ import { getPublicSettings } from "../controllers/settingController.js";
 import { getSitemapXml } from "../controllers/sitemapController.js";
 import { getContentByKey, getAllPublicContent } from "../controllers/contentController.js";
 import { publicFormLimiter } from "../middleware/rateLimiter.js";
+import { publicCacheMiddleware } from "../utils/publicCache.js";
 
 const router = express.Router();
 
 router.use((req, res, next) => {
   if (req.method === "GET") {
-    res.setHeader("Cache-Control", "public, max-age=60, s-maxage=60, stale-while-revalidate=300");
+    res.setHeader("Cache-Control", "public, max-age=60, s-maxage=120, stale-while-revalidate=300");
   }
   next();
 });
+
+router.use(publicCacheMiddleware(60 * 1000));
 
 router.get("/content", getAllPublicContent);
 router.get("/content/:key", getContentByKey);

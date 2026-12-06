@@ -13,6 +13,7 @@ export default function PrivacyPolicy() {
         description="Read RCC Infrastructure's privacy policy. Learn how we collect, protect, and handle your data and enquiry information."
       />
       <PageHero
+        pageKey="privacy"
         eyebrow="Legal & Transparency"
         title="Privacy Policy"
         description="We respect your privacy and are committed to protecting personal data collected through our website and services."

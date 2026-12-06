@@ -5,12 +5,32 @@ import Icon from "../../common/Icon";
 import ServiceCard from "../shared/ServiceCard";
 import api from "../../../services/api";
 import useReveal from "../../../hooks/useReveal";
+import { useSiteContent } from "../../../hooks/useSiteContent";
+
+function renderLines(text) {
+  const lines = String(text || "").split("\n");
+  return lines.map((line, idx) => (
+    <span key={idx}>
+      {line}
+      {idx < lines.length - 1 && <br />}
+    </span>
+  ));
+}
 
 export default function ServicesPreview() {
   const [servicesList, setServicesList] = useState([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
   const { ref, isVisible } = useReveal();
+  const { content } = useSiteContent();
+  const homeContent = content?.home || {};
+
+  const eyebrow = homeContent.servicesEyebrow || "Our Services";
+  const title =
+    homeContent.servicesTitle || "Comprehensive\nConstruction &\nDevelopment Solutions.";
+  const description =
+    homeContent.servicesDescription ||
+    "From residential spaces to large-scale infrastructure, we deliver end-to-end construction solutions with expertise, innovation and reliability.";
 
   useEffect(() => {
     async function load() {
@@ -34,22 +54,16 @@ export default function ServicesPreview() {
       <Container className="services-preview-container">
         <div className="services-preview-intro reveal-item">
           <p className="eyebrow">
-            Our Services
+            {eyebrow}
             <span className="services-eyebrow-line" />
           </p>
 
           <h2 className="services-preview-title">
-            Comprehensive
-            <br />
-            Construction &
-            <br />
-            Development Solutions.
+            {renderLines(title)}
           </h2>
 
           <p className="services-preview-description">
-            From residential spaces to large-scale infrastructure, we deliver
-            end-to-end construction solutions with expertise, innovation and
-            reliability.
+            {description}
           </p>
 
           <Link to="/services" className="services-view-all reveal-item">

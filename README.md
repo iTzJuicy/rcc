@@ -113,6 +113,28 @@ Preview the production build:
 npm run preview
 ```
 
+## Docker
+
+Run the frontend and backend API with Docker Compose, using MongoDB Atlas for the database. If you do not already have a backend environment file, create one:
+
+```bash
+cp -n backend/.env.example backend/.env
+```
+
+In `backend/.env`, set `MONGO_URI` to your Atlas connection string and replace the placeholder `JWT_SECRET` with a long, unique secret. Ensure your Atlas database user is configured and your machine's public IP is allowed in Atlas Network Access. URL-encode special characters in the database username or password.
+
+Then start the stack:
+
+```bash
+docker compose up --build
+```
+
+Open `http://localhost:8080`; the API is available at `http://localhost:5000`. Stop the stack with `Ctrl+C`. The backend connects to Atlas using `MONGO_URI` from `backend/.env`.
+
+Keep `backend/.env` private and configure production authentication, secrets, and deployment settings before production use.
+
+To run only the frontend image, build the default target with `VITE_API_BASE_URL` set to the URL of your separately hosted backend; that URL is embedded in the frontend at build time.
+
 ## Project Structure
 
 ```text

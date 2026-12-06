@@ -31,7 +31,7 @@ export default function Dashboard() {
       await api.adminUpdateEnquiryStatus(enquiryId, newStatus);
       loadDashboard();
     } catch (err) {
-      alert("Failed to update status: " + err.message);
+      setError("Failed to update status: " + err.message);
     }
   };
 

@@ -105,7 +105,7 @@ export default function UsersManager() {
 
   const handleDelete = async (id, name) => {
     if (String(currentUser?._id || currentUser?.id) === String(id)) {
-      alert("You cannot delete your own logged-in account.");
+      setAlert({ type: "error", text: "You cannot delete your own logged-in account." });
       return;
     }
 

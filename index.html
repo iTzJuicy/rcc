@@ -32,8 +32,25 @@
 
     <link rel="icon" type="image/webp" href="/images/logo.webp" />
 
-    <!-- Performance Preloads -->
-    <link rel="preload" as="image" href="/images/hero.webp" type="image/webp" fetchpriority="high" />
+    <!-- Performance Preconnects & Responsive LCP Preloads -->
+    <link rel="preconnect" href="https://rcc-gwef.onrender.com" crossorigin />
+    <link rel="dns-prefetch" href="https://res.cloudinary.com" />
+    <link
+      rel="preload"
+      as="image"
+      href="/images/hero_mobile.webp"
+      type="image/webp"
+      media="(max-width: 820px)"
+      fetchpriority="high"
+    />
+    <link
+      rel="preload"
+      as="image"
+      href="/images/hero.webp"
+      type="image/webp"
+      media="(min-width: 821px)"
+      fetchpriority="high"
+    />
 
   </head>
 

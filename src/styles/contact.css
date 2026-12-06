@@ -313,6 +313,14 @@
    SUBMIT BUTTON
 ========================================= */
 
+.contact-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 3px;
+}
+
 .contact-form-submit {
   display: inline-flex;
   width: fit-content;
@@ -321,7 +329,6 @@
   justify-content: center;
   gap: 14px;
   padding: 0 26px;
-  margin-top: 3px;
   border: 1px solid var(--red);
   border-radius: 50px;
   background: var(--red);
@@ -335,6 +342,34 @@
     border-color var(--transition-fast),
     color var(--transition-fast),
     transform var(--transition-fast);
+}
+
+.contact-whatsapp-submit {
+  display: inline-flex;
+  width: fit-content;
+  min-height: 50px;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 0 22px;
+  border: 1px solid #25d366;
+  border-radius: 50px;
+  background: #25d366;
+  color: #fff;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background var(--transition-fast),
+    border-color var(--transition-fast),
+    transform var(--transition-fast);
+}
+
+.contact-whatsapp-submit:hover {
+  transform: translateY(-2px);
+  border-color: #1da851;
+  background: #1da851;
 }
 
 .contact-form-submit svg {

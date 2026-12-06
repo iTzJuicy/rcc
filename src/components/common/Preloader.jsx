@@ -56,15 +56,28 @@ const PENTHOUSE = buildIsoTower(600, 225, 85, 85, 42, 2);
 
 export default function Preloader() {
   const settings = useSiteSettings();
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(() => {
+    try {
+      return !sessionStorage.getItem("rcc_intro_seen");
+    } catch {
+      return true;
+    }
+  });
   const [fading, setFading] = useState(false);
 
   const logoSrc = settings?.logoUrl || "/images/logo.webp";
 
   useEffect(() => {
+    if (!loading) return undefined;
+    try {
+      sessionStorage.setItem("rcc_intro_seen", "1");
+    } catch {
+      // Ignore storage restriction
+    }
+
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const holdDuration = prefersReducedMotion ? 250 : 2750;
-    const fadeDuration = prefersReducedMotion ? 200 : 550;
+    const holdDuration = prefersReducedMotion ? 100 : 500;
+    const fadeDuration = prefersReducedMotion ? 100 : 250;
 
     let closeTimer;
     const fadeTimer = window.setTimeout(() => {
@@ -76,7 +89,7 @@ export default function Preloader() {
       window.clearTimeout(fadeTimer);
       if (closeTimer) window.clearTimeout(closeTimer);
     };
-  }, []);
+  }, [loading]);
 
   if (!loading) return null;
 

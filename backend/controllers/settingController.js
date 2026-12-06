@@ -3,7 +3,7 @@ import { pickFields, pickSeo } from "../utils/pickFields.js";
 
 const SETTING_FIELDS = [
   "siteName", "tagline", "logo", "favicon", "phone", "email", "address",
-  "mapEmbedUrl", "heroHeadline", "heroSubtext", "heroButtonLabel",
+  "mapEmbedUrl", "showLocationMap", "heroHeadline", "heroSubtext", "heroButtonLabel",
   "contactCtaTitle", "contactCtaDescription",
 ];
 

@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import PageHero from "../../components/common/PageHero";
+import "../../styles/about.css";
 import Container from "../../components/common/Container";
 import Icon from "../../components/common/Icon";
 import ContactCTA from "../../components/sections/home/ContactCTA";

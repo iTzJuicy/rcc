@@ -1,16 +1,21 @@
 import PageHero from "../../components/common/PageHero";
 import Container from "../../components/common/Container";
 import SEO from "../../components/common/SEO";
+import { useSiteSettings } from "../../context/SiteSettingsContext";
 import ContactCTA from "../../components/sections/home/ContactCTA";
 
 export default function TermsConditions() {
+  const settings = useSiteSettings();
+  const siteName = settings?.siteName || "RCC Infrastructure";
+
   return (
     <>
       <SEO
         title="Terms & Conditions"
-        description="Terms and conditions governing the use of RCC Infrastructure's website, architectural consulting, and construction services."
+        description={`Terms and conditions governing the use of ${siteName}'s website, architectural consulting, and construction services.`}
       />
       <PageHero
+        pageKey="terms"
         eyebrow="Terms of Service"
         title="Terms & Conditions"
         description="Please review our terms and conditions governing the use of this website and engagement with our construction services."

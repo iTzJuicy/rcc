@@ -1,6 +1,7 @@
 
 import { Link } from "react-router-dom";
 import Container from "../../components/common/Container";
+import "../../styles/not-found.css";
 import Icon from "../../components/common/Icon";
 import SEO from "../../components/common/SEO";
 

@@ -13,6 +13,7 @@ export default function SiteSettings() {
     email: "",
     address: "Mangalore, Karnataka, India",
     mapEmbedUrl: "",
+    showLocationMap: true,
     socialLinks: {
       facebook: "",
       instagram: "",
@@ -193,6 +194,17 @@ export default function SiteSettings() {
                   placeholder="https://www.google.com/maps/embed?..."
                 />
               </div>
+
+              <div className="admin-form-row-toggles">
+                <label className="admin-toggle-label">
+                  <input
+                    type="checkbox"
+                    checked={settings.showLocationMap !== false}
+                    onChange={(e) => setSettings({ ...settings, showLocationMap: e.target.checked })}
+                  />
+                  <span>Show "Our Location" map section on Contact page</span>
+                </label>
+              </div>
             </div>
           </div>
 
@@ -211,6 +223,7 @@ export default function SiteSettings() {
                   <label>WhatsApp Number / Link</label>
                   <input
                     type="text"
+                    placeholder="e.g. https://wa.me/919876543210 or +919876543210"
                     value={settings.socialLinks?.whatsapp || ""}
                     onChange={(e) =>
                       setSettings({

@@ -7,6 +7,7 @@ import mongoose from "mongoose";
 import { protectAdmin, requirePermission } from "../middleware/auth.js";
 import { upload } from "../middleware/upload.js";
 import { cloudinary, isConfigured } from "../config/cloudinary.js";
+import { invalidatePublicCache } from "../utils/publicCache.js";
 
 import {
   adminGetDashboard,
@@ -143,6 +144,18 @@ const upload3dModel = multer({
 
 // Require admin authentication for all routes
 router.use(protectAdmin);
+
+// Invalidate public GET cache whenever an admin mutates content/records
+router.use((req, res, next) => {
+  if (["POST", "PUT", "PATCH", "DELETE"].includes(req.method)) {
+    res.on("finish", () => {
+      if (res.statusCode >= 200 && res.statusCode < 400) {
+        invalidatePublicCache();
+      }
+    });
+  }
+  next();
+});
 
 // Dashboard (accessible to any authenticated admin)
 router.get("/dashboard", adminGetDashboard);

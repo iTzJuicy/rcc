@@ -1,5 +1,4 @@
 import React from "react";
-import { captureException } from "../../services/sentry";
 
 export default class ErrorBoundary extends React.Component {
   constructor(props) {
@@ -13,7 +12,9 @@ export default class ErrorBoundary extends React.Component {
 
   componentDidCatch(error, errorInfo) {
     console.error("ErrorBoundary caught an error:", error, errorInfo);
-    captureException(error, errorInfo);
+    import("../../services/sentry")
+      .then(({ captureException }) => captureException(error, errorInfo))
+      .catch(() => {});
   }
 
   handleReload = () => {

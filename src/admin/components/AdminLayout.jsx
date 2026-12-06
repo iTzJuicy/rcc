@@ -1,5 +1,7 @@
 import { useState, useEffect } from "react";
 import { Outlet, useLocation } from "react-router-dom";
+import "@fortawesome/fontawesome-free/css/all.min.css";
+import "../../styles/admin.css";
 import AdminSidebar from "./AdminSidebar";
 import AdminHeader from "./AdminHeader";
 import api from "../../services/api";

@@ -8,6 +8,23 @@ export const DEFAULT_CONTENT = {
     aboutTitle: "Constructing Trust, Crafting Value",
     aboutDescription:
       "With over 15 years of excellence in the construction landscape of Mangaluru, RCC Infrastructure brings together skilled engineering, sustainable construction practices, and reliable project management.",
+    servicesEyebrow: "Our Services",
+    servicesTitle: "Comprehensive\nConstruction &\nDevelopment Solutions.",
+    servicesDescription:
+      "From residential spaces to large-scale infrastructure, we deliver end-to-end construction solutions with expertise, innovation and reliability.",
+    featuredProjectsEyebrow: "Featured Projects",
+    featuredProjectsTitle: "Real\nProjects.\nStronger\nCommunities.",
+    featuredProjectsDescription:
+      "A showcase of our commitment to quality and excellence across residential, commercial and infrastructure development in Mangaluru.",
+    whyChooseEyebrow: "Why Choose RCC",
+    whyChooseTitle: "Building Trust.\nCreating the\nFuture.",
+    whyChooseDescription:
+      "We combine quality workmanship, dependable project execution and thoughtful planning to create spaces that stand the test of time.",
+    whyChooseButtonText: "Discover RCC",
+    processEyebrow: "Our Process",
+    processTitle: "From Vision\nto Reality.",
+    processDescription:
+      "We follow a structured and transparent process to ensure quality construction and timely delivery in every project we undertake.",
   },
   about: {
     title: "Building Spaces That Stand the Test of Time",
