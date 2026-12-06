@@ -12,6 +12,38 @@
       "destination": "/api/robots"
     },
     {
+      "source": "/about",
+      "destination": "/about/index.html"
+    },
+    {
+      "source": "/services",
+      "destination": "/services/index.html"
+    },
+    {
+      "source": "/projects",
+      "destination": "/projects/index.html"
+    },
+    {
+      "source": "/expertise",
+      "destination": "/expertise/index.html"
+    },
+    {
+      "source": "/process",
+      "destination": "/process/index.html"
+    },
+    {
+      "source": "/contact",
+      "destination": "/contact/index.html"
+    },
+    {
+      "source": "/privacy-policy",
+      "destination": "/privacy-policy/index.html"
+    },
+    {
+      "source": "/terms-and-conditions",
+      "destination": "/terms-and-conditions/index.html"
+    },
+    {
       "source": "/((?!api|.*\\..*).*)",
       "destination": "/index.html"
     }

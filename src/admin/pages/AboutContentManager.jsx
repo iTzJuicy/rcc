@@ -84,7 +84,7 @@ export default function AboutContentManager() {
   };
 
   if (loading) {
-    return <div className="admin-loading-state">Loading About Page Content...</div>;
+    return <div className="admin-loading-state" role="status">Loading About Page Content...</div>;
   }
 
   return (

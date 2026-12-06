@@ -72,13 +72,16 @@ export default function Dashboard() {
   const stats = { ...EMPTY_STATS, ...data?.stats };
   const recentEnquiries = data?.recentEnquiries || [];
   const recentProjects = data?.recentProjects || [];
+  const canViewEnquiries = data?.permissions?.enquiries === true;
   const cards = [
     { label: "Total Projects", value: stats.totalProjects, icon: "fa-building", color: "admin-stat-icon-blue" },
     { label: "Published Projects", value: stats.totalProjects, icon: "fa-circle-check", color: "admin-stat-icon-indigo", hint: "All project records are public" },
     { label: "Total Services", value: stats.totalServices, icon: "fa-helmet-safety", color: "admin-stat-icon-green" },
     { label: "Total Testimonials", value: stats.totalTestimonials, icon: "fa-comment-dots", color: "admin-stat-icon-indigo" },
-    { label: "New Enquiries", value: stats.newEnquiries, icon: "fa-envelope", color: "admin-stat-icon-amber" },
-    { label: "Pending Enquiries", value: stats.pendingEnquiries, icon: "fa-hourglass-half", color: "admin-stat-icon-blue", hint: "Open, including new" },
+    ...(canViewEnquiries ? [
+      { label: "New Enquiries", value: stats.newEnquiries, icon: "fa-envelope", color: "admin-stat-icon-amber" },
+      { label: "Pending Enquiries", value: stats.pendingEnquiries, icon: "fa-hourglass-half", color: "admin-stat-icon-blue", hint: "Open, including new" },
+    ] : []),
   ];
 
   return (
@@ -112,20 +115,24 @@ export default function Dashboard() {
         <Link to="/admin/services/new" className="admin-action-btn">
           <i className="fa-solid fa-plus" aria-hidden="true" /> Add Service
         </Link>
-        <Link to="/admin/enquiries" className="admin-action-btn">
-          <i className="fa-solid fa-envelope" aria-hidden="true" /> View Enquiries
-          {stats.newEnquiries > 0 && <span className="admin-nav-badge">{stats.newEnquiries}</span>}
-        </Link>
+        {canViewEnquiries && (
+          <Link to="/admin/enquiries" className="admin-action-btn">
+            <i className="fa-solid fa-envelope" aria-hidden="true" /> View Enquiries
+            {stats.newEnquiries > 0 && <span className="admin-nav-badge">{stats.newEnquiries}</span>}
+          </Link>
+        )}
         <Link to="/admin/home-content" className="admin-action-btn">
           <i className="fa-solid fa-house" aria-hidden="true" /> Manage Homepage
         </Link>
-        <Button variant="outline" className="admin-dashboard-export" onClick={handleExport}>
-          <i className="fa-solid fa-download" aria-hidden="true" /> Export Enquiries
-        </Button>
+        {canViewEnquiries && (
+          <Button variant="outline" className="admin-dashboard-export" onClick={handleExport}>
+            <i className="fa-solid fa-download" aria-hidden="true" /> Export Enquiries
+          </Button>
+        )}
       </div>
 
       <div className="admin-dashboard-grid">
-        <Card className="admin-dashboard-panel">
+        {canViewEnquiries && <Card className="admin-dashboard-panel">
           <CardHeader className="admin-card-header">
             <div>
               <h3>Recent Enquiries</h3>
@@ -169,7 +176,7 @@ export default function Dashboard() {
               </table>
             </div>
           </CardContent>
-        </Card>
+        </Card>}
 
         <Card className="admin-dashboard-panel">
           <CardHeader className="admin-card-header">

@@ -354,31 +354,39 @@ export async function adminExportCSV(req, res, next) {
 
 export async function adminGetDashboard(req, res, next) {
   try {
+    const canViewEnquiries =
+      req.user?.role === "admin" ||
+      req.user?.role === "superadmin" ||
+      req.user?.permissions?.enquiries === true;
     const [
       totalProjects,
       totalServices,
-      totalEnquiries,
-      newEnquiries,
-      pendingEnquiries,
       totalTestimonials,
       recentEnquiries,
       recentProjects,
     ] = await Promise.all([
       Project.countDocuments(),
       Service.countDocuments(),
-      Enquiry.countDocuments(),
-      Enquiry.countDocuments({ status: "new" }),
-      Enquiry.countDocuments({ status: { $in: ["new", "contacted", "in_progress"] } }),
       Testimonial.countDocuments(),
-      Enquiry.find()
-        .select("name email subject status createdAt projectTitle")
-        .sort({ createdAt: -1 })
-        .limit(6),
+      canViewEnquiries
+        ? Enquiry.find()
+            .select("name email subject status createdAt projectTitle")
+            .sort({ createdAt: -1 })
+            .limit(6)
+        : Promise.resolve([]),
       Project.find()
         .select("title coverImage image status createdAt updatedAt")
         .sort({ updatedAt: -1, createdAt: -1 })
         .limit(5),
     ]);
+
+    const [totalEnquiries, newEnquiries, pendingEnquiries] = canViewEnquiries
+      ? await Promise.all([
+          Enquiry.countDocuments(),
+          Enquiry.countDocuments({ status: "new" }),
+          Enquiry.countDocuments({ status: { $in: ["new", "contacted", "in_progress"] } }),
+        ])
+      : [null, null, null];
 
     const activity = recentEnquiries.map((enq) => ({
       id: enq._id,
@@ -402,6 +410,7 @@ export async function adminGetDashboard(req, res, next) {
           pendingEnquiries,
           totalTestimonials,
         },
+        permissions: { enquiries: canViewEnquiries },
         recentEnquiries,
         recentProjects,
         recentActivity: activity,

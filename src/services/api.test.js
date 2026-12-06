@@ -65,6 +65,14 @@ describe("api cache synchronization and failure handling", () => {
     await expect(api.getProjects()).rejects.toThrow("Network down");
   });
 
+  it("does not retry a mutation after a network error", async () => {
+    const fetchMock = vi.fn().mockRejectedValue(new Error("Connection lost"));
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(api.post("/public/enquiries", { name: "A client" })).rejects.toThrow("Connection lost");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
   it("falls back to last cached DB snapshot when API temporarily fails", async () => {
     writePublicCache("/public/stats", { success: true, data: [{ label: "Projects", value: "12" }] });
     // Force TTL expiry while retaining snapshot

@@ -93,7 +93,7 @@ export default function PageSettingsEditor({ pageKey, pageLabel, bannerKey = pag
   };
 
   if (loading) {
-    return <div id={`${pageKey}-page-settings`} className="admin-loading-state">Loading {pageLabel} settings...</div>;
+    return <div id={`${pageKey}-page-settings`} className="admin-loading-state" role="status">Loading {pageLabel} settings...</div>;
   }
 
   if (loadError) {

@@ -26,9 +26,13 @@ function isHttpUrl(value) {
 
 export async function getPublicProjects(req, res, next) {
   try {
-    const { category, status, search, page = 1, limit = 12 } = req.query;
+    const { category, status, search, featured, page = 1, limit = 12 } = req.query;
 
     const filter = {};
+
+    if (featured === "true") {
+      filter.isFeatured = true;
+    }
 
     if (typeof category === "string" && category.trim() && category !== "All") {
       filter.category = new RegExp(`^${escapeRegExp(category.trim())}$`, "i");

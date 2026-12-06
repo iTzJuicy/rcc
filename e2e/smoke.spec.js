@@ -1,6 +1,25 @@
 import { test, expect } from "@playwright/test";
 
 test.describe("RCC Infrastructure public smoke tests", () => {
+  test("serves distinct pre-rendered SEO metadata for public routes", async ({ request }) => {
+    const [aboutResponse, servicesResponse] = await Promise.all([
+      request.get("/about/index.html"),
+      request.get("/services/index.html"),
+    ]);
+    expect(aboutResponse.ok()).toBeTruthy();
+    expect(servicesResponse.ok()).toBeTruthy();
+
+    const [aboutHtml, servicesHtml] = await Promise.all([
+      aboutResponse.text(),
+      servicesResponse.text(),
+    ]);
+    const titleFrom = (html) => html.match(/<title>(.*?)<\/title>/i)?.[1];
+    expect(titleFrom(aboutHtml)).toMatch(/About/i);
+    expect(titleFrom(servicesHtml)).toMatch(/Services/i);
+    expect(titleFrom(aboutHtml)).not.toBe(titleFrom(servicesHtml));
+    expect(aboutHtml).toContain('rel="canonical" href="/about"');
+  });
+
   test("preloader completes and SVG uses unclipped meet aspect ratio", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/");

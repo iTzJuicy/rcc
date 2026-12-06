@@ -84,9 +84,7 @@ function requireMediaOrProjectPermission(req, res, next) {
   const permissions = req.user?.permissions || {};
   if (role === "admin" || role === "superadmin") return next();
 
-  const canManage = ["media", "projects"].some((key) => (
-    (role === "editor" && permissions[key] === undefined) || permissions[key] === true
-  ));
+  const canManage = ["media", "projects"].some((key) => permissions[key] === true);
   if (canManage) return next();
 
   return res.status(403).json({

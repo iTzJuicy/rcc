@@ -42,6 +42,23 @@ const UsersManager = lazy(() => import("../admin/pages/UsersManager"));
 const ChangePasswordPage = lazy(() => import("../admin/pages/ChangePasswordPage"));
 const HelpPage = lazy(() => import("../admin/pages/HelpPage"));
 
+function AdminRouteLoading() {
+  return (
+    <div
+      className="admin-loading-state"
+      role="status"
+      style={{
+        minHeight: "100vh",
+        background: "#f5f6f7",
+        color: "#64748b",
+        fontFamily: "system-ui, sans-serif",
+      }}
+    >
+      Loading admin page...
+    </div>
+  );
+}
+
 export default function AppRoutes() {
   return (
     <>
@@ -75,10 +92,24 @@ export default function AppRoutes() {
           </Route>
 
           {/* Admin Authentication */}
-          <Route path="/admin/login" element={<Login />} />
+          <Route
+            path="/admin/login"
+            element={
+              <Suspense fallback={<AdminRouteLoading />}>
+                <Login />
+              </Suspense>
+            }
+          />
 
           {/* Protected Admin Routes */}
-          <Route path="/admin" element={<ProtectedRoute />}>
+          <Route
+            path="/admin"
+            element={
+              <Suspense fallback={<AdminRouteLoading />}>
+                <ProtectedRoute />
+              </Suspense>
+            }
+          >
             <Route element={<AdminLayout />}>
               <Route index element={<Dashboard />} />
               <Route path="dashboard" element={<Navigate to="/admin" replace />} />

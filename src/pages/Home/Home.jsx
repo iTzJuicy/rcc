@@ -52,6 +52,10 @@ function DeferredBelowFold({ children, minHeight = 320 }) {
   );
 }
 
+function HomeSectionLoading({ label }) {
+  return <div className="home-section-loading" role="status">Loading {label}…</div>;
+}
+
 export default function Home() {
   const { content } = useSiteContent();
   const homeSeo = content?.pageSeo?.home || {};
@@ -65,26 +69,26 @@ export default function Home() {
       />
       <Hero />
       <Impact />
-      <Suspense fallback={null}>
+      <Suspense fallback={<HomeSectionLoading label="featured projects" />}>
         <FeaturedProjects />
       </Suspense>
-      <Suspense fallback={null}>
+      <Suspense fallback={<HomeSectionLoading label="services" />}>
         <ServicesPreview />
       </Suspense>
-      <Suspense fallback={null}>
+      <Suspense fallback={<HomeSectionLoading label="about section" />}>
         <AboutPreview />
       </Suspense>
       <DeferredBelowFold minHeight={900}>
-        <Suspense fallback={null}>
+        <Suspense fallback={<HomeSectionLoading label="process" />}>
           <ProcessPreview />
         </Suspense>
-        <Suspense fallback={null}>
+        <Suspense fallback={<HomeSectionLoading label="testimonials" />}>
           <Testimonials />
         </Suspense>
-        <Suspense fallback={null}>
+        <Suspense fallback={<HomeSectionLoading label="why choose us section" />}>
           <WhyChooseUs />
         </Suspense>
-        <Suspense fallback={null}>
+        <Suspense fallback={<HomeSectionLoading label="contact section" />}>
           <ContactCTA />
         </Suspense>
       </DeferredBelowFold>

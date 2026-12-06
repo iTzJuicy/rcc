@@ -192,17 +192,7 @@ export async function adminCreateUser(req, res, next) {
       email: email.toLowerCase().trim(),
       password,
       role: role || "admin",
-      permissions: permissions || {
-        services: true,
-        projects: true,
-        categories: true,
-        testimonials: true,
-        stats: true,
-        enquiries: true,
-        media: true,
-        settings: false,
-        users: false,
-      },
+      permissions: permissions || {},
     });
 
     const userObj = newUser.toObject();

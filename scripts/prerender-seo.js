@@ -1,0 +1,158 @@
+import fs from "node:fs/promises";
+import path from "node:path";
+import process from "node:process";
+import { fileURLToPath } from "node:url";
+
+const root = path.dirname(fileURLToPath(import.meta.url));
+const dist = path.resolve(root, "../dist");
+const staticPages = [
+  { route: "/", key: "home", title: "Home", description: "Explore the website and its services." },
+  { route: "/about", key: "about", title: "About", description: "Learn about the organization and its work." },
+  { route: "/services", key: "services", title: "Services", description: "Explore available services and solutions." },
+  { route: "/projects", key: "projects", title: "Projects", description: "Browse completed and ongoing projects." },
+  { route: "/expertise", key: "expertise", title: "Expertise", description: "Explore areas of expertise and capabilities." },
+  { route: "/process", key: "process", title: "Our Process", description: "Learn about the approach to planning and delivering projects." },
+  { route: "/contact", key: "contact", title: "Contact", description: "Get in touch to discuss a project or ask a question." },
+  { route: "/privacy-policy", key: "privacy", title: "Privacy Policy", description: "Read the privacy policy and information about data handling." },
+  { route: "/terms-and-conditions", key: "terms", title: "Terms & Conditions", description: "Review the terms and conditions for using this website." },
+];
+
+function escapeHtml(value) {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function replaceMeta(html, attr, key, content) {
+  const escapedKey = key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const tagPattern = new RegExp(`<meta\\s+${attr}=["']${escapedKey}["'][^>]*>`, "i");
+  const tag = `<meta ${attr}="${escapeHtml(key)}" content="${escapeHtml(content)}" />`;
+  if (tagPattern.test(html)) return html.replace(tagPattern, tag);
+  return html.replace("</head>", `    ${tag}\n  </head>`);
+}
+
+function withMetadata(template, { title, description, image, route, siteUrl }) {
+  const siteOrigin = siteUrl ? new URL(siteUrl).origin : "";
+  const canonical = siteOrigin ? new URL(route, siteOrigin).href : route;
+  const socialImage =
+    siteOrigin && !/^https?:\/\//i.test(image) ? new URL(image, siteOrigin).href : image;
+  let html = template.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(title)}</title>`);
+  html = replaceMeta(html, "name", "description", description);
+  html = replaceMeta(html, "property", "og:title", title);
+  html = replaceMeta(html, "property", "og:description", description);
+  html = replaceMeta(html, "property", "og:image", socialImage);
+  html = replaceMeta(html, "property", "og:url", canonical);
+  html = replaceMeta(html, "name", "twitter:title", title);
+  html = replaceMeta(html, "name", "twitter:description", description);
+  html = replaceMeta(html, "name", "twitter:image", socialImage);
+
+  const canonicalTag = `<link rel="canonical" href="${escapeHtml(canonical)}" />`;
+  const existingCanonical = /<link\s+rel=["']canonical["'][^>]*>/i;
+  html = existingCanonical.test(html)
+    ? html.replace(existingCanonical, canonicalTag)
+    : html.replace("</head>", `    ${canonicalTag}\n  </head>`);
+  return html;
+}
+
+function routeHtmlPath(route) {
+  return route === "/" ? path.join(dist, "index.html") : path.join(dist, route.slice(1), "index.html");
+}
+
+async function fetchPrerenderContent(apiBase) {
+  if (!apiBase) return null;
+  const [contentResponse, servicesResponse, projectsResponse] = await Promise.all([
+    fetch(`${apiBase}/public/content`),
+    fetch(`${apiBase}/public/services`),
+    fetch(`${apiBase}/public/projects`),
+  ]);
+  if (![contentResponse, servicesResponse, projectsResponse].every((response) => response.ok)) {
+    throw new Error("Could not load content from the configured prerender API.");
+  }
+  const [content, services, projects] = await Promise.all([
+    contentResponse.json(),
+    servicesResponse.json(),
+    projectsResponse.json(),
+  ]);
+  return {
+    content: content?.data || {},
+    services: Array.isArray(services?.data) ? services.data : [],
+    projects: Array.isArray(projects?.data) ? projects.data : [],
+  };
+}
+
+function absoluteApiBase() {
+  const configured = process.env.PRERENDER_API_URL;
+  if (!configured || !/^https?:\/\//i.test(configured)) return null;
+  return configured.replace(/\/+$/, "");
+}
+
+function routeSegment(slug) {
+  if (typeof slug !== "string" || !/^[a-z0-9-]+$/i.test(slug)) {
+    throw new Error(`Cannot prerender a content record with an invalid slug: ${slug}`);
+  }
+  return slug;
+}
+
+async function prerender() {
+  const template = await fs.readFile(path.join(dist, "index.html"), "utf8");
+  const originalTitle = template.match(/<title>([\s\S]*?)<\/title>/i)?.[1] || "Website";
+  const brand = originalTitle.includes(" | ") ? originalTitle.split(" | ")[0] : originalTitle;
+  const siteUrl = process.env.VITE_SITE_URL || "";
+  const apiData = await fetchPrerenderContent(absoluteApiBase());
+  const pageSeo = apiData?.content?.pageSeo || {};
+
+  const renderPage = async (route, key, fallbackTitle, fallbackDescription, fallbackImage) => {
+    const seo = pageSeo[key] || {};
+    const configuredTitle = seo.metaTitle || fallbackTitle;
+    const title = configuredTitle.includes(brand) ? configuredTitle : `${configuredTitle} | ${brand}`;
+    const description = seo.metaDescription || fallbackDescription;
+    const image = seo.ogImage || fallbackImage;
+    const output = routeHtmlPath(route);
+    await fs.mkdir(path.dirname(output), { recursive: true });
+    await fs.writeFile(output, withMetadata(template, { title, description, image, route, siteUrl }), "utf8");
+  };
+
+  const defaultDescription =
+    template.match(/<meta\s+name=["']description["']\s+content=["']([^"']*)["']/i)?.[1] ||
+    "Explore this page and learn more.";
+  const defaultImage =
+    template.match(/<meta\s+property=["']og:image["']\s+content=["']([^"']*)["']/i)?.[1] ||
+    "/images/og-image.webp";
+
+  for (const page of staticPages) {
+    await renderPage(page.route, page.key, page.title, page.description, defaultImage);
+  }
+
+  if (apiData) {
+    for (const service of apiData.services) {
+      const slug = routeSegment(service.slug);
+      await renderPage(
+        `/services/${slug}`,
+        "",
+        service.seo?.metaTitle || service.title,
+        service.seo?.metaDescription || service.shortDescription || service.longDescription || defaultDescription,
+        service.seo?.ogImage || service.image || defaultImage
+      );
+    }
+    for (const project of apiData.projects) {
+      const slug = routeSegment(project.slug);
+      await renderPage(
+        `/projects/${slug}`,
+        "",
+        project.seo?.metaTitle || project.title,
+        project.seo?.metaDescription || project.description || defaultDescription,
+        project.seo?.ogImage || project.coverImage || project.image || defaultImage
+      );
+    }
+  }
+
+  console.log(`[SEO] Generated crawler-readable metadata for ${staticPages.length} static routes${apiData ? " and available content records" : ""}.`);
+}
+
+prerender().catch((error) => {
+  console.error("[SEO] Static metadata generation failed:", error);
+  process.exitCode = 1;
+});

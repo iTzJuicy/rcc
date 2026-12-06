@@ -1411,6 +1411,25 @@
   min-width: 0;
 }
 
+.featured-projects-empty {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 28px;
+  border: 1px solid rgba(255, 255, 255, .16);
+  border-radius: 11px;
+  color: rgba(255, 255, 255, .78);
+  line-height: 1.6;
+  text-align: center;
+}
+
+.home-section-loading {
+  display: grid;
+  min-height: 160px;
+  place-items: center;
+  color: var(--text-muted, #64748b);
+  font-size: 14px;
+}
+
 .featured-projects-filters {
   display: flex;
   flex-wrap: wrap;

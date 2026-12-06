@@ -77,7 +77,7 @@ export default function PageBannersManager() {
   };
 
   if (loading) {
-    return <div className="admin-loading-state">Loading Page Banners...</div>;
+    return <div className="admin-loading-state" role="status">Loading Page Banners...</div>;
   }
 
   return (

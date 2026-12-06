@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { lazy, Suspense, useState, useEffect } from "react";
 import { Link, useParams, useNavigate } from "react-router-dom";
 
 import PageHero from "../../components/common/PageHero";
@@ -9,12 +9,13 @@ import SEO from "../../components/common/SEO";
 import TurnstileWidget from "../../components/common/TurnstileWidget";
 import { isTurnstileEnabled } from "../../utils/turnstile";
 import ContactCTA from "../../components/sections/home/ContactCTA";
-import Model3DViewer from "../../components/common/Model3DViewer";
 
 import api from "../../services/api";
 import { useSiteSettings } from "../../context/siteSettings";
 import "../../styles/project-details.css";
 import "../../styles/model3d.css";
+
+const Model3DViewer = lazy(() => import("../../components/common/Model3DViewer"));
 
 function isHttpUrl(value) {
   try {
@@ -388,12 +389,14 @@ export default function ProjectDetails() {
           <section className="project-model3d-section">
             <div className="project-model3d-viewer-wrap">
               <div className="project-model3d-canvas">
-                <Model3DViewer
-                  modelUrl={project.model3dUrl || ""}
-                  template={project.model3dTemplate || ""}
-                  fallbackImageUrl={project.image || ""}
-                  projectTitle={project.title}
-                />
+                <Suspense fallback={<div className="project-model3d-loading" role="status">Loading 3D model...</div>}>
+                  <Model3DViewer
+                    modelUrl={project.model3dUrl || ""}
+                    template={project.model3dTemplate || ""}
+                    fallbackImageUrl={project.image || ""}
+                    projectTitle={project.title}
+                  />
+                </Suspense>
               </div>
             </div>
           </section>

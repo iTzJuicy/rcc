@@ -1,4 +1,9 @@
 import Media from "../models/Media.js";
+import Project from "../models/Project.js";
+import Service from "../models/Service.js";
+import SiteSetting from "../models/SiteSetting.js";
+import Testimonial from "../models/Testimonial.js";
+import ContentBlock from "../models/ContentBlock.js";
 import { processUpload } from "../middleware/upload.js";
 import { cloudinary, isConfigured } from "../config/cloudinary.js";
 import fs from "fs";
@@ -45,6 +50,15 @@ export async function adminUploadMedia(req, res, next) {
   }
 }
 
+function containsMediaUrl(value, url) {
+  if (value === url) return true;
+  if (Array.isArray(value)) return value.some((entry) => containsMediaUrl(entry, url));
+  if (value && typeof value === "object") {
+    return Object.values(value).some((entry) => containsMediaUrl(entry, url));
+  }
+  return false;
+}
+
 export async function adminDeleteMedia(req, res, next) {
   try {
     const { id } = req.params;
@@ -52,6 +66,47 @@ export async function adminDeleteMedia(req, res, next) {
 
     if (!item) {
       return res.status(404).json({ success: false, message: "Media item not found." });
+    }
+
+    const [project, service, setting, testimonial, contentBlocks] = await Promise.all([
+      Project.findOne({
+        $or: [
+          { coverImage: item.url },
+          { bannerImage: item.url },
+          { gallery: item.url },
+          { "seo.ogImage": item.url },
+        ],
+      }).select("_id"),
+      Service.findOne({
+        $or: [
+          { image: item.url },
+          { bannerImage: item.url },
+          { gallery: item.url },
+          { "seo.ogImage": item.url },
+        ],
+      }).select("_id"),
+      SiteSetting.findOne({
+        $or: [
+          { logo: item.url },
+          { favicon: item.url },
+          { "defaultSeo.ogImage": item.url },
+        ],
+      }).select("_id"),
+      Testimonial.findOne({ photo: item.url }).select("_id"),
+      ContentBlock.find({}).select("data").lean(),
+    ]);
+
+    if (
+      project ||
+      service ||
+      setting ||
+      testimonial ||
+      contentBlocks.some((block) => containsMediaUrl(block.data, item.url))
+    ) {
+      return res.status(409).json({
+        success: false,
+        message: "This file is being used by website content. Replace or remove it there before deleting the file.",
+      });
     }
 
     // Attempt removal from Cloudinary if configured

@@ -13,19 +13,22 @@ const delay = (milliseconds) =>
   new Promise((resolve) => window.setTimeout(resolve, milliseconds));
 
 async function fetchWithRetry(url, config, timeoutMs = REQUEST_TIMEOUT_MS) {
-  for (let attempt = 0; attempt < 2; attempt += 1) {
+  const method = (config.method || "GET").toUpperCase();
+  const canRetry = ["GET", "HEAD", "OPTIONS"].includes(method);
+  const maxAttempts = canRetry ? 2 : 1;
+  for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
     const controller = new AbortController();
     const timeout = window.setTimeout(() => controller.abort(), timeoutMs);
     try {
       const response = await fetch(url, { ...config, signal: controller.signal });
-      if (attempt === 0 && [502, 503, 504].includes(response.status)) {
+      if (canRetry && attempt === 0 && [502, 503, 504].includes(response.status)) {
         await response.body?.cancel();
         await delay(800);
         continue;
       }
       return response;
     } catch (error) {
-      if (attempt === 1) throw error;
+      if (attempt === maxAttempts - 1) throw error;
       await delay(800);
     } finally {
       window.clearTimeout(timeout);

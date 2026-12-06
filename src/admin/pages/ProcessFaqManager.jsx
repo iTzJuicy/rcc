@@ -122,7 +122,7 @@ export default function ProcessFaqManager() {
     }
   };
 
-  if (loading) return <div className="admin-loading-state">Loading Process page content...</div>;
+  if (loading) return <div className="admin-loading-state" role="status">Loading Process page content...</div>;
 
   const renderSimpleItems = (section, title, defaults) => (
     <>

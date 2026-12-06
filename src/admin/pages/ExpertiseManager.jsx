@@ -96,7 +96,7 @@ export default function ExpertiseManager() {
     }
   };
 
-  if (loading) return <div className="admin-loading-state">Loading Expertise content...</div>;
+  if (loading) return <div className="admin-loading-state" role="status">Loading Expertise content...</div>;
 
   return (
     <div className="admin-page-container">

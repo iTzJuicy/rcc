@@ -43,7 +43,7 @@ export default function FeaturedProjects() {
     let active = true;
     async function load() {
       try {
-        const res = await api.getProjects({ limit: 12 });
+        const res = await api.getProjects({ limit: 12, featured: true });
         const data = res?.data || res;
         if (active && Array.isArray(data)) {
           const normalized = data.map((p) => ({
@@ -54,7 +54,7 @@ export default function FeaturedProjects() {
             location: p.location || "",
             image: p.coverImage || p.image || "/images/card1.webp",
             slug: p.slug || String(p.id || p._id),
-            featured: p.featured,
+            featured: p.isFeatured === true,
           }));
           setProjectList(normalized);
         }
@@ -172,6 +172,10 @@ export default function FeaturedProjects() {
                   <div className="rcc-skeleton-line rcc-skeleton-line-short rcc-skeleton-shimmer-dark" />
                 </div>
               ))
+            ) : filteredProjects.length === 0 ? (
+              <p className="featured-projects-empty">
+                Featured projects are being updated. Visit the projects page to explore the full portfolio.
+              </p>
             ) : filteredProjects.map((project, idx) => (
               <article className="featured-project-card reveal-item" style={{ "--reveal-index": idx }} key={`${activeFilter}-${project.id}`}>
                 <Link

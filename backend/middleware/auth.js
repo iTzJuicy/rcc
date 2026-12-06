@@ -87,24 +87,6 @@ export function requirePermission(permissionKey) {
       return next();
     }
 
-    const editorPermissions = [
-      "services",
-      "projects",
-      "categories",
-      "testimonials",
-      "stats",
-      "enquiries",
-      "media",
-    ];
-    if (
-      req.user.role === "editor" &&
-      editorPermissions.includes(permissionKey) &&
-      req.user.permissions?.[permissionKey] === undefined
-    ) {
-      return next();
-    }
-
-    // Check specific permission flag
     if (req.user.permissions && req.user.permissions[permissionKey] === true) {
       return next();
     }

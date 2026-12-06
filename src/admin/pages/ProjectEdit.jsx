@@ -293,7 +293,7 @@ export default function ProjectEdit() {
   };
 
   if (loading) {
-    return <div className="admin-loading-state">Loading Project Details...</div>;
+    return <div className="admin-loading-state" role="status">Loading Project Details...</div>;
   }
 
   return (

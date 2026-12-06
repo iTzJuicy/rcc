@@ -4,29 +4,20 @@ import HowToUse from "../components/HowToUse";
 import CharCounter from "../components/CharCounter";
 import PageSettingsEditor from "../components/PageSettingsEditor";
 import api from "../../services/api";
+import { DEFAULT_CONTENT } from "../../../backend/shared/contentDefaults.js";
+
+function getHomeFormData(data = {}) {
+  return Object.fromEntries(
+    Object.entries(DEFAULT_CONTENT.home).map(([key, fallback]) => [
+      key,
+      typeof data[key] === "string" && data[key].trim() ? data[key] : fallback,
+    ])
+  );
+}
 
 export default function HomeContentManager() {
   const location = useLocation();
-  const [form, setForm] = useState({
-    heroHeading: "",
-    heroDescription: "",
-    heroButtonText: "",
-    aboutTitle: "",
-    aboutDescription: "",
-    servicesEyebrow: "",
-    servicesTitle: "",
-    servicesDescription: "",
-    featuredProjectsEyebrow: "",
-    featuredProjectsTitle: "",
-    featuredProjectsDescription: "",
-    whyChooseEyebrow: "",
-    whyChooseTitle: "",
-    whyChooseDescription: "",
-    whyChooseButtonText: "",
-    processEyebrow: "",
-    processTitle: "",
-    processDescription: "",
-  });
+  const [form, setForm] = useState(() => getHomeFormData());
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [contactCta, setContactCta] = useState({ title: "", description: "" });
@@ -50,26 +41,7 @@ export default function HomeContentManager() {
       ]);
       if (homeResult.status === "fulfilled" && homeResult.value?.data) {
         const { data } = homeResult.value;
-          setForm({
-            heroHeading: data.heroHeading || "",
-            heroDescription: data.heroDescription || "",
-            heroButtonText: data.heroButtonText || "",
-            aboutTitle: data.aboutTitle || "",
-            aboutDescription: data.aboutDescription || "",
-            servicesEyebrow: data.servicesEyebrow || "",
-            servicesTitle: data.servicesTitle || "",
-            servicesDescription: data.servicesDescription || "",
-            featuredProjectsEyebrow: data.featuredProjectsEyebrow || "",
-            featuredProjectsTitle: data.featuredProjectsTitle || "",
-            featuredProjectsDescription: data.featuredProjectsDescription || "",
-            whyChooseEyebrow: data.whyChooseEyebrow || "",
-            whyChooseTitle: data.whyChooseTitle || "",
-            whyChooseDescription: data.whyChooseDescription || "",
-            whyChooseButtonText: data.whyChooseButtonText || "",
-            processEyebrow: data.processEyebrow || "",
-            processTitle: data.processTitle || "",
-            processDescription: data.processDescription || "",
-          });
+        setForm(getHomeFormData(data));
       }
       if (homeResult.status === "rejected") {
         setToast({ type: "error", message: homeResult.reason?.message || "Failed to load Home content." });
@@ -135,7 +107,7 @@ export default function HomeContentManager() {
   };
 
   if (loading) {
-    return <div className="admin-loading-state">Loading Home Page Content...</div>;
+    return <div className="admin-loading-state" role="status">Loading Home Page Content...</div>;
   }
 
   return (

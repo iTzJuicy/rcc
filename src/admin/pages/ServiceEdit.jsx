@@ -180,7 +180,7 @@ export default function ServiceEdit() {
   };
 
   if (loading) {
-    return <div className="admin-loading-state">Loading Service Details...</div>;
+    return <div className="admin-loading-state" role="status">Loading Service Details...</div>;
   }
 
   return (

@@ -200,9 +200,10 @@ app.get("/uploads/models/:filename", async (req, res, next) => {
 
 // Health check endpoint
 app.get("/health", (req, res) => {
-  res.json({
-    status: "ok",
-    dbReady: mongoose.connection.readyState === 1,
+  const dbReady = mongoose.connection.readyState === 1;
+  res.status(dbReady ? 200 : 503).json({
+    status: dbReady ? "ok" : "unhealthy",
+    dbReady,
     timestamp: new Date().toISOString(),
     service: "RCC Infrastructure Backend",
   });
@@ -210,8 +211,9 @@ app.get("/health", (req, res) => {
 
 // Detailed uptime & server metrics check
 app.get("/api/uptime", async (req, res) => {
+  const dbReady = mongoose.connection.readyState === 1;
   let dbPingMs = null;
-  if (mongoose.connection.readyState === 1 && mongoose.connection.db) {
+  if (dbReady && mongoose.connection.db) {
     const t0 = Date.now();
     try {
       await mongoose.connection.db.admin().ping();
@@ -222,10 +224,11 @@ app.get("/api/uptime", async (req, res) => {
     }
   }
 
-  res.json({
-    status: "healthy",
+  const healthy = dbReady && dbPingMs !== -1;
+  res.status(healthy ? 200 : 503).json({
+    status: healthy ? "healthy" : "unhealthy",
     database: {
-      status: mongoose.connection.readyState === 1 ? "connected" : "disconnected",
+      status: dbReady ? (dbPingMs === -1 ? "unhealthy" : "connected") : "disconnected",
       pingMs: dbPingMs,
     },
   });
