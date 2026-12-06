@@ -1,5 +1,5 @@
 import { Routes, Route, Navigate } from "react-router-dom";
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 
 import Layout from "../components/layout/Layout";
 import Preloader from "../components/common/Preloader";
@@ -22,27 +22,46 @@ const Login = lazy(() => import("../admin/pages/Login"));
 const ProtectedRoute = lazy(() => import("../admin/components/ProtectedRoute"));
 const AdminLayout = lazy(() => import("../admin/components/AdminLayout"));
 const Dashboard = lazy(() => import("../admin/pages/Dashboard"));
-const HomeContentManager = lazy(() => import("../admin/pages/HomeContentManager"));
-const AboutContentManager = lazy(() => import("../admin/pages/AboutContentManager"));
+const HomeContentManager = lazy(
+  () => import("../admin/pages/HomeContentManager"),
+);
+const AboutContentManager = lazy(
+  () => import("../admin/pages/AboutContentManager"),
+);
 const PageSettingsPage = lazy(() => import("../admin/pages/PageSettingsPage"));
 const ServicesList = lazy(() => import("../admin/pages/ServicesList"));
 const ServiceEdit = lazy(() => import("../admin/pages/ServiceEdit"));
 const ProjectsList = lazy(() => import("../admin/pages/ProjectsList"));
 const ProjectEdit = lazy(() => import("../admin/pages/ProjectEdit"));
-const CategoriesManager = lazy(() => import("../admin/pages/CategoriesManager"));
-const TestimonialsManager = lazy(() => import("../admin/pages/TestimonialsManager"));
+const CategoriesManager = lazy(
+  () => import("../admin/pages/CategoriesManager"),
+);
+const TestimonialsManager = lazy(
+  () => import("../admin/pages/TestimonialsManager"),
+);
 const StatsManager = lazy(() => import("../admin/pages/StatsManager"));
 const ExpertiseManager = lazy(() => import("../admin/pages/ExpertiseManager"));
-const ProcessFaqManager = lazy(() => import("../admin/pages/ProcessFaqManager"));
-const PageBannersManager = lazy(() => import("../admin/pages/PageBannersManager"));
+const ProcessFaqManager = lazy(
+  () => import("../admin/pages/ProcessFaqManager"),
+);
+const PageBannersManager = lazy(
+  () => import("../admin/pages/PageBannersManager"),
+);
 const EnquiriesManager = lazy(() => import("../admin/pages/EnquiriesManager"));
 const MediaLibrary = lazy(() => import("../admin/pages/MediaLibrary"));
 const SiteSettings = lazy(() => import("../admin/pages/SiteSettings"));
 const UsersManager = lazy(() => import("../admin/pages/UsersManager"));
-const ChangePasswordPage = lazy(() => import("../admin/pages/ChangePasswordPage"));
+const ChangePasswordPage = lazy(
+  () => import("../admin/pages/ChangePasswordPage"),
+);
 const HelpPage = lazy(() => import("../admin/pages/HelpPage"));
 
-function AdminRouteLoading() {
+function RouteLoadingSignal({ onResolved }) {
+  useEffect(() => () => onResolved(), [onResolved]);
+  return null;
+}
+
+function AdminRouteLoading({ onResolved }) {
   return (
     <div
       className="admin-loading-state"
@@ -55,15 +74,19 @@ function AdminRouteLoading() {
       }}
     >
       Loading admin page...
+      <RouteLoadingSignal onResolved={onResolved} />
     </div>
   );
 }
 
 export default function AppRoutes() {
+  const [routeReady, setRouteReady] = useState(false);
+  const markRouteReady = useCallback(() => setRouteReady(true), []);
+
   return (
     <>
-      <Preloader />
-      <Suspense fallback={null}>
+      <Preloader routeReady={routeReady} />
+      <Suspense fallback={<RouteLoadingSignal onResolved={markRouteReady} />}>
         <Routes>
           {/* Public Pages with main site Layout */}
           <Route element={<Layout />}>
@@ -83,8 +106,14 @@ export default function AppRoutes() {
             {/* Legal & Feedback Pages */}
             <Route path="/privacy-policy" element={<PrivacyPolicy />} />
             <Route path="/terms-and-conditions" element={<TermsConditions />} />
-            <Route path="/terms" element={<Navigate to="/terms-and-conditions" replace />} />
-            <Route path="/t&c" element={<Navigate to="/terms-and-conditions" replace />} />
+            <Route
+              path="/terms"
+              element={<Navigate to="/terms-and-conditions" replace />}
+            />
+            <Route
+              path="/t&c"
+              element={<Navigate to="/terms-and-conditions" replace />}
+            />
             <Route path="/thank-you" element={<ThankYou />} />
 
             {/* 404 */}
@@ -95,7 +124,9 @@ export default function AppRoutes() {
           <Route
             path="/admin/login"
             element={
-              <Suspense fallback={<AdminRouteLoading />}>
+              <Suspense
+                fallback={<AdminRouteLoading onResolved={markRouteReady} />}
+              >
                 <Login />
               </Suspense>
             }
@@ -105,19 +136,27 @@ export default function AppRoutes() {
           <Route
             path="/admin"
             element={
-              <Suspense fallback={<AdminRouteLoading />}>
+              <Suspense
+                fallback={<AdminRouteLoading onResolved={markRouteReady} />}
+              >
                 <ProtectedRoute />
               </Suspense>
             }
           >
             <Route element={<AdminLayout />}>
               <Route index element={<Dashboard />} />
-              <Route path="dashboard" element={<Navigate to="/admin" replace />} />
+              <Route
+                path="dashboard"
+                element={<Navigate to="/admin" replace />}
+              />
 
               {/* Content Group */}
               <Route path="home-content" element={<HomeContentManager />} />
               <Route path="about-content" element={<AboutContentManager />} />
-              <Route path="page-settings/:pageKey" element={<PageSettingsPage />} />
+              <Route
+                path="page-settings/:pageKey"
+                element={<PageSettingsPage />}
+              />
               <Route path="services" element={<ServicesList />} />
               <Route path="services/new" element={<ServiceEdit />} />
               <Route path="services/edit/:id" element={<ServiceEdit />} />

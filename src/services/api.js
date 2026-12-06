@@ -20,8 +20,15 @@ async function fetchWithRetry(url, config, timeoutMs = REQUEST_TIMEOUT_MS) {
     const controller = new AbortController();
     const timeout = window.setTimeout(() => controller.abort(), timeoutMs);
     try {
-      const response = await fetch(url, { ...config, signal: controller.signal });
-      if (canRetry && attempt === 0 && [502, 503, 504].includes(response.status)) {
+      const response = await fetch(url, {
+        ...config,
+        signal: controller.signal,
+      });
+      if (
+        canRetry &&
+        attempt === 0 &&
+        [502, 503, 504].includes(response.status)
+      ) {
         await response.body?.cancel();
         await delay(800);
         continue;
@@ -49,7 +56,7 @@ function optimizeCloudinaryUrl(url) {
   ) {
     return normalized.replace(
       "/image/upload/",
-      "/image/upload/f_auto,q_auto:good,w_900,c_limit/"
+      "/image/upload/f_auto,q_auto:good,w_900,c_limit/",
     );
   }
   return normalized;
@@ -74,6 +81,18 @@ const PUBLIC_CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes
 const PUBLIC_CACHE_STALE_REVALIDATE_MS = 15 * 1000; // 15 seconds
 const inflightGets = new Map();
 let lastCacheInvalidatedAt = 0;
+let pendingRequestCount = 0;
+const pendingRequestListeners = new Set();
+
+function notifyPendingRequestListeners() {
+  pendingRequestListeners.forEach((listener) => listener(pendingRequestCount));
+}
+
+export function subscribeToPendingRequests(listener) {
+  pendingRequestListeners.add(listener);
+  listener(pendingRequestCount);
+  return () => pendingRequestListeners.delete(listener);
+}
 
 export function readPublicCache(endpoint) {
   try {
@@ -87,11 +106,19 @@ export function readPublicCache(endpoint) {
   }
 }
 
-export function writePublicCache(endpoint, data, requestStartedAt = Date.now()) {
+export function writePublicCache(
+  endpoint,
+  data,
+  requestStartedAt = Date.now(),
+) {
   try {
     if (requestStartedAt < lastCacheInvalidatedAt) return false;
     const existing = readPublicCache(endpoint);
-    if (existing && typeof existing.ts === "number" && existing.ts > requestStartedAt) {
+    if (
+      existing &&
+      typeof existing.ts === "number" &&
+      existing.ts > requestStartedAt
+    ) {
       return false;
     }
 
@@ -102,7 +129,7 @@ export function writePublicCache(endpoint, data, requestStartedAt = Date.now()) 
         ts: syncedAt,
         lastSyncedAt: new Date(syncedAt).toISOString(),
         data,
-      })
+      }),
     );
     return true;
   } catch {
@@ -131,70 +158,102 @@ export function getLastCacheSyncTime(endpoint) {
 
 async function request(endpoint, options = {}) {
   const method = (options.method || "GET").toUpperCase();
-  const isPublicGet = method === "GET" && endpoint.startsWith("/public/") && !options.responseType;
+  const isPublicGet =
+    method === "GET" &&
+    endpoint.startsWith("/public/") &&
+    !options.responseType;
   const requestStartedAt = Date.now();
 
-  const execRequest = async () => {
-    const url = `${API_BASE}${endpoint}`;
-    const { responseType, timeoutMs = REQUEST_TIMEOUT_MS, skipCache: _skipCache, ...fetchOptions } = options;
-    const headers = {
-      "Content-Type": "application/json",
-      ...fetchOptions.headers,
-    };
-    if (fetchOptions.body instanceof FormData) {
-      delete headers["Content-Type"];
+  const execRequest = (trackPending = true) => {
+    if (trackPending) {
+      pendingRequestCount += 1;
+      notifyPendingRequestListeners();
     }
 
-    const config = {
-      credentials: "include",
-      ...fetchOptions,
-      headers,
-    };
-
-    try {
-      const response = await fetchWithRetry(url, config, timeoutMs);
-
-      if (response.status === 401 && endpoint.startsWith("/admin")) {
-        localStorage.removeItem("rcc_admin_user");
-        if (window.location.pathname.startsWith("/admin") && window.location.pathname !== "/admin/login") {
-          window.dispatchEvent(new Event("rcc:session-expired"));
-        }
+    const requestPromise = (async () => {
+      const url = `${API_BASE}${endpoint}`;
+      const {
+        responseType,
+        timeoutMs = REQUEST_TIMEOUT_MS,
+        skipCache: _skipCache,
+        ...fetchOptions
+      } = options;
+      const headers = {
+        "Content-Type": "application/json",
+        ...fetchOptions.headers,
+      };
+      if (fetchOptions.body instanceof FormData) {
+        delete headers["Content-Type"];
       }
 
-      const data =
-        responseType === "blob" && response.ok
-          ? await response.blob()
-          : await response.json().catch(() => ({}));
+      const config = {
+        credentials: "include",
+        ...fetchOptions,
+        headers,
+      };
 
-      if (!response.ok) {
-        const error = new Error(data.message || `Request failed with status ${response.status}`);
-        error.status = response.status;
-        error.data = data;
+      try {
+        const response = await fetchWithRetry(url, config, timeoutMs);
+
+        if (response.status === 401 && endpoint.startsWith("/admin")) {
+          localStorage.removeItem("rcc_admin_user");
+          if (
+            window.location.pathname.startsWith("/admin") &&
+            window.location.pathname !== "/admin/login"
+          ) {
+            window.dispatchEvent(new Event("rcc:session-expired"));
+          }
+        }
+
+        const data =
+          responseType === "blob" && response.ok
+            ? await response.blob()
+            : await response.json().catch(() => ({}));
+
+        if (!response.ok) {
+          const error = new Error(
+            data.message || `Request failed with status ${response.status}`,
+          );
+          error.status = response.status;
+          error.data = data;
+          throw error;
+        }
+
+        if (isPublicGet) {
+          writePublicCache(endpoint, data, requestStartedAt);
+        } else if (
+          endpoint.startsWith("/admin") &&
+          ["POST", "PUT", "PATCH", "DELETE"].includes(method)
+        ) {
+          clearPublicCache();
+        }
+
+        return data;
+      } catch (error) {
+        // If network/cold-start fails on a public GET, serve stale cache if available
+        if (isPublicGet) {
+          const stale = readPublicCache(endpoint);
+          if (stale?.data) return stale.data;
+        }
         throw error;
       }
+    })();
 
-      if (isPublicGet) {
-        writePublicCache(endpoint, data, requestStartedAt);
-      } else if (endpoint.startsWith("/admin") && ["POST", "PUT", "PATCH", "DELETE"].includes(method)) {
-        clearPublicCache();
-      }
-
-      return data;
-    } catch (error) {
-      // If network/cold-start fails on a public GET, serve stale cache if available
-      if (isPublicGet) {
-        const stale = readPublicCache(endpoint);
-        if (stale?.data) return stale.data;
-      }
-      throw error;
-    }
+    if (!trackPending) return requestPromise;
+    return requestPromise.finally(() => {
+      pendingRequestCount -= 1;
+      notifyPendingRequestListeners();
+    });
   };
 
   if (isPublicGet && !options.skipCache) {
     const cached = readPublicCache(endpoint);
     if (cached && Date.now() - cached.ts < PUBLIC_CACHE_TTL_MS) {
-      if (Date.now() - cached.ts > PUBLIC_CACHE_STALE_REVALIDATE_MS && !inflightGets.has(endpoint)) {
-        const bgPromise = execRequest()
+      if (
+        Date.now() - cached.ts > PUBLIC_CACHE_STALE_REVALIDATE_MS &&
+        !inflightGets.has(endpoint)
+      ) {
+        const bgPromise = execRequest(false)
           .catch(() => {})
           .finally(() => inflightGets.delete(endpoint));
         inflightGets.set(endpoint, bgPromise);
@@ -247,7 +306,8 @@ export const api = {
 
   async getServices() {
     const res = await request("/public/services");
-    if (!Array.isArray(res.data)) throw new Error("Public services response was invalid.");
+    if (!Array.isArray(res.data))
+      throw new Error("Public services response was invalid.");
     return res.data.map(normalizeMediaRecord);
   },
 
@@ -259,7 +319,8 @@ export const api = {
   async getProjects(params = {}) {
     const query = new URLSearchParams(params).toString();
     const res = await request(`/public/projects${query ? `?${query}` : ""}`);
-    if (!Array.isArray(res.data)) throw new Error("Public projects response was invalid.");
+    if (!Array.isArray(res.data))
+      throw new Error("Public projects response was invalid.");
     return { ...res, data: res.data.map(normalizeMediaRecord) };
   },
 
@@ -269,19 +330,23 @@ export const api = {
   },
 
   async getCategories(type = "project") {
-    const res = await request(`/public/categories?type=${encodeURIComponent(type)}`);
+    const res = await request(
+      `/public/categories?type=${encodeURIComponent(type)}`,
+    );
     return res.data;
   },
 
   async getStats() {
     const res = await request("/public/stats");
-    if (!Array.isArray(res.data)) throw new Error("Public statistics response was invalid.");
+    if (!Array.isArray(res.data))
+      throw new Error("Public statistics response was invalid.");
     return res.data;
   },
 
   async getTestimonials() {
     const res = await request("/public/testimonials");
-    if (!Array.isArray(res.data)) throw new Error("Public testimonials response was invalid.");
+    if (!Array.isArray(res.data))
+      throw new Error("Public testimonials response was invalid.");
     return res.data;
   },
 
@@ -290,17 +355,22 @@ export const api = {
       const res = await request("/public/settings");
       return res.data;
     } catch (e) {
-      console.error("Failed to load public site settings; showing non-contact defaults.", e);
+      console.error(
+        "Failed to load public site settings; showing non-contact defaults.",
+        e,
+      );
       return {
         siteName: "RCC Infrastructure",
         phone: "",
         email: "",
         address: "Mangalore, Karnataka, India",
         heroHeadline: "Designing & Building Spaces that Inspire",
-        heroSubtext: "We deliver architectural design, residential construction, commercial spaces, and infrastructure development in Mangaluru.",
+        heroSubtext:
+          "We deliver architectural design, residential construction, commercial spaces, and infrastructure development in Mangaluru.",
         heroButtonLabel: "Explore Projects",
         contactCtaTitle: "Ready to Build Your Dream Project?",
-        contactCtaDescription: "Let's bring your vision to reality with RCC Infrastructure's proven expertise, transparent process, and premium craftsmanship.",
+        contactCtaDescription:
+          "Let's bring your vision to reality with RCC Infrastructure's proven expertise, transparent process, and premium craftsmanship.",
         mapEmbedUrl:
           "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d124442.27439162986!2d74.78201948956942!3d12.922983196901844!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3ba35a4c37bf488f%3A0x827bbc7a74fcfe15!2sMangaluru%2C%20Karnataka!5e0!3m2!1sen!2sin!4v1700000000000!5m2!1sen!2sin",
         socialLinks: {
@@ -394,7 +464,12 @@ export const api = {
 
   async adminGetServices() {
     const res = await request("/admin/services");
-    return { ...res, data: Array.isArray(res.data) ? res.data.map(normalizeMediaRecord) : res.data };
+    return {
+      ...res,
+      data: Array.isArray(res.data)
+        ? res.data.map(normalizeMediaRecord)
+        : res.data,
+    };
   },
 
   async adminCreateService(data) {
@@ -431,7 +506,12 @@ export const api = {
   async adminGetProjects(params = {}) {
     const query = new URLSearchParams(params).toString();
     const res = await request(`/admin/projects${query ? `?${query}` : ""}`);
-    return { ...res, data: Array.isArray(res.data) ? res.data.map(normalizeMediaRecord) : res.data };
+    return {
+      ...res,
+      data: Array.isArray(res.data)
+        ? res.data.map(normalizeMediaRecord)
+        : res.data,
+    };
   },
 
   async adminCreateProject(data) {
@@ -582,9 +662,12 @@ export const api = {
   },
 
   async adminExportEnquiries(format = "csv") {
-    const blob = await request(`/admin/enquiries/export?format=${encodeURIComponent(format)}`, {
-      responseType: "blob",
-    });
+    const blob = await request(
+      `/admin/enquiries/export?format=${encodeURIComponent(format)}`,
+      {
+        responseType: "blob",
+      },
+    );
     const ext = format === "xlsx" || format === "excel" ? "xls" : "csv";
     const url = window.URL.createObjectURL(blob);
     const a = document.createElement("a");

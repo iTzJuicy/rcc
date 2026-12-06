@@ -39,6 +39,51 @@ test.describe("RCC Infrastructure public smoke tests", () => {
     await expect(page.locator("header, nav").first()).toBeVisible();
   });
 
+  test("keeps the preloader visible while initial page data is pending", async ({
+    page,
+  }) => {
+    let releaseRequest;
+    const requestGate = new Promise((resolve) => {
+      releaseRequest = resolve;
+    });
+
+    await page.route("**/api/public/projects**", async (route) => {
+      const requestUrl = new URL(route.request().url());
+      if (requestUrl.searchParams.get("featured") !== "true") {
+        await route.continue();
+        return;
+      }
+
+      await requestGate;
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({ success: true, data: [] }),
+      });
+    });
+
+    try {
+      const requestSeen = page.waitForRequest((request) => {
+        const requestUrl = new URL(request.url());
+        return (
+          requestUrl.pathname.endsWith("/public/projects") &&
+          requestUrl.searchParams.get("featured") === "true"
+        );
+      });
+      await page.goto("/");
+      await requestSeen;
+      await page.waitForTimeout(1400);
+      await expect(page.locator(".preloader-overlay")).toBeVisible();
+
+      releaseRequest();
+      await expect(page.locator(".preloader-overlay")).toBeHidden({
+        timeout: 5000,
+      });
+    } finally {
+      releaseRequest();
+    }
+  });
+
   test("navigates across About, Services, Projects, and Contact with JSON-LD present", async ({
     page,
   }) => {
