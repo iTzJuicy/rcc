@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import api from "../../services/api";
-import { useAuth } from "../../context/AuthContext";
+import { useAuth } from "../../context/auth";
 import Icon from "../../components/common/Icon";
 import HowToUse from "../components/HowToUse";
 import Pagination from "../components/Pagination";

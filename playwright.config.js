@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import process from "node:process";
 import { defineConfig } from "@playwright/test";
 
 const systemChrome = "/usr/bin/google-chrome";

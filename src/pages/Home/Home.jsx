@@ -45,7 +45,7 @@ function DeferredBelowFold({ children, minHeight = 320 }) {
   }, [visible]);
 
   return (
-    <div ref={ref} style={visible ? undefined : { minHeight }}>
+    <div ref={ref} style={{ minHeight }}>
       {visible ? children : null}
     </div>
   );
@@ -59,15 +59,27 @@ export default function Home() {
       <Impact />
       <Suspense fallback={null}>
         <FeaturedProjects />
-        <ServicesPreview />
-        <AboutPreview />
-        <DeferredBelowFold minHeight={900}>
-          <ProcessPreview />
-          <Testimonials />
-          <WhyChooseUs />
-          <ContactCTA />
-        </DeferredBelowFold>
       </Suspense>
+      <Suspense fallback={null}>
+        <ServicesPreview />
+      </Suspense>
+      <Suspense fallback={null}>
+        <AboutPreview />
+      </Suspense>
+      <DeferredBelowFold minHeight={900}>
+        <Suspense fallback={null}>
+          <ProcessPreview />
+        </Suspense>
+        <Suspense fallback={null}>
+          <Testimonials />
+        </Suspense>
+        <Suspense fallback={null}>
+          <WhyChooseUs />
+        </Suspense>
+        <Suspense fallback={null}>
+          <ContactCTA />
+        </Suspense>
+      </DeferredBelowFold>
     </div>
   );
 }

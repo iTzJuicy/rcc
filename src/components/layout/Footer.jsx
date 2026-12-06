@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import Icon from "../common/Icon";
-import { useSiteSettings } from "../../context/SiteSettingsContext";
+import { useSiteSettings } from "../../context/siteSettings";
 import api from "../../services/api";
 import useReveal from "../../hooks/useReveal";
 

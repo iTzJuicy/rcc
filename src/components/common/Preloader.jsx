@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useSiteSettings } from "../../context/SiteSettingsContext";
+import { useSiteSettings } from "../../context/siteSettings";
 
 /**
  * Generates clean 2:1 isometric 3D coordinates for a rectangular apartment tower

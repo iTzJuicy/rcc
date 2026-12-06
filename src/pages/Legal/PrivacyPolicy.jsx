@@ -1,7 +1,7 @@
 import PageHero from "../../components/common/PageHero";
 import Container from "../../components/common/Container";
 import SEO from "../../components/common/SEO";
-import { useSiteSettings } from "../../context/SiteSettingsContext";
+import { useSiteSettings } from "../../context/siteSettings";
 import ContactCTA from "../../components/sections/home/ContactCTA";
 
 export default function PrivacyPolicy() {

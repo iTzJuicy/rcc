@@ -1123,6 +1123,10 @@
   transition: transform .3s ease;
 }
 
+.services-preview .rcc-skeleton-card .rcc-skeleton-media {
+  aspect-ratio: 1.4 / 1;
+}
+
 .services-preview .service-card:hover .service-card-image img {
   transform: scale(1.04);
 }
@@ -1477,6 +1481,19 @@
   transition: transform .35s ease;
 }
 
+.featured-project-card.rcc-skeleton-card .rcc-skeleton-media {
+  aspect-ratio: .8 / 1;
+}
+
+.featured-project-card.rcc-skeleton-card .rcc-skeleton-line {
+  display: none;
+}
+
+.featured-project-card.rcc-skeleton-card::after {
+  min-height: 92px;
+  content: "";
+}
+
 .featured-project-card:hover .featured-project-image img {
   transform: scale(1.04);
 }
@@ -1623,6 +1640,10 @@
     aspect-ratio: 1.1 / 1;
   }
 
+  .featured-project-card.rcc-skeleton-card .rcc-skeleton-media {
+    aspect-ratio: 1.1 / 1;
+  }
+
   .featured-project-details h3 {
     font-size: 15px;
   }
@@ -1687,6 +1708,14 @@
     aspect-ratio: 1.05 / 1;
   }
 
+  .featured-project-card.rcc-skeleton-card .rcc-skeleton-media {
+    aspect-ratio: 1.05 / 1;
+  }
+
+  .featured-project-card.rcc-skeleton-card::after {
+    min-height: 80px;
+  }
+
   .featured-project-status {
     top: 8px;
     left: 8px;
@@ -1722,6 +1751,10 @@
   }
 
   .featured-project-image {
+    aspect-ratio: 1.1 / 1;
+  }
+
+  .featured-project-card.rcc-skeleton-card .rcc-skeleton-media {
     aspect-ratio: 1.1 / 1;
   }
 }

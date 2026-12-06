@@ -2,10 +2,6 @@ import { useEffect, useRef } from "react";
 
 const TURNSTILE_SCRIPT_ID = "cf-turnstile-script";
 
-export function isTurnstileEnabled() {
-  return Boolean(import.meta.env.VITE_TURNSTILE_SITE_KEY);
-}
-
 /**
  * Optional Cloudflare Turnstile widget. Renders nothing unless
  * VITE_TURNSTILE_SITE_KEY is configured in the build environment.

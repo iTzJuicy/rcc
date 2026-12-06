@@ -22,6 +22,17 @@ const icons = {
     />
   ),
 
+  arrowDown: (
+    <path
+      d="M12 5v14m7-7-7 7-7-7"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  ),
+
   arrowUpRight: (
     <path
       d="M7 17 17 7M7 7h10v10"

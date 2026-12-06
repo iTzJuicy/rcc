@@ -2,7 +2,7 @@ import { Link, useLocation } from "react-router-dom";
 import Container from "../../components/common/Container";
 import Icon from "../../components/common/Icon";
 import SEO from "../../components/common/SEO";
-import { useSiteSettings } from "../../context/SiteSettingsContext";
+import { useSiteSettings } from "../../context/siteSettings";
 
 export default function ThankYou() {
   const settings = useSiteSettings();

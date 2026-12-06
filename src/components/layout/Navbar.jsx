@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { NavLink, Link, useLocation } from "react-router-dom";
 import Icon from "../common/Icon";
-import { useSiteSettings } from "../../context/SiteSettingsContext";
+import { useSiteSettings } from "../../context/siteSettings";
 
 const routePrefetchers = {
   "/about": () => import("../../pages/About/About"),

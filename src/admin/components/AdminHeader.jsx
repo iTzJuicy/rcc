@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { useSiteSettings } from "../../context/SiteSettingsContext";
+import { useSiteSettings } from "../../context/siteSettings";
 
 export default function AdminHeader({ title = "Dashboard", onToggleMobile = () => {} }) {
   const settings = useSiteSettings();

@@ -6,12 +6,13 @@ import Container from "../../components/common/Container";
 import Icon from "../../components/common/Icon";
 import Lightbox from "../../components/common/Lightbox";
 import SEO from "../../components/common/SEO";
-import TurnstileWidget, { isTurnstileEnabled } from "../../components/common/TurnstileWidget";
+import TurnstileWidget from "../../components/common/TurnstileWidget";
+import { isTurnstileEnabled } from "../../utils/turnstile";
 import ContactCTA from "../../components/sections/home/ContactCTA";
 import Model3DViewer from "../../components/common/Model3DViewer";
 
 import api from "../../services/api";
-import { useSiteSettings } from "../../context/SiteSettingsContext";
+import { useSiteSettings } from "../../context/siteSettings";
 import "../../styles/project-details.css";
 import "../../styles/model3d.css";
 

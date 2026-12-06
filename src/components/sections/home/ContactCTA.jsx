@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import Container from "../../common/Container";
 import Icon from "../../common/Icon";
-import { useSiteSettings } from "../../../context/SiteSettingsContext";
+import { useSiteSettings } from "../../../context/siteSettings";
 import useReveal from "../../../hooks/useReveal";
 
 export default function ContactBanner() {

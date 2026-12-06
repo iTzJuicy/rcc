@@ -1,6 +1,6 @@
 import { Link, NavLink, useNavigate } from "react-router-dom";
-import { useAuth } from "../../context/AuthContext";
-import { useSiteSettings } from "../../context/SiteSettingsContext";
+import { useAuth } from "../../context/auth";
+import { useSiteSettings } from "../../context/siteSettings";
 
 export default function AdminSidebar({
   newEnquiriesCount = 0,

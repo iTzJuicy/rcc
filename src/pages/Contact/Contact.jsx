@@ -4,9 +4,10 @@ import PageHero from "../../components/common/PageHero";
 import Container from "../../components/common/Container";
 import Icon from "../../components/common/Icon";
 import SEO from "../../components/common/SEO";
-import TurnstileWidget, { isTurnstileEnabled } from "../../components/common/TurnstileWidget";
+import TurnstileWidget from "../../components/common/TurnstileWidget";
+import { isTurnstileEnabled } from "../../utils/turnstile";
 import api from "../../services/api";
-import { useSiteSettings } from "../../context/SiteSettingsContext";
+import { useSiteSettings } from "../../context/siteSettings";
 import "../../styles/contact.css";
 
 function buildWhatsAppHref(rawValue, prefillText = "") {
