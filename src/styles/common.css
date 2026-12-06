@@ -528,9 +528,9 @@
   justify-content: center;
   background-color: var(--cream);
   transition:
-    opacity 0.25s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
-    visibility 0.25s ease;
+    opacity 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0.22s ease;
   overflow: hidden;
 }
 
@@ -578,7 +578,7 @@
 .bp-phase-1 path,
 .bp-phase-1 rect,
 .bp-phase-1 circle {
-  animation: preloaderBlueprintDraw 0.28s cubic-bezier(0.35, 0, 0.15, 1) 0.01s forwards;
+  animation: preloaderBlueprintDraw 0.26s cubic-bezier(0.35, 0, 0.15, 1) 0.01s forwards;
 }
 
 .bp-phase-2 line,
@@ -645,7 +645,7 @@
   justify-content: center;
   opacity: 0;
   transform: scale(0.65);
-  animation: preloaderLogoPop 0.28s cubic-bezier(0.34, 1.56, 0.64, 1) 0.22s forwards;
+  animation: preloaderLogoPop 0.28s cubic-bezier(0.34, 1.56, 0.64, 1) 0.24s forwards;
 }
 
 .preloader-logo-ring {
@@ -657,7 +657,7 @@
   background: radial-gradient(circle, rgba(246, 242, 235, 0.92) 45%, rgba(246, 242, 235, 0) 75%);
   opacity: 0;
   transform: scale(0.75);
-  animation: preloaderRingPop 0.28s cubic-bezier(0.22, 1, 0.36, 1) 0.24s forwards;
+  animation: preloaderRingPop 0.28s cubic-bezier(0.22, 1, 0.36, 1) 0.26s forwards;
 }
 
 .preloader-logo-img {

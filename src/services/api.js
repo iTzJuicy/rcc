@@ -34,18 +34,34 @@ async function fetchWithRetry(url, config, timeoutMs = REQUEST_TIMEOUT_MS) {
   throw new Error("The server is temporarily unavailable. Please try again.");
 }
 
+function optimizeCloudinaryUrl(url) {
+  if (typeof url !== "string") return url;
+  const normalized = url.replace(/^\/images\/(.+)\.png$/, "/images/$1.webp");
+  // Inject responsive auto-format/auto-quality/max-width transform on raw Cloudinary image URLs
+  if (
+    normalized.includes("res.cloudinary.com/") &&
+    normalized.includes("/image/upload/") &&
+    !normalized.includes("/image/upload/f_auto") &&
+    !normalized.includes("/image/upload/w_")
+  ) {
+    return normalized.replace(
+      "/image/upload/",
+      "/image/upload/f_auto,q_auto:good,w_900,c_limit/"
+    );
+  }
+  return normalized;
+}
+
 function normalizeMediaRecord(record) {
   if (!record || typeof record !== "object") return record;
   const normalized = { ...record };
   for (const field of ["image", "coverImage"]) {
     if (typeof normalized[field] === "string") {
-      normalized[field] = normalized[field].replace(/^\/images\/(.+)\.png$/, "/images/$1.webp");
+      normalized[field] = optimizeCloudinaryUrl(normalized[field]);
     }
   }
   if (Array.isArray(normalized.gallery)) {
-    normalized.gallery = normalized.gallery.map((url) =>
-      typeof url === "string" ? url.replace(/^\/images\/(.+)\.png$/, "/images/$1.webp") : url
-    );
+    normalized.gallery = normalized.gallery.map(optimizeCloudinaryUrl);
   }
   return normalized;
 }
@@ -96,7 +112,7 @@ async function request(endpoint, options = {}) {
 
   // Return fresh cached response immediately for /public/ GET endpoints (< 5 min)
   // while deduplicating in-flight network requests
-  if (isPublicGet) {
+  if (isPublicGet && !options.skipCache) {
     const cached = readPublicCache(endpoint);
     if (cached && Date.now() - cached.ts < PUBLIC_CACHE_TTL_MS) {
       return cached.data;
@@ -108,7 +124,7 @@ async function request(endpoint, options = {}) {
 
   const execRequest = async () => {
     const url = `${API_BASE}${endpoint}`;
-    const { responseType, timeoutMs = REQUEST_TIMEOUT_MS, ...fetchOptions } = options;
+    const { responseType, timeoutMs = REQUEST_TIMEOUT_MS, skipCache: _skipCache, ...fetchOptions } = options;
     const headers = {
       "Content-Type": "application/json",
       ...fetchOptions.headers,

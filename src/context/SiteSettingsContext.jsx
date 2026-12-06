@@ -27,8 +27,30 @@ const defaultSettings = {
 
 const SiteSettingsContext = createContext(defaultSettings);
 
+function readInitialSettings() {
+  try {
+    const raw = localStorage.getItem("rcc_pub_cache_v1:/public/settings");
+    if (!raw) return defaultSettings;
+    const parsed = JSON.parse(raw);
+    const data = parsed?.data?.data;
+    if (data && typeof data === "object") {
+      return {
+        ...defaultSettings,
+        ...data,
+        socialLinks: {
+          ...defaultSettings.socialLinks,
+          ...(data.socialLinks || {}),
+        },
+      };
+    }
+  } catch {
+    // Ignore storage errors
+  }
+  return defaultSettings;
+}
+
 export function SiteSettingsProvider({ children }) {
-  const [settings, setSettings] = useState(defaultSettings);
+  const [settings, setSettings] = useState(readInitialSettings);
   const [loading, setLoading] = useState(true);
 
   const fetchSettings = useCallback(async () => {

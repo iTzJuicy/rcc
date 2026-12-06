@@ -76,8 +76,8 @@ export default function Preloader() {
     }
 
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const holdDuration = prefersReducedMotion ? 100 : 500;
-    const fadeDuration = prefersReducedMotion ? 100 : 250;
+    const holdDuration = prefersReducedMotion ? 100 : 600;
+    const fadeDuration = prefersReducedMotion ? 100 : 220;
 
     let closeTimer;
     const fadeTimer = window.setTimeout(() => {

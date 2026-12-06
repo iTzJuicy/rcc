@@ -4,7 +4,7 @@ import Icon from "../../common/Icon";
 import { useSiteContent } from "../../../hooks/useSiteContent";
 
 export default function Hero() {
-  const { content } = useSiteContent();
+  const { content, loading } = useSiteContent();
   const homeData = content?.home || {};
 
   const rawHeading =
@@ -88,7 +88,10 @@ export default function Hero() {
       </div>
 
       <Container className="hero-container">
-        <div className="hero-content">
+        <div
+          className="hero-content"
+          style={loading ? { opacity: 0 } : { opacity: 1, transition: "opacity 0.2s ease" }}
+        >
           <p className="eyebrow hero-eyebrow hero-load-item">
             RCC INFRASTRUCTURE
           </p>
