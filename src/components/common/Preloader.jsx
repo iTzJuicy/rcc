@@ -171,14 +171,10 @@ export default function Preloader() {
               </g>
             ))}
 
-            {/* Accent red architectural dimension lines & corner crop marks */}
+            {/* Accent red architectural dimension lines */}
             <line pathLength="100" x1="395" y1="183" x2="395" y2="615" stroke="#E5242B" strokeOpacity="0.28" strokeWidth="1.1" strokeDasharray="4 4" />
             <line pathLength="100" x1="435" y1="225" x2="600" y2="143" stroke="#E5242B" strokeOpacity="0.32" strokeWidth="1.2" />
             <line pathLength="100" x1="600" y1="143" x2="765" y2="225" stroke="#E5242B" strokeOpacity="0.32" strokeWidth="1.2" />
-            <path pathLength="100" d="M 48 84 L 48 48 L 84 48" stroke="#184c82" strokeOpacity="0.38" strokeWidth="1.5" />
-            <path pathLength="100" d="M 1152 84 L 1152 48 L 1116 48" stroke="#184c82" strokeOpacity="0.38" strokeWidth="1.5" />
-            <path pathLength="100" d="M 48 716 L 48 752 L 84 752" stroke="#184c82" strokeOpacity="0.38" strokeWidth="1.5" />
-            <path pathLength="100" d="M 1152 716 L 1152 752 L 1116 752" stroke="#184c82" strokeOpacity="0.38" strokeWidth="1.5" />
           </g>
         </svg>
 
