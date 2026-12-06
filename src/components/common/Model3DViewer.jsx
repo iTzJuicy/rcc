@@ -568,6 +568,7 @@ function ThreeViewer({ THREE, template, imageUrl, autoRotate, onError, onReady, 
     function onResize() {
       const nW = mount.clientWidth;
       const nH = mount.clientHeight;
+      if (!nW || !nH) return;
       camera.aspect = nW / nH;
       camera.updateProjectionMatrix();
       renderer.setSize(nW, nH);
@@ -581,6 +582,25 @@ function ThreeViewer({ THREE, template, imageUrl, autoRotate, onError, onReady, 
       if (controls) controls.dispose();
       controlsRef.current = null;
       onControlsReady?.(null);
+
+      scene.traverse((obj) => {
+        if (obj.geometry) obj.geometry.dispose();
+        if (obj.material) {
+          const materials = Array.isArray(obj.material) ? obj.material : [obj.material];
+          materials.forEach((mat) => {
+            if (!mat) return;
+            ["map", "normalMap", "roughnessMap", "metalnessMap", "emissiveMap", "aoMap"].forEach(
+              (key) => {
+                if (mat[key] && typeof mat[key].dispose === "function") {
+                  mat[key].dispose();
+                }
+              }
+            );
+            if (typeof mat.dispose === "function") mat.dispose();
+          });
+        }
+      });
+
       renderer.dispose();
       if (mount.contains(renderer.domElement)) {
         mount.removeChild(renderer.domElement);

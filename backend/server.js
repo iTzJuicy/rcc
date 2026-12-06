@@ -94,6 +94,37 @@ app.use(express.urlencoded({ extended: true, limit: "1mb" }));
 // Parse HttpOnly cookies
 app.use(cookieParser());
 
+// CSRF protection for cookie-authenticated state-changing requests
+app.use((req, res, next) => {
+  if (["GET", "HEAD", "OPTIONS"].includes(req.method)) {
+    return next();
+  }
+  const hasCookieAuth = Boolean(req.cookies?.rcc_token);
+  const hasBearerAuth = Boolean(req.headers.authorization?.startsWith("Bearer "));
+  if (!hasCookieAuth || hasBearerAuth) {
+    return next();
+  }
+
+  let requestOrigin = req.get("origin") || "";
+  if (!requestOrigin && req.get("referer")) {
+    try {
+      requestOrigin = new URL(req.get("referer")).origin;
+    } catch {
+      requestOrigin = "";
+    }
+  }
+
+  const hostOrigin = req.get("host") ? `${req.protocol}://${req.get("host")}` : "";
+  if (requestOrigin && (allowedOrigins.includes(requestOrigin) || requestOrigin === hostOrigin)) {
+    return next();
+  }
+
+  return res.status(403).json({
+    success: false,
+    message: "CSRF verification failed: missing or untrusted request origin.",
+  });
+});
+
 // Prevent NoSQL query injection
 app.use(mongoSanitize());
 
@@ -223,9 +254,11 @@ async function start() {
   await connectDB();
 }
 
-start().catch((err) => {
-  console.error("[Server] Startup failed:", err);
-  process.exit(1);
-});
+if (process.env.NODE_ENV !== "test") {
+  start().catch((err) => {
+    console.error("[Server] Startup failed:", err);
+    process.exit(1);
+  });
+}
 
 export default app;

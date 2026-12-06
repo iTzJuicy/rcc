@@ -4,6 +4,7 @@ import PageHero from "../../components/common/PageHero";
 import Container from "../../components/common/Container";
 import Icon from "../../components/common/Icon";
 import SEO from "../../components/common/SEO";
+import TurnstileWidget, { isTurnstileEnabled } from "../../components/common/TurnstileWidget";
 import api from "../../services/api";
 import { useSiteSettings } from "../../context/SiteSettingsContext";
 import "../../styles/contact.css";
@@ -57,6 +58,8 @@ export default function Contact() {
   });
   const [submitting, setSubmitting] = useState(false);
   const [statusMessage, setStatusMessage] = useState({ type: "", text: "" });
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const [turnstileResetKey, setTurnstileResetKey] = useState(0);
 
   const handleChange = (event) => {
     const { name, value } = event.target;
@@ -74,28 +77,38 @@ export default function Contact() {
       return;
     }
 
+    if (isTurnstileEnabled() && !turnstileToken) {
+      setStatusMessage({
+        type: "error",
+        text: "Please complete the verification challenge before submitting.",
+      });
+      return;
+    }
+
     setSubmitting(true);
     setStatusMessage({ type: "", text: "" });
 
     try {
-      const response = await api.submitEnquiry({
+      await api.submitEnquiry({
         name: formData.name,
         email: formData.email,
         phone: formData.phone,
         subject: formData.subject || "Website General Enquiry",
         message: formData.message,
         _gotcha: formData._gotcha,
+        ...(turnstileToken ? { turnstileToken } : {}),
       });
 
       navigate("/thank-you", {
         state: {
           title: "Thank You for Contacting Us",
-          message: response?.notificationSent === false
-            ? "Your enquiry has been recorded, but email confirmation is temporarily unavailable. Please use the contact details on this page if your request is urgent."
-            : "Your enquiry has been recorded successfully. Our team will review your project requirements and reach out to you within 24 to 48 hours.",
+          message:
+            "Your enquiry has been recorded successfully. Our team will review your project requirements and reach out to you within 24 to 48 hours.",
         },
       });
     } catch (err) {
+      setTurnstileToken("");
+      setTurnstileResetKey((prev) => prev + 1);
       setStatusMessage({
         type: "error",
         text: `Unable to submit enquiry: ${err.message || "Network error"}. Please try again later.`,
@@ -326,6 +339,12 @@ export default function Contact() {
                     required
                   />
                 </div>
+
+                <TurnstileWidget
+                  onVerify={setTurnstileToken}
+                  onExpire={() => setTurnstileToken("")}
+                  resetKey={turnstileResetKey}
+                />
 
                 <div className="contact-form-actions">
                   <button

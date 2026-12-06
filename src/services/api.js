@@ -68,9 +68,11 @@ function normalizeMediaRecord(record) {
 
 const PUBLIC_CACHE_PREFIX = "rcc_pub_cache_v1:";
 const PUBLIC_CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes
+const PUBLIC_CACHE_STALE_REVALIDATE_MS = 15 * 1000; // 15 seconds
 const inflightGets = new Map();
+let lastCacheInvalidatedAt = 0;
 
-function readPublicCache(endpoint) {
+export function readPublicCache(endpoint) {
   try {
     const raw = localStorage.getItem(`${PUBLIC_CACHE_PREFIX}${endpoint}`);
     if (!raw) return null;
@@ -82,18 +84,31 @@ function readPublicCache(endpoint) {
   }
 }
 
-function writePublicCache(endpoint, data) {
+export function writePublicCache(endpoint, data, requestStartedAt = Date.now()) {
   try {
+    if (requestStartedAt < lastCacheInvalidatedAt) return false;
+    const existing = readPublicCache(endpoint);
+    if (existing && typeof existing.ts === "number" && existing.ts > requestStartedAt) {
+      return false;
+    }
+
+    const syncedAt = Date.now();
     localStorage.setItem(
       `${PUBLIC_CACHE_PREFIX}${endpoint}`,
-      JSON.stringify({ ts: Date.now(), data })
+      JSON.stringify({
+        ts: syncedAt,
+        lastSyncedAt: new Date(syncedAt).toISOString(),
+        data,
+      })
     );
+    return true;
   } catch {
-    // Ignore quota / private browsing errors
+    return false;
   }
 }
 
-function clearPublicCache() {
+export function clearPublicCache() {
+  lastCacheInvalidatedAt = Date.now();
   try {
     const keys = [];
     for (let i = 0; i < localStorage.length; i++) {
@@ -106,21 +121,15 @@ function clearPublicCache() {
   }
 }
 
+export function getLastCacheSyncTime(endpoint) {
+  const cached = readPublicCache(endpoint);
+  return cached?.lastSyncedAt || null;
+}
+
 async function request(endpoint, options = {}) {
   const method = (options.method || "GET").toUpperCase();
   const isPublicGet = method === "GET" && endpoint.startsWith("/public/") && !options.responseType;
-
-  // Return fresh cached response immediately for /public/ GET endpoints (< 5 min)
-  // while deduplicating in-flight network requests
-  if (isPublicGet && !options.skipCache) {
-    const cached = readPublicCache(endpoint);
-    if (cached && Date.now() - cached.ts < PUBLIC_CACHE_TTL_MS) {
-      return cached.data;
-    }
-    if (inflightGets.has(endpoint)) {
-      return inflightGets.get(endpoint);
-    }
-  }
+  const requestStartedAt = Date.now();
 
   const execRequest = async () => {
     const url = `${API_BASE}${endpoint}`;
@@ -162,7 +171,7 @@ async function request(endpoint, options = {}) {
       }
 
       if (isPublicGet) {
-        writePublicCache(endpoint, data);
+        writePublicCache(endpoint, data, requestStartedAt);
       } else if (endpoint.startsWith("/admin") && ["POST", "PUT", "PATCH", "DELETE"].includes(method)) {
         clearPublicCache();
       }
@@ -177,6 +186,22 @@ async function request(endpoint, options = {}) {
       throw error;
     }
   };
+
+  if (isPublicGet && !options.skipCache) {
+    const cached = readPublicCache(endpoint);
+    if (cached && Date.now() - cached.ts < PUBLIC_CACHE_TTL_MS) {
+      if (Date.now() - cached.ts > PUBLIC_CACHE_STALE_REVALIDATE_MS && !inflightGets.has(endpoint)) {
+        const bgPromise = execRequest()
+          .catch(() => {})
+          .finally(() => inflightGets.delete(endpoint));
+        inflightGets.set(endpoint, bgPromise);
+      }
+      return cached.data;
+    }
+    if (inflightGets.has(endpoint)) {
+      return inflightGets.get(endpoint);
+    }
+  }
 
   if (isPublicGet) {
     const promise = execRequest().finally(() => inflightGets.delete(endpoint));

@@ -218,6 +218,30 @@ router.post(
       return res.status(400).json({ success: false, message: "No file uploaded." });
     }
 
+    try {
+      const ext = path.extname(req.file.originalname || "").toLowerCase();
+      const fd = await fs.promises.open(req.file.path, "r");
+      const headerBuf = Buffer.alloc(512);
+      const { bytesRead } = await fd.read(headerBuf, 0, 512, 0);
+      await fd.close();
+      const slice = headerBuf.subarray(0, bytesRead);
+
+      const isValidGlb = ext === ".glb" && bytesRead >= 12 && slice.subarray(0, 4).toString("ascii") === "glTF";
+      const trimmedHead = slice.toString("utf8").trimStart();
+      const isValidGltf = ext === ".gltf" && trimmedHead.startsWith("{") && trimmedHead.includes('"asset"');
+
+      if (!isValidGlb && !isValidGltf) {
+        await fs.promises.unlink(req.file.path).catch(() => {});
+        return res.status(400).json({
+          success: false,
+          message: "Invalid 3D model file content. Expected a valid .glb or .gltf file.",
+        });
+      }
+    } catch (validationError) {
+      await fs.promises.unlink(req.file.path).catch(() => {});
+      return next(validationError);
+    }
+
     let url = `/uploads/models/${encodeURIComponent(req.file.filename)}`;
     let storage = "local";
     let publicId = "";
@@ -286,7 +310,7 @@ router.get("/settings", requirePermission("settings"), adminGetSettings);
 router.put("/settings", requirePermission("settings"), adminUpdateSettings);
 
 // Editable Content Sections (Home, About, Expertise, FAQs, Page Banners)
-router.get("/content/:key", getContentByKey);
+router.get("/content/:key", requirePermission("settings"), getContentByKey);
 router.put("/content/:key", requirePermission("settings"), updateContentByKey);
 
 export default router;

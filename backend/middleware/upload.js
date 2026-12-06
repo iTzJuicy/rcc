@@ -17,6 +17,38 @@ const MIME_MAP = {
   "image/avif": "avif",
 };
 
+export function verifyImageMagicBytes(buffer, mimeType) {
+  if (!Buffer.isBuffer(buffer) || buffer.length < 12) return false;
+
+  switch (mimeType) {
+    case "image/jpeg":
+      return buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff;
+    case "image/png":
+      return (
+        buffer[0] === 0x89 &&
+        buffer[1] === 0x50 &&
+        buffer[2] === 0x4e &&
+        buffer[3] === 0x47 &&
+        buffer[4] === 0x0d &&
+        buffer[5] === 0x0a &&
+        buffer[6] === 0x1a &&
+        buffer[7] === 0x0a
+      );
+    case "image/webp":
+      return (
+        buffer.subarray(0, 4).toString("ascii") === "RIFF" &&
+        buffer.subarray(8, 12).toString("ascii") === "WEBP"
+      );
+    case "image/avif": {
+      if (buffer.subarray(4, 8).toString("ascii") !== "ftyp") return false;
+      const brand = buffer.subarray(8, 12).toString("ascii");
+      return brand === "avif" || brand === "avis" || brand === "mif1";
+    }
+    default:
+      return false;
+  }
+}
+
 const storage = multer.memoryStorage();
 
 function fileFilter(req, file, cb) {
@@ -85,6 +117,14 @@ function uploadToCloudinary(fileBuffer, sanitizedTitle) {
  * Safe upload processor that uploads to Cloudinary or generates a safe random filename locally
  */
 export async function processUpload(fileBuffer, originalName, mimeType) {
+  if (!verifyImageMagicBytes(fileBuffer, mimeType)) {
+    const error = new Error(
+      "Uploaded file signature does not match an allowed image format (JPEG, PNG, WebP, or AVIF)."
+    );
+    error.status = 400;
+    throw error;
+  }
+
   const safeExt = MIME_MAP[mimeType] || "webp";
   const sanitizedTitle = path.basename(originalName, path.extname(originalName))
     .replace(/[^a-zA-Z0-9_-]/g, "_")

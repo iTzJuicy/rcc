@@ -56,28 +56,17 @@ const PENTHOUSE = buildIsoTower(600, 225, 85, 85, 42, 2);
 
 export default function Preloader() {
   const settings = useSiteSettings();
-  const [loading, setLoading] = useState(() => {
-    try {
-      return !sessionStorage.getItem("rcc_intro_seen");
-    } catch {
-      return true;
-    }
-  });
+  const [loading, setLoading] = useState(true);
   const [fading, setFading] = useState(false);
 
   const logoSrc = settings?.logoUrl || "/images/logo.webp";
 
   useEffect(() => {
     if (!loading) return undefined;
-    try {
-      sessionStorage.setItem("rcc_intro_seen", "1");
-    } catch {
-      // Ignore storage restriction
-    }
 
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const holdDuration = prefersReducedMotion ? 100 : 600;
-    const fadeDuration = prefersReducedMotion ? 100 : 220;
+    const holdDuration = prefersReducedMotion ? 150 : 850;
+    const fadeDuration = prefersReducedMotion ? 100 : 280;
 
     let closeTimer;
     const fadeTimer = window.setTimeout(() => {
@@ -130,7 +119,7 @@ export default function Preloader() {
         <svg
           className="preloader-blueprint-sketch"
           viewBox="0 0 1200 800"
-          preserveAspectRatio="xMidYMid slice"
+          preserveAspectRatio="xMidYMid meet"
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
         >

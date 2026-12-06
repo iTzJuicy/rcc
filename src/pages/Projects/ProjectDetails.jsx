@@ -6,6 +6,7 @@ import Container from "../../components/common/Container";
 import Icon from "../../components/common/Icon";
 import Lightbox from "../../components/common/Lightbox";
 import SEO from "../../components/common/SEO";
+import TurnstileWidget, { isTurnstileEnabled } from "../../components/common/TurnstileWidget";
 import ContactCTA from "../../components/sections/home/ContactCTA";
 import Model3DViewer from "../../components/common/Model3DViewer";
 
@@ -49,6 +50,8 @@ export default function ProjectDetails() {
     _gotcha: "",
   });
   const [submittingQuote, setSubmittingQuote] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const [turnstileResetKey, setTurnstileResetKey] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -152,11 +155,15 @@ export default function ProjectDetails() {
   const handleQuoteSubmit = async (e) => {
     e.preventDefault();
     if (quoteForm._gotcha) return;
+    if (isTurnstileEnabled() && !turnstileToken) {
+      setQuoteError("Please complete the verification challenge before submitting.");
+      return;
+    }
     setSubmittingQuote(true);
     setQuoteError("");
 
     try {
-      const response = await api.submitEnquiry({
+      await api.submitEnquiry({
         name: quoteForm.name,
         email: quoteForm.email,
         phone: quoteForm.phone,
@@ -170,17 +177,18 @@ export default function ProjectDetails() {
         projectTitle: project.title,
         projectSlug: project.slug,
         _gotcha: quoteForm._gotcha,
+        ...(turnstileToken ? { turnstileToken } : {}),
       });
 
       navigate("/thank-you", {
         state: {
           title: "Quotation Request Submitted",
-          message: response?.notificationSent === false
-            ? `Your request for ${project.title} has been recorded, but email confirmation is temporarily unavailable. Please use the contact details on this page if it is urgent.`
-            : `Thank you for your interest in ${project.title}. Our estimation team has received your inquiry and will contact you with a preliminary consultation proposal.`,
+          message: `Thank you for your interest in ${project.title}. Our estimation team has received your inquiry and will contact you with a preliminary consultation proposal.`,
         },
       });
     } catch (err) {
+      setTurnstileToken("");
+      setTurnstileResetKey((prev) => prev + 1);
       setQuoteError(
         err.message || "Failed to submit quote request. Please retry or contact our office directly."
       );
@@ -195,6 +203,26 @@ export default function ProjectDetails() {
         title={project.title}
         description={project.description}
         ogImage={project.image}
+        jsonLd={[
+          {
+            "@context": "https://schema.org",
+            "@type": "CreativeWork",
+            name: project.title,
+            description: project.description,
+            image: project.image,
+            locationCreated: project.location || "Mangalore, Karnataka",
+            creator: { "@type": "Organization", name: "RCC Infrastructure" },
+          },
+          {
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            itemListElement: [
+              { "@type": "ListItem", position: 1, name: "Home", item: `${window.location.origin}/` },
+              { "@type": "ListItem", position: 2, name: "Projects", item: `${window.location.origin}/projects` },
+              { "@type": "ListItem", position: 3, name: project.title },
+            ],
+          },
+        ]}
       />
 
       <PageHero
@@ -556,6 +584,12 @@ export default function ProjectDetails() {
                   required
                 />
               </div>
+
+              <TurnstileWidget
+                onVerify={setTurnstileToken}
+                onExpire={() => setTurnstileToken("")}
+                resetKey={turnstileResetKey}
+              />
 
               <div className="modal-actions">
                 <button

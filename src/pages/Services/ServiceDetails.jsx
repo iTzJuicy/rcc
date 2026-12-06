@@ -208,6 +208,26 @@ export default function ServiceDetails() {
         title={service.title}
         description={service.description}
         ogImage={service.image}
+        jsonLd={[
+          {
+            "@context": "https://schema.org",
+            "@type": "Service",
+            name: service.title,
+            description: service.description,
+            image: service.image,
+            provider: { "@type": "Organization", name: "RCC Infrastructure" },
+            areaServed: "Mangalore, Karnataka, India",
+          },
+          {
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            itemListElement: [
+              { "@type": "ListItem", position: 1, name: "Home", item: `${window.location.origin}/` },
+              { "@type": "ListItem", position: 2, name: "Services", item: `${window.location.origin}/services` },
+              { "@type": "ListItem", position: 3, name: service.title },
+            ],
+          },
+        ]}
       />
 
       <PageHero

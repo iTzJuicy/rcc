@@ -6,6 +6,7 @@ export default function SEO({
   ogImage = "/images/impact.webp",
   canonicalUrl,
   noIndex = false,
+  jsonLd = null,
 }) {
   useEffect(() => {
     // Title
@@ -50,7 +51,39 @@ export default function SEO({
       document.head.appendChild(canonical);
     }
     canonical.setAttribute("href", currentUrl);
-  }, [title, description, ogImage, canonicalUrl, noIndex]);
+
+    const origin = window.location.origin;
+    const defaultOrganizationSchema = {
+      "@context": "https://schema.org",
+      "@type": "ConstructionBusiness",
+      name: "RCC Infrastructure",
+      url: origin,
+      logo: `${origin}/images/logo.webp`,
+      description,
+      address: {
+        "@type": "PostalAddress",
+        addressLocality: "Mangalore",
+        addressRegion: "Karnataka",
+        addressCountry: "IN",
+      },
+    };
+
+    const extraSchemas = Array.isArray(jsonLd) ? jsonLd.filter(Boolean) : jsonLd ? [jsonLd] : [];
+    const payload = [defaultOrganizationSchema, ...extraSchemas];
+
+    let jsonLdScript = document.querySelector('script[data-seo-jsonld="true"]');
+    if (noIndex) {
+      if (jsonLdScript) jsonLdScript.remove();
+    } else {
+      if (!jsonLdScript) {
+        jsonLdScript = document.createElement("script");
+        jsonLdScript.setAttribute("type", "application/ld+json");
+        jsonLdScript.setAttribute("data-seo-jsonld", "true");
+        document.head.appendChild(jsonLdScript);
+      }
+      jsonLdScript.textContent = JSON.stringify(payload);
+    }
+  }, [title, description, ogImage, canonicalUrl, noIndex, jsonLd]);
 
   return null;
 }

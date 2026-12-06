@@ -2,8 +2,33 @@ import Enquiry from "../models/Enquiry.js";
 import Project from "../models/Project.js";
 import Service from "../models/Service.js";
 import Testimonial from "../models/Testimonial.js";
-import { sendEnquiryNotifications } from "../services/enquiryMailer.js";
-import { captureException } from "../config/sentry.js";
+
+async function verifyTurnstileToken(token, remoteIp) {
+  const secret = process.env.TURNSTILE_SECRET_KEY;
+  if (!secret) return { skipped: true, success: true };
+  if (!token || typeof token !== "string") {
+    return { skipped: false, success: false, message: "Please complete the verification challenge." };
+  }
+
+  try {
+    const response = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({
+        secret,
+        response: token.trim(),
+        remoteip: remoteIp || "",
+      }),
+    });
+    const data = await response.json();
+    if (!data?.success) {
+      return { skipped: false, success: false, message: "Verification failed. Please try again." };
+    }
+    return { skipped: false, success: true };
+  } catch {
+    return { skipped: false, success: false, message: "Unable to verify request. Please try again." };
+  }
+}
 
 // Helper to sanitize Excel / CSV cells against Formula Injection
 function sanitizeExcelCell(val) {
@@ -102,6 +127,16 @@ export async function submitPublicEnquiry(req, res, next) {
       }
     }
 
+    // 1b. Optional Cloudflare Turnstile verification
+    const turnstileToken = req.body.turnstileToken || req.body["cf-turnstile-response"];
+    const turnstileCheck = await verifyTurnstileToken(turnstileToken, req.ip);
+    if (!turnstileCheck.success) {
+      return res.status(400).json({
+        success: false,
+        message: turnstileCheck.message,
+      });
+    }
+
     const enquiry = await Enquiry.create({
       name: name.trim(),
       email: email.toLowerCase().trim(),
@@ -119,20 +154,10 @@ export async function submitPublicEnquiry(req, res, next) {
       ipAddress: req.ip || "",
     });
 
-    let notificationSent = true;
-    try {
-      await sendEnquiryNotifications(enquiry);
-    } catch (notificationError) {
-      notificationSent = false;
-      console.error("Enquiry was saved, but email notifications failed.", notificationError);
-      captureException(notificationError, { context: "enquiry-email-notifications" });
-    }
-
     res.status(201).json({
       success: true,
       message: "Enquiry submitted successfully.",
       data: { id: enquiry._id },
-      notificationSent,
     });
   } catch (error) {
     next(error);
