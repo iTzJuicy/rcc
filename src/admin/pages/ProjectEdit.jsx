@@ -25,6 +25,11 @@ const DEFAULT_PROJECT = {
   showModel3dSection: true,
   model3dUrl: "",
   model3dTemplate: "",
+  seo: {
+    metaTitle: "",
+    metaDescription: "",
+    ogImage: "",
+  },
 };
 
 export default function ProjectEdit() {
@@ -86,6 +91,11 @@ export default function ProjectEdit() {
               showModel3dSection: found.showModel3dSection !== false,
               model3dUrl: found.model3dUrl || "",
               model3dTemplate: found.model3dTemplate || "",
+              seo: {
+                metaTitle: found.seo?.metaTitle || "",
+                metaDescription: found.seo?.metaDescription || "",
+                ogImage: found.seo?.ogImage || "",
+              },
             });
             if (found.model3dUrl) {
               setModelMode("library");
@@ -111,6 +121,11 @@ export default function ProjectEdit() {
       ...prev,
       [name]: type === "checkbox" ? checked : value,
     }));
+  };
+
+  const handleSeoChange = (e) => {
+    const { name, value } = e.target;
+    setForm((prev) => ({ ...prev, seo: { ...prev.seo, [name]: value } }));
   };
 
   const handleCoverUpload = async (file) => {
@@ -783,6 +798,32 @@ export default function ProjectEdit() {
                   </div>
                 )}
               </div>
+            )}
+          </div>
+        </div>
+
+        <div className="admin-card">
+          <div className="admin-card-header">
+            <div>
+              <h3>Search &amp; Social Preview</h3>
+              <p className="admin-card-subtitle">Optional project-specific metadata. Leave blank to use the website defaults.</p>
+            </div>
+          </div>
+          <div className="admin-card-body">
+            <div className="admin-form-group">
+              <label htmlFor="project-meta-title">Meta title</label>
+              <input id="project-meta-title" name="metaTitle" maxLength={70} value={form.seo.metaTitle} onChange={handleSeoChange} />
+            </div>
+            <div className="admin-form-group">
+              <label htmlFor="project-meta-description">Meta description</label>
+              <textarea id="project-meta-description" name="metaDescription" rows={3} maxLength={320} value={form.seo.metaDescription} onChange={handleSeoChange} />
+            </div>
+            <div className="admin-form-group">
+              <label htmlFor="project-og-image">Social sharing image URL</label>
+              <input id="project-og-image" name="ogImage" value={form.seo.ogImage} onChange={handleSeoChange} />
+            </div>
+            {form.seo.ogImage && (
+              <div className="admin-seo-image-preview"><img src={form.seo.ogImage} alt="Project social preview image" /></div>
             )}
           </div>
         </div>

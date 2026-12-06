@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import Hero from "../../components/sections/home/Hero";
 import Impact from "../../components/sections/home/Impact";
 import SEO from "../../components/common/SEO";
+import { useSiteContent } from "../../hooks/useSiteContent";
 import "../../styles/home.css";
 
 // Lazy-load below-the-fold sections so initial Home JS stays small and Hero renders immediately
@@ -52,9 +53,16 @@ function DeferredBelowFold({ children, minHeight = 320 }) {
 }
 
 export default function Home() {
+  const { content } = useSiteContent();
+  const homeSeo = content?.pageSeo?.home || {};
+
   return (
     <div className="home-page-wrapper">
-      <SEO title="Home" description="RCC Infrastructure delivers construction and development solutions across Mangaluru." />
+      <SEO
+        title={homeSeo.metaTitle || "Home"}
+        description={homeSeo.metaDescription || "RCC Infrastructure delivers construction and development solutions across Mangaluru."}
+        ogImage={homeSeo.ogImage}
+      />
       <Hero />
       <Impact />
       <Suspense fallback={null}>

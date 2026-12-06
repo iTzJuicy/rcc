@@ -8,6 +8,7 @@ import TurnstileWidget from "../../components/common/TurnstileWidget";
 import { isTurnstileEnabled } from "../../utils/turnstile";
 import api from "../../services/api";
 import { useSiteSettings } from "../../context/siteSettings";
+import { useSiteContent } from "../../hooks/useSiteContent";
 import "../../styles/contact.css";
 
 function buildWhatsAppHref(rawValue, prefillText = "") {
@@ -37,6 +38,8 @@ function buildWhatsAppHref(rawValue, prefillText = "") {
 export default function Contact() {
   const navigate = useNavigate();
   const settings = useSiteSettings();
+  const { content } = useSiteContent();
+  const pageSeo = content?.pageSeo?.contact || {};
 
   const phone = settings.phone || "";
   const phoneClean = phone.replace(/[^0-9+]/g, "");
@@ -141,8 +144,9 @@ export default function Contact() {
   return (
     <main className="contact-page">
       <SEO
-        title="Contact Us"
-        description={`Get in touch with RCC Infrastructure in ${address}. Send us an inquiry for your residential, commercial, or civil construction project.`}
+        title={pageSeo.metaTitle || "Contact Us"}
+        description={pageSeo.metaDescription || `Get in touch with RCC Infrastructure in ${address}. Send us an inquiry for your residential, commercial, or civil construction project.`}
+        ogImage={pageSeo.ogImage}
       />
 
       {/* Page Hero */}
@@ -151,7 +155,7 @@ export default function Contact() {
         eyebrow="Let's Connect"
         title="Contact Us"
         description="Tell us about your project. We'd love to hear your ideas and discuss how we can help."
-        image="/images/contact.webp"
+        image={content?.pageBanners?.contact || content?.pageBanners?.default || "/images/contact.webp"}
         breadcrumb={[
           { label: "Home", to: "/" },
           { label: "Contact" },

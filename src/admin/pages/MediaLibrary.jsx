@@ -15,6 +15,17 @@ const DEFAULT_IMAGE_ASSETS = [
   { _id: "def-8", url: "/images/logo.webp", filename: "logo.webp", format: "webp", bytes: 42000 },
 ];
 
+function formatFileSize(bytes) {
+  if (!bytes) return "Size not available";
+  return bytes >= 1024 * 1024
+    ? `${(bytes / (1024 * 1024)).toFixed(1)} MB`
+    : `${(bytes / 1024).toFixed(1)} KB`;
+}
+
+function getFileType(item) {
+  return (item.format || item.filename?.split(".").pop() || "").toUpperCase();
+}
+
 export default function MediaLibrary() {
   const [mediaList, setMediaList] = useState([]);
   const [modelList, setModelList] = useState([]);
@@ -26,6 +37,9 @@ export default function MediaLibrary() {
   const [alert, setAlert] = useState({ type: "", text: "" });
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(12);
+  const [search, setSearch] = useState("");
+  const [fileType, setFileType] = useState("all");
+  const [viewMode, setViewMode] = useState("grid");
 
   const loadMedia = useCallback(async () => {
     try {
@@ -58,8 +72,16 @@ export default function MediaLibrary() {
   }, [loadMedia, loadModels]);
 
   const activeItems = activeTab === "images" ? mediaList : modelList;
-  const totalPages = Math.ceil(activeItems.length / pageSize) || 1;
-  const visibleMedia = activeItems.slice((currentPage - 1) * pageSize, currentPage * pageSize);
+  const filteredItems = activeItems.filter((item) => {
+    const query = search.trim().toLowerCase();
+    const matchesSearch = !query || [item.filename, item.title, item.format].some((value) =>
+      String(value || "").toLowerCase().includes(query)
+    );
+    const matchesType = fileType === "all" || getFileType(item).toLowerCase() === fileType;
+    return matchesSearch && matchesType;
+  });
+  const totalPages = Math.ceil(filteredItems.length / pageSize) || 1;
+  const visibleMedia = filteredItems.slice((currentPage - 1) * pageSize, currentPage * pageSize);
 
   const handleFileUpload = async (e) => {
     const file = e.target.files?.[0];
@@ -178,25 +200,62 @@ export default function MediaLibrary() {
 
         <div className="admin-card-body">
           <div className="admin-media-tabs" role="tablist" aria-label="Media types">
-            <button type="button" role="tab" aria-selected={activeTab === "images"} className={activeTab === "images" ? "active" : ""} onClick={() => { setActiveTab("images"); setCurrentPage(1); }}>
+            <button type="button" role="tab" aria-selected={activeTab === "images"} className={activeTab === "images" ? "active" : ""} onClick={() => { setActiveTab("images"); setCurrentPage(1); setFileType("all"); }}>
               <i className="fa-solid fa-images" aria-hidden="true" /> Images
             </button>
-            <button type="button" role="tab" aria-selected={activeTab === "models"} className={activeTab === "models" ? "active" : ""} onClick={() => { setActiveTab("models"); setCurrentPage(1); }}>
+            <button type="button" role="tab" aria-selected={activeTab === "models"} className={activeTab === "models" ? "active" : ""} onClick={() => { setActiveTab("models"); setCurrentPage(1); setFileType("all"); }}>
               <i className="fa-solid fa-cubes" aria-hidden="true" /> 3D Models
             </button>
           </div>
 
+          <div className="admin-media-toolbar">
+            <label className="admin-media-search">
+              <i className="fa-solid fa-magnifying-glass" aria-hidden="true" />
+              <span className="admin-sr-only">Search media</span>
+              <input
+                type="search"
+                placeholder="Search by file name or type"
+                value={search}
+                onChange={(event) => {
+                  setSearch(event.target.value);
+                  setCurrentPage(1);
+                }}
+              />
+            </label>
+            <label className="admin-media-type-filter">
+              <span>File type</span>
+              <select value={fileType} onChange={(event) => { setFileType(event.target.value); setCurrentPage(1); }}>
+                <option value="all">All types</option>
+                {(activeTab === "images" ? ["webp", "jpg", "jpeg", "png", "avif"] : ["glb", "gltf"]).map((type) => (
+                  <option value={type} key={type}>{type.toUpperCase()}</option>
+                ))}
+              </select>
+            </label>
+            <div className="admin-media-view-toggle" role="group" aria-label="Media view">
+              <button type="button" className={viewMode === "grid" ? "active" : ""} aria-pressed={viewMode === "grid"} onClick={() => setViewMode("grid")}>
+                <i className="fa-solid fa-grip" aria-hidden="true" /><span>Grid</span>
+              </button>
+              <button type="button" className={viewMode === "list" ? "active" : ""} aria-pressed={viewMode === "list"} onClick={() => setViewMode("list")}>
+                <i className="fa-solid fa-list" aria-hidden="true" /><span>List</span>
+              </button>
+            </div>
+          </div>
+          <p className="admin-media-usage-note">File usage on website pages is not tracked by the current storage system.</p>
+
           {(activeTab === "images" ? loading : loadingModels) ? (
             <div className="admin-media-empty" role="status">Loading {activeTab === "images" ? "images" : "3D models"}…</div>
-          ) : activeItems.length === 0 ? (
+          ) : filteredItems.length === 0 ? (
             <div className="admin-media-empty">
               <i className={`fa-solid ${activeTab === "images" ? "fa-image" : "fa-cube"}`} aria-hidden="true" />
-              <p>{activeTab === "images" ? "No images uploaded yet." : "No saved 3D models yet. Upload a GLB or GLTF file to add one."}</p>
+              <p>{activeItems.length === 0
+                ? (activeTab === "images" ? "No images uploaded yet." : "No saved 3D models yet. Upload a GLB or GLTF file to add one.")
+                : "No files match your search and file type filter."}</p>
             </div>
           ) : (
-          <div className={`admin-media-grid ${activeTab === "models" ? "admin-model-library-grid" : ""}`}>
+          <div className={`admin-media-grid ${activeTab === "models" ? "admin-model-library-grid" : ""} ${viewMode === "list" ? "admin-media-list" : ""}`}>
             {visibleMedia.map((item) => {
-              const kb = item.bytes ? `${(item.bytes / 1024).toFixed(1)} KB` : "";
+              const fileSize = formatFileSize(item.bytes);
+              const uploadedAt = item.createdAt || item.uploadedAt;
               const isCopied = copiedId === item._id;
 
               return activeTab === "images" ? (
@@ -211,8 +270,10 @@ export default function MediaLibrary() {
                     <div className="admin-media-title" title={item.filename}>
                       {item.filename}
                     </div>
-                    <div style={{ fontSize: "11px", color: "var(--admin-text-muted)", marginBottom: "8px" }}>
-                      {item.format?.toUpperCase()} {kb && `• ${kb}`}
+                    <div className="admin-media-file-details">
+                      <span>{getFileType(item) || "Image"}</span>
+                      <span>{fileSize}</span>
+                      {uploadedAt && <span>Uploaded {new Date(uploadedAt).toLocaleDateString()}</span>}
                     </div>
                     <div style={{ display: "flex", gap: "6px" }}>
                       <button
@@ -246,7 +307,7 @@ export default function MediaLibrary() {
                   </div>
                   <div className="admin-model-library-meta">
                     <h4 title={item.filename}>{item.filename}</h4>
-                    <p>{item.storage === "cloudinary" ? "Cloud storage" : "Local storage"}{kb ? ` · ${kb}` : ""}</p>
+                    <p>{item.storage === "cloudinary" ? "Cloud storage" : "Local storage"} · {fileSize}{uploadedAt ? ` · ${new Date(uploadedAt).toLocaleDateString()}` : ""}</p>
                     <div className="admin-model-library-actions">
                       <button type="button" className="admin-action-btn" onClick={() => handleCopy(item.url, item._id)}>
                         {isCopied ? "Copied" : "Copy URL"}
@@ -270,7 +331,7 @@ export default function MediaLibrary() {
               setPageSize(size);
               setCurrentPage(1);
             }}
-            totalItems={activeItems.length}
+            totalItems={filteredItems.length}
           />
         </div>
       </div>

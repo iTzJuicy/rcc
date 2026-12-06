@@ -3,23 +3,27 @@ import Container from "../../components/common/Container";
 import SEO from "../../components/common/SEO";
 import { useSiteSettings } from "../../context/siteSettings";
 import ContactCTA from "../../components/sections/home/ContactCTA";
+import { useSiteContent } from "../../hooks/useSiteContent";
 
 export default function TermsConditions() {
   const settings = useSiteSettings();
+  const { content } = useSiteContent();
+  const pageSeo = content?.pageSeo?.terms || {};
   const siteName = settings?.siteName || "RCC Infrastructure";
 
   return (
     <>
       <SEO
-        title="Terms & Conditions"
-        description={`Terms and conditions governing the use of ${siteName}'s website, architectural consulting, and construction services.`}
+        title={pageSeo.metaTitle || "Terms & Conditions"}
+        description={pageSeo.metaDescription || `Terms and conditions governing the use of ${siteName}'s website, architectural consulting, and construction services.`}
+        ogImage={pageSeo.ogImage}
       />
       <PageHero
         pageKey="terms"
         eyebrow="Terms of Service"
         title="Terms & Conditions"
         description="Please review our terms and conditions governing the use of this website and engagement with our construction services."
-        image="/images/impact.webp"
+        image={content?.pageBanners?.terms || content?.pageBanners?.default || "/images/impact.webp"}
         breadcrumb={[
           { label: "Home", to: "/" },
           { label: "Terms & Conditions" },

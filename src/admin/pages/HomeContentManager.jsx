@@ -1,9 +1,12 @@
 import { useState, useEffect } from "react";
+import { Link, useLocation } from "react-router-dom";
 import HowToUse from "../components/HowToUse";
 import CharCounter from "../components/CharCounter";
+import PageSettingsEditor from "../components/PageSettingsEditor";
 import api from "../../services/api";
 
 export default function HomeContentManager() {
+  const location = useLocation();
   const [form, setForm] = useState({
     heroHeading: "",
     heroDescription: "",
@@ -26,39 +29,66 @@ export default function HomeContentManager() {
   });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [contactCta, setContactCta] = useState({ title: "", description: "" });
+  const [contactSettingsLoaded, setContactSettingsLoaded] = useState(false);
+  const [savingContactCta, setSavingContactCta] = useState(false);
   const [toast, setToast] = useState({ type: "", message: "" });
 
   useEffect(() => {
+    if (loading || !location.hash) return;
+    const target = document.getElementById(location.hash.slice(1));
+    if (target) {
+      window.requestAnimationFrame(() => target.scrollIntoView({ behavior: "smooth", block: "start" }));
+    }
+  }, [loading, location.hash]);
+
+  useEffect(() => {
     async function load() {
-      try {
-        const res = await api.get("/public/content/home");
-        if (res?.data) {
+      const [homeResult, settingsResult] = await Promise.allSettled([
+        api.get("/public/content/home"),
+        api.adminGetSettings(),
+      ]);
+      if (homeResult.status === "fulfilled" && homeResult.value?.data) {
+        const { data } = homeResult.value;
           setForm({
-            heroHeading: res.data.heroHeading || "",
-            heroDescription: res.data.heroDescription || "",
-            heroButtonText: res.data.heroButtonText || "",
-            aboutTitle: res.data.aboutTitle || "",
-            aboutDescription: res.data.aboutDescription || "",
-            servicesEyebrow: res.data.servicesEyebrow || "",
-            servicesTitle: res.data.servicesTitle || "",
-            servicesDescription: res.data.servicesDescription || "",
-            featuredProjectsEyebrow: res.data.featuredProjectsEyebrow || "",
-            featuredProjectsTitle: res.data.featuredProjectsTitle || "",
-            featuredProjectsDescription: res.data.featuredProjectsDescription || "",
-            whyChooseEyebrow: res.data.whyChooseEyebrow || "",
-            whyChooseTitle: res.data.whyChooseTitle || "",
-            whyChooseDescription: res.data.whyChooseDescription || "",
-            whyChooseButtonText: res.data.whyChooseButtonText || "",
-            processEyebrow: res.data.processEyebrow || "",
-            processTitle: res.data.processTitle || "",
-            processDescription: res.data.processDescription || "",
+            heroHeading: data.heroHeading || "",
+            heroDescription: data.heroDescription || "",
+            heroButtonText: data.heroButtonText || "",
+            aboutTitle: data.aboutTitle || "",
+            aboutDescription: data.aboutDescription || "",
+            servicesEyebrow: data.servicesEyebrow || "",
+            servicesTitle: data.servicesTitle || "",
+            servicesDescription: data.servicesDescription || "",
+            featuredProjectsEyebrow: data.featuredProjectsEyebrow || "",
+            featuredProjectsTitle: data.featuredProjectsTitle || "",
+            featuredProjectsDescription: data.featuredProjectsDescription || "",
+            whyChooseEyebrow: data.whyChooseEyebrow || "",
+            whyChooseTitle: data.whyChooseTitle || "",
+            whyChooseDescription: data.whyChooseDescription || "",
+            whyChooseButtonText: data.whyChooseButtonText || "",
+            processEyebrow: data.processEyebrow || "",
+            processTitle: data.processTitle || "",
+            processDescription: data.processDescription || "",
           });
-        }
-      } catch (err) {
-        setToast({ type: "error", message: err.message || "Failed to load Home content" });
-      } finally {
-        setLoading(false);
       }
+      if (homeResult.status === "rejected") {
+        setToast({ type: "error", message: homeResult.reason?.message || "Failed to load Home content." });
+      }
+      if (settingsResult.status === "fulfilled" && settingsResult.value?.data) {
+        setContactCta({
+          title: settingsResult.value.data.contactCtaTitle || "",
+          description: settingsResult.value.data.contactCtaDescription || "",
+        });
+        setContactSettingsLoaded(true);
+      } else {
+        setToast({
+          type: "error",
+          message: settingsResult.status === "rejected"
+            ? settingsResult.reason?.message || "Failed to load Contact call-to-action settings."
+            : "Contact call-to-action settings were not returned.",
+        });
+      }
+      setLoading(false);
     }
     load();
   }, []);
@@ -87,6 +117,23 @@ export default function HomeContentManager() {
     }
   };
 
+  const handleContactCtaSubmit = async (event) => {
+    event.preventDefault();
+    setSavingContactCta(true);
+    setToast({ type: "", message: "" });
+    try {
+      await api.adminUpdateSettings({
+        contactCtaTitle: contactCta.title,
+        contactCtaDescription: contactCta.description,
+      });
+      setToast({ type: "success", message: "Homepage contact call-to-action saved successfully." });
+    } catch (err) {
+      setToast({ type: "error", message: err.message || "Failed to save contact call-to-action." });
+    } finally {
+      setSavingContactCta(false);
+    }
+  };
+
   if (loading) {
     return <div className="admin-loading-state">Loading Home Page Content...</div>;
   }
@@ -98,7 +145,8 @@ export default function HomeContentManager() {
         tips={[
           "Keep headings concise so they remain readable on mobile screens.",
           "Use the character counters to keep hero and About text within the recommended limits.",
-          "Save changes to publish them on the public home page.",
+          "Save each section to publish its changes on the public home page.",
+          "Homepage search and sharing details are available at the bottom of this page.",
         ]}
       />
       {toast.message && (
@@ -107,10 +155,65 @@ export default function HomeContentManager() {
           <span>{toast.message}</span>
         </div>
       )}
+      <a className="admin-page-settings-jump" href="#home-page-settings">
+        <i className="fa-solid fa-magnifying-glass" aria-hidden="true" />
+        <span>Homepage search and sharing settings</span>
+        <i className="fa-solid fa-arrow-down" aria-hidden="true" />
+      </a>
+
+      <section className="admin-homepage-section-manager" aria-labelledby="homepage-sections-title">
+        <div className="admin-homepage-section-manager-heading">
+          <div>
+            <h2 id="homepage-sections-title">Homepage sections</h2>
+            <p>Edit homepage copy here, or open the existing record manager for dynamic content.</p>
+          </div>
+          <span className="admin-homepage-order-note">Display sequence follows the live website layout</span>
+        </div>
+        <div className="admin-homepage-sections-grid">
+          <article className="admin-homepage-section-card">
+            <div className="admin-homepage-section-icon"><i className="fa-solid fa-panorama" aria-hidden="true" /></div>
+            <div><h3>Hero Section</h3><p>Main homepage headline, supporting text and button.</p></div>
+            <a href="#homepage-hero-copy" className="admin-homepage-section-action">Edit copy</a>
+          </article>
+          <article className="admin-homepage-section-card" id="homepage-statistics">
+            <div className="admin-homepage-section-icon"><i className="fa-solid fa-chart-column" aria-hidden="true" /></div>
+            <div><h3>Statistics &amp; Achievements</h3><p>Manage the figures displayed on the homepage.</p></div>
+            <Link to="/admin/stats" className="admin-homepage-section-action">Manage statistics</Link>
+          </article>
+          <article className="admin-homepage-section-card" id="homepage-featured-projects">
+            <div className="admin-homepage-section-icon"><i className="fa-solid fa-building" aria-hidden="true" /></div>
+            <div><h3>Featured Projects</h3><p>Edit the intro copy here; choose featured projects in each project record.</p></div>
+            <Link to="/admin/projects" className="admin-homepage-section-action">Manage projects</Link>
+          </article>
+          <article className="admin-homepage-section-card" id="homepage-services-section">
+            <div className="admin-homepage-section-icon"><i className="fa-solid fa-helmet-safety" aria-hidden="true" /></div>
+            <div><h3>Services Section</h3><p>Edit the intro copy here; manage services and homepage visibility separately.</p></div>
+            <Link to="/admin/services" className="admin-homepage-section-action">Manage services</Link>
+          </article>
+          <article className="admin-homepage-section-card" id="homepage-testimonials">
+            <div className="admin-homepage-section-icon"><i className="fa-solid fa-comment-dots" aria-hidden="true" /></div>
+            <div><h3>Testimonials</h3><p>Approved reviews and their display order are managed in the testimonial list.</p></div>
+            <Link to="/admin/testimonials" className="admin-homepage-section-action">Manage testimonials</Link>
+          </article>
+          <article className="admin-homepage-section-card">
+            <div className="admin-homepage-section-icon"><i className="fa-solid fa-list-check" aria-hidden="true" /></div>
+            <div><h3>About, Why Choose Us &amp; Process</h3><p>Edit the supporting homepage text and page content.</p></div>
+            <a href="#homepage-supporting-copy" className="admin-homepage-section-action">Edit supporting copy</a>
+          </article>
+          <article className="admin-homepage-section-card">
+            <div className="admin-homepage-section-icon"><i className="fa-solid fa-phone-volume" aria-hidden="true" /></div>
+            <div><h3>Contact Call-to-Action</h3><p>Update the contact prompt shown on the homepage.</p></div>
+            <a href="#homepage-contact-cta" className="admin-homepage-section-action">Edit contact prompt</a>
+          </article>
+        </div>
+        <p className="admin-homepage-order-note">
+          Homepage section order is currently defined by the site layout. Section-wide enable/disable and drag reordering are not available in the existing content system.
+        </p>
+      </section>
 
       <form onSubmit={handleSubmit}>
         {/* HERO SECTION CARD */}
-        <div className="admin-card">
+        <div className="admin-card" id="homepage-hero-copy">
           <div className="admin-card-header">
             <div>
               <h3>Hero Banner Section</h3>
@@ -172,7 +275,7 @@ export default function HomeContentManager() {
         </div>
 
         {/* ABOUT US PREVIEW CARD */}
-        <div className="admin-card">
+        <div className="admin-card" id="homepage-supporting-copy">
           <div className="admin-card-header">
             <div>
               <h3>Home "About Us" Section</h3>
@@ -218,7 +321,7 @@ export default function HomeContentManager() {
         </div>
 
         {/* SERVICES & FEATURED PROJECTS HEADINGS */}
-        <div className="admin-card">
+        <div className="admin-card" id="homepage-service-project-copy">
           <div className="admin-card-header">
             <div>
               <h3>Services & Featured Projects Intro</h3>
@@ -262,7 +365,7 @@ export default function HomeContentManager() {
         </div>
 
         {/* WHY CHOOSE RCC & PROCESS PREVIEW */}
-        <div className="admin-card">
+        <div className="admin-card" id="homepage-process-copy">
           <div className="admin-card-header">
             <div>
               <h3>Why Choose RCC & Process Sections</h3>
@@ -321,6 +424,46 @@ export default function HomeContentManager() {
           </button>
         </div>
       </form>
+
+      <section className="admin-card" id="homepage-contact-cta">
+        <div className="admin-card-header">
+          <div>
+            <h3>Contact Call-to-Action</h3>
+            <p className="admin-card-subtitle">Text displayed in the homepage contact prompt.</p>
+          </div>
+        </div>
+        <div className="admin-card-body">
+          <form onSubmit={handleContactCtaSubmit}>
+            <div className="admin-form-group">
+              <label htmlFor="contactCtaTitle">Section heading</label>
+              <input
+                id="contactCtaTitle"
+                maxLength={100}
+                value={contactCta.title}
+                onChange={(event) => setContactCta((current) => ({ ...current, title: event.target.value }))}
+                required
+              />
+            </div>
+            <div className="admin-form-group">
+              <label htmlFor="contactCtaDescription">Supporting text</label>
+              <textarea
+                id="contactCtaDescription"
+                rows={3}
+                maxLength={320}
+                value={contactCta.description}
+                onChange={(event) => setContactCta((current) => ({ ...current, description: event.target.value }))}
+                required
+              />
+            </div>
+            <button type="submit" className="admin-btn-primary" disabled={savingContactCta || !contactSettingsLoaded}>
+              <i className="fa-solid fa-floppy-disk" aria-hidden="true" />
+              <span>{savingContactCta ? "Saving…" : "Save Contact Section"}</span>
+            </button>
+            {!contactSettingsLoaded && <p className="admin-input-hint" role="alert">Contact settings could not be loaded. Reload the page before editing so existing values are not overwritten.</p>}
+          </form>
+        </div>
+      </section>
+      <PageSettingsEditor pageKey="home" pageLabel="Homepage" bannerKey={null} />
     </div>
   );
 }

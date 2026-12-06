@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import HowToUse from "../components/HowToUse";
+import PageSettingsEditor from "../components/PageSettingsEditor";
 import api from "../../services/api";
 import { CONTENT_FALLBACKS, updateCachedSiteContent } from "../../hooks/useSiteContent";
 
@@ -173,8 +174,14 @@ export default function ProcessFaqManager() {
           "Edit every page heading, process step, supporting card, promise and FAQ.",
           "Add, remove and reorder items. Process step numbers are generated automatically.",
           "Enter one item per line in checklist fields.",
+          "Use the page settings below to update the banner image and search preview.",
         ]}
       />
+      <a className="admin-page-settings-jump" href="#process-page-settings">
+        <i className="fa-solid fa-magnifying-glass" aria-hidden="true" />
+        <span>Page banner and search settings</span>
+        <i className="fa-solid fa-arrow-down" aria-hidden="true" />
+      </a>
       {toast.message && (
         <div className={`admin-toast-banner ${toast.type}`} role="status">
           <i className={`fa-solid ${toast.type === "success" ? "fa-circle-check" : "fa-triangle-exclamation"}`} />
@@ -304,6 +311,7 @@ export default function ProcessFaqManager() {
           </button>
         </div>
       </form>
+      <PageSettingsEditor pageKey="process" pageLabel="Process page" />
     </div>
   );
 }

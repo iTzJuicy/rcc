@@ -1,397 +1,337 @@
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import api from "../../services/api";
 import Icon from "../../components/common/Icon";
 import HowToUse from "../components/HowToUse";
+import Button from "../components/ui/Button";
+
+const INITIAL_SETTINGS = {
+  siteName: "RCC Infrastructure",
+  tagline: "Quality Construction & Development",
+  logo: "/images/logo.webp",
+  favicon: "/images/logo.webp",
+  phone: "",
+  email: "",
+  address: "Mangaluru, Karnataka, India",
+  mapEmbedUrl: "",
+  showLocationMap: true,
+  socialLinks: { facebook: "", instagram: "", linkedin: "", whatsapp: "" },
+  defaultSeo: {
+    metaTitle: "RCC Infrastructure | Quality Construction & Development",
+    metaDescription: "RCC Infrastructure delivers dependable construction and development solutions in Mangalore, Karnataka.",
+    ogImage: "/images/impact.webp",
+  },
+};
+
+const TABS = [
+  { id: "company", label: "Company & Contact", icon: "fa-building" },
+  { id: "branding", label: "Branding", icon: "fa-image" },
+  { id: "social", label: "Social Media", icon: "fa-share-nodes" },
+  { id: "seo", label: "SEO", icon: "fa-magnifying-glass-chart" },
+];
 
 export default function SiteSettings() {
-  const [settings, setSettings] = useState({
-    siteName: "RCC Infrastructure",
-    tagline: "Quality Construction & Development",
-    logo: "/images/logo.webp",
-    favicon: "/images/logo.webp",
-    phone: "",
-    email: "",
-    address: "Mangalore, Karnataka, India",
-    mapEmbedUrl: "",
-    showLocationMap: true,
-    socialLinks: {
-      facebook: "",
-      instagram: "",
-      linkedin: "",
-      whatsapp: "",
-    },
-    defaultSeo: {
-      metaTitle: "RCC Infrastructure | Quality Construction & Development",
-      metaDescription: "RCC Infrastructure delivers dependable construction and development solutions in Mangalore, Karnataka.",
-      ogImage: "/images/impact.webp",
-    },
-  });
-
+  const [settings, setSettings] = useState(INITIAL_SETTINGS);
+  const [activeTab, setActiveTab] = useState("company");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [loading, setLoading] = useState(true);
   const [savingSettings, setSavingSettings] = useState(false);
+  const [uploadingField, setUploadingField] = useState("");
   const [alert, setAlert] = useState({ type: "", text: "" });
 
-  // Password change state
-  const [currentPassword, setCurrentPassword] = useState("");
-  const [newPassword, setNewPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
-  const [changingPass, setChangingPass] = useState(false);
-  const [passAlert, setPassAlert] = useState({ type: "", text: "" });
+  useEffect(() => {
+    if (searchParams.get("tab") === "seo") setActiveTab("seo");
+  }, [searchParams]);
 
   useEffect(() => {
     async function load() {
       try {
         const res = await api.adminGetSettings();
         if (res?.data) {
-          setSettings(res.data);
+          setSettings((current) => ({
+            ...current,
+            ...res.data,
+            socialLinks: { ...current.socialLinks, ...res.data.socialLinks },
+            defaultSeo: { ...current.defaultSeo, ...res.data.defaultSeo },
+          }));
         }
       } catch (err) {
-        console.warn("Using default settings:", err.message);
+        setAlert({ type: "error", text: err.message || "Unable to load website settings." });
+      } finally {
+        setLoading(false);
       }
     }
     load();
   }, []);
 
-  const handleSaveSettings = async (e) => {
-    e.preventDefault();
+  const selectTab = (tab) => {
+    setActiveTab(tab);
+    const next = new URLSearchParams(searchParams);
+    if (tab === "seo") next.set("tab", "seo");
+    else next.delete("tab");
+    setSearchParams(next, { replace: true });
+  };
+
+  const setField = (field, value) => {
+    setSettings((current) => ({ ...current, [field]: value }));
+  };
+
+  const setNestedField = (group, field, value) => {
+    setSettings((current) => ({
+      ...current,
+      [group]: { ...current[group], [field]: value },
+    }));
+  };
+
+  const handleAssetUpload = async (field, file) => {
+    if (!file) return;
+    setUploadingField(field);
+    setAlert({ type: "", text: "" });
+    try {
+      const res = await api.adminUploadMedia(file, { title: file.name });
+      if (!res?.data?.url) throw new Error("Upload did not return an image URL.");
+      setField(field, res.data.url);
+      setAlert({ type: "success", text: `${field === "logo" ? "Company logo" : "Favicon"} uploaded. Save settings to publish the change.` });
+    } catch (err) {
+      setAlert({ type: "error", text: err.message || "Failed to upload branding image." });
+    } finally {
+      setUploadingField("");
+    }
+  };
+
+  const handleSeoImageUpload = async (file) => {
+    if (!file) return;
+    setUploadingField("seoImage");
+    setAlert({ type: "", text: "" });
+    try {
+      const res = await api.adminUploadMedia(file, { title: file.name });
+      if (!res?.data?.url) throw new Error("Upload did not return an image URL.");
+      setNestedField("defaultSeo", "ogImage", res.data.url);
+      setAlert({ type: "success", text: "Social preview image uploaded. Save settings to publish the change." });
+    } catch (err) {
+      setAlert({ type: "error", text: err.message || "Failed to upload social preview image." });
+    } finally {
+      setUploadingField("");
+    }
+  };
+
+  const handleSave = async (event) => {
+    event.preventDefault();
     setSavingSettings(true);
     setAlert({ type: "", text: "" });
-
     try {
       await api.adminUpdateSettings(settings);
-      setAlert({ type: "success", text: "Site settings saved successfully." });
+      setAlert({ type: "success", text: "Website settings saved successfully." });
     } catch (err) {
-      setAlert({ type: "error", text: err.message || "Failed to save settings." });
+      setAlert({ type: "error", text: err.message || "Failed to save website settings." });
     } finally {
       setSavingSettings(false);
     }
   };
 
-  const handleChangePassword = async (e) => {
-    e.preventDefault();
-    setPassAlert({ type: "", text: "" });
-
-    if (newPassword !== confirmPassword) {
-      setPassAlert({ type: "error", text: "New password and confirmation do not match." });
-      return;
-    }
-
-    if (newPassword.length < 12) {
-      setPassAlert({ type: "error", text: "Password must be at least 12 characters long." });
-      return;
-    }
-
-    setChangingPass(true);
-
-    try {
-      await api.adminChangePassword(currentPassword, newPassword);
-      setPassAlert({ type: "success", text: "Password changed successfully! Keep it safe." });
-      setCurrentPassword("");
-      setNewPassword("");
-      setConfirmPassword("");
-    } catch (err) {
-      setPassAlert({ type: "error", text: err.message || "Password update failed." });
-    } finally {
-      setChangingPass(false);
-    }
-  };
+  if (loading) {
+    return <div className="admin-loading-state" role="status">Loading website settings…</div>;
+  }
 
   return (
     <div className="admin-page-container">
-      <HowToUse title="How to use Site Settings" tips={["Update contact details and social links used across the public website.", "Use the branding fields to control the site identity and default SEO values.", "Save changes after editing; settings take effect immediately."]} />
+      <HowToUse
+        title="Manage Website Settings"
+        tips={[
+          "Update company-wide contact details and social profiles here.",
+          "Upload a logo or favicon, or reuse an existing image URL.",
+          "Company story text is edited under Pages & Content; section copy is edited under Homepage.",
+        ]}
+      />
       {alert.text && (
-        <div className={`admin-toast-banner ${alert.type === "error" ? "error" : "success"}`} style={{ marginBottom: "20px" }}>
+        <div className={`admin-toast-banner ${alert.type === "error" ? "error" : "success"}`} role={alert.type === "error" ? "alert" : "status"}>
           {alert.text}
         </div>
       )}
 
-      <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr", gap: "24px" }}>
-        {/* Main Settings Form */}
-        <form onSubmit={handleSaveSettings}>
-          <div className="admin-card">
-            <div className="admin-card-header">
-              <div>
-                <h3>General Site Information</h3>
-                <p>Company branding, phone, address, and Google Maps embed</p>
-              </div>
-            </div>
-
-            <div className="admin-card-body">
-              <div className="admin-grid-2-col">
-                <div className="admin-form-group">
-                  <label>Company / Brand Name</label>
-                  <input
-                    type="text"
-                    value={settings.siteName || ""}
-                    onChange={(e) => setSettings({ ...settings, siteName: e.target.value })}
-                  />
-                </div>
-
-                <div className="admin-form-group">
-                  <label>Tagline</label>
-                  <input
-                    type="text"
-                    value={settings.tagline || ""}
-                    onChange={(e) => setSettings({ ...settings, tagline: e.target.value })}
-                  />
-                </div>
-              </div>
-
-              <div className="admin-grid-2-col">
-                <div className="admin-form-group">
-                  <label>Logo Path / URL</label>
-                  <input
-                    type="text"
-                    value={settings.logo || ""}
-                    onChange={(e) => setSettings({ ...settings, logo: e.target.value })}
-                  />
-                </div>
-
-                <div className="admin-form-group">
-                  <label>Favicon Path / URL</label>
-                  <input
-                    type="text"
-                    value={settings.favicon || ""}
-                    onChange={(e) => setSettings({ ...settings, favicon: e.target.value })}
-                  />
-                </div>
-              </div>
-
-              <div className="admin-grid-2-col">
-                <div className="admin-form-group">
-                  <label>Official Phone Number</label>
-                  <input
-                    type="text"
-                    value={settings.phone || ""}
-                    onChange={(e) => setSettings({ ...settings, phone: e.target.value })}
-                  />
-                </div>
-
-                <div className="admin-form-group">
-                  <label>Official Email Address</label>
-                  <input
-                    type="email"
-                    value={settings.email || ""}
-                    onChange={(e) => setSettings({ ...settings, email: e.target.value })}
-                  />
-                </div>
-              </div>
-
-              <div className="admin-form-group">
-                <label>Office Physical Address</label>
-                <input
-                  type="text"
-                  value={settings.address || ""}
-                  onChange={(e) => setSettings({ ...settings, address: e.target.value })}
-                />
-              </div>
-
-              <div className="admin-form-group">
-                <label>Google Maps Embed URL (Iframe Src)</label>
-                <textarea
-                  rows="2"
-                  value={settings.mapEmbedUrl || ""}
-                  onChange={(e) => setSettings({ ...settings, mapEmbedUrl: e.target.value })}
-                  placeholder="https://www.google.com/maps/embed?..."
-                />
-              </div>
-
-              <div className="admin-form-row-toggles">
-                <label className="admin-toggle-label">
-                  <input
-                    type="checkbox"
-                    checked={settings.showLocationMap !== false}
-                    onChange={(e) => setSettings({ ...settings, showLocationMap: e.target.checked })}
-                  />
-                  <span>Show "Our Location" map section on Contact page</span>
-                </label>
-              </div>
-            </div>
-          </div>
-
-          {/* Social Links Card */}
-          <div className="admin-card">
-            <div className="admin-card-header">
-              <div>
-                <h3>Social & Communication Links</h3>
-                <p>Social profiles shown in footer and contact page</p>
-              </div>
-            </div>
-
-            <div className="admin-card-body">
-              <div className="admin-grid-2-col">
-                <div className="admin-form-group">
-                  <label>WhatsApp Number / Link</label>
-                  <input
-                    type="text"
-                    placeholder="e.g. https://wa.me/919876543210 or +919876543210"
-                    value={settings.socialLinks?.whatsapp || ""}
-                    onChange={(e) =>
-                      setSettings({
-                        ...settings,
-                        socialLinks: { ...settings.socialLinks, whatsapp: e.target.value },
-                      })
-                    }
-                  />
-                </div>
-
-                <div className="admin-form-group">
-                  <label>LinkedIn URL</label>
-                  <input
-                    type="url"
-                    value={settings.socialLinks?.linkedin || ""}
-                    onChange={(e) =>
-                      setSettings({
-                        ...settings,
-                        socialLinks: { ...settings.socialLinks, linkedin: e.target.value },
-                      })
-                    }
-                  />
-                </div>
-              </div>
-
-              <div className="admin-grid-2-col">
-                <div className="admin-form-group">
-                  <label>Facebook Page URL</label>
-                  <input
-                    type="url"
-                    value={settings.socialLinks?.facebook || ""}
-                    onChange={(e) =>
-                      setSettings({
-                        ...settings,
-                        socialLinks: { ...settings.socialLinks, facebook: e.target.value },
-                      })
-                    }
-                  />
-                </div>
-
-                <div className="admin-form-group">
-                  <label>Instagram URL</label>
-                  <input
-                    type="url"
-                    value={settings.socialLinks?.instagram || ""}
-                    onChange={(e) =>
-                      setSettings({
-                        ...settings,
-                        socialLinks: { ...settings.socialLinks, instagram: e.target.value },
-                      })
-                    }
-                  />
-                </div>
-              </div>
-
-              <button
-                type="submit"
-                className="admin-btn-primary"
-                style={{ width: "auto", marginTop: "12px" }}
-                disabled={savingSettings}
-              >
-                {savingSettings ? "Saving Settings..." : "Save All Site Settings"}
-              </button>
-            </div>
-          </div>
-        </form>
-
-        {/* Security & Admin Password Section */}
-        <div>
-          <div className="admin-card">
-            <div className="admin-card-header">
-              <div>
-                <h3>Security & Password</h3>
-                <p>Update administrator credentials</p>
-              </div>
-            </div>
-
-            <div className="admin-card-body">
-              {passAlert.text && (
-                <div
-                  className={`admin-toast-banner ${passAlert.type === "error" ? "error" : "success"}`}
-                  style={{
-                    background: passAlert.type === "error" ? "#fde8e8" : "#def7ec",
-                    color: passAlert.type === "error" ? "#9b1c1c" : "#03543f",
-                    marginBottom: "16px",
-                  }}
-                >
-                  {passAlert.text}
-                </div>
-              )}
-
-              <form onSubmit={handleChangePassword}>
-                <div className="admin-form-group">
-                  <label>Current Password *</label>
-                  <input
-                    type="password"
-                    required
-                    value={currentPassword}
-                    onChange={(e) => setCurrentPassword(e.target.value)}
-                  />
-                </div>
-
-                <div className="admin-form-group">
-                  <label>New Password (min 6 chars) *</label>
-                  <input
-                    type="password"
-                    required
-                    value={newPassword}
-                    onChange={(e) => setNewPassword(e.target.value)}
-                  />
-                </div>
-
-                <div className="admin-form-group">
-                  <label>Confirm New Password *</label>
-                  <input
-                    type="password"
-                    required
-                    value={confirmPassword}
-                    onChange={(e) => setConfirmPassword(e.target.value)}
-                  />
-                </div>
-
-                <button
-                  type="submit"
-                  className="admin-btn-primary"
-                  style={{ width: "100%" }}
-                  disabled={changingPass}
-                >
-                  {changingPass ? "Updating Password..." : "Change Password"}
-                </button>
-              </form>
-            </div>
-          </div>
-
-          {/* Quick Legal Pages Links */}
-          <div className="admin-card">
-            <div className="admin-card-header">
-              <div>
-                <h3>Legal Pages</h3>
-                <p>Public policy documents</p>
-              </div>
-            </div>
-            <div className="admin-card-body" style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
-              <a
-                href="/privacy-policy"
-                target="_blank"
-                rel="noreferrer"
-                className="admin-action-btn"
-                style={{ padding: "8px 12px", display: "flex", justifyContent: "space-between" }}
-              >
-                <span>Privacy Policy Page</span>
-                <Icon name="arrowUpRight" size={14} />
-              </a>
-
-              <a
-                href="/terms-and-conditions"
-                target="_blank"
-                rel="noreferrer"
-                className="admin-action-btn"
-                style={{ padding: "8px 12px", display: "flex", justifyContent: "space-between" }}
-              >
-                <span>Terms & Conditions Page</span>
-                <Icon name="arrowUpRight" size={14} />
-              </a>
-            </div>
-          </div>
-        </div>
+      <div className="admin-settings-tabs" role="tablist" aria-label="Website settings sections">
+        {TABS.map((tab) => (
+          <button
+            type="button"
+            role="tab"
+            id={`settings-tab-${tab.id}`}
+            aria-selected={activeTab === tab.id}
+            aria-controls={`settings-panel-${tab.id}`}
+            key={tab.id}
+            className={activeTab === tab.id ? "active" : ""}
+            onClick={() => selectTab(tab.id)}
+          >
+            <i className={`fa-solid ${tab.icon}`} aria-hidden="true" />
+            {tab.label}
+          </button>
+        ))}
       </div>
+
+      <form onSubmit={handleSave}>
+        {activeTab === "company" && (
+          <section className="admin-card" role="tabpanel" id="settings-panel-company" aria-labelledby="settings-tab-company">
+            <div className="admin-card-header">
+              <div><h3>Company Information & Contact</h3><p>Details used across the website footer and contact page.</p></div>
+            </div>
+            <div className="admin-card-body">
+              <div className="admin-grid-2-col">
+                <div className="admin-form-group">
+                  <label htmlFor="settings-site-name">Company name</label>
+                  <input id="settings-site-name" value={settings.siteName || ""} onChange={(event) => setField("siteName", event.target.value)} />
+                </div>
+                <div className="admin-form-group">
+                  <label htmlFor="settings-tagline">Short description / tagline</label>
+                  <input id="settings-tagline" value={settings.tagline || ""} onChange={(event) => setField("tagline", event.target.value)} />
+                </div>
+                <div className="admin-form-group">
+                  <label htmlFor="settings-phone">Primary phone number</label>
+                  <input id="settings-phone" type="tel" value={settings.phone || ""} onChange={(event) => setField("phone", event.target.value)} />
+                </div>
+                <div className="admin-form-group">
+                  <label htmlFor="settings-email">Contact email</label>
+                  <input id="settings-email" type="email" value={settings.email || ""} onChange={(event) => setField("email", event.target.value)} />
+                </div>
+              </div>
+              <div className="admin-form-group">
+                <label htmlFor="settings-address">Office address</label>
+                <textarea id="settings-address" rows="2" value={settings.address || ""} onChange={(event) => setField("address", event.target.value)} />
+              </div>
+              <div className="admin-form-group">
+                <label htmlFor="settings-map">Map embed URL</label>
+                <input id="settings-map" type="url" value={settings.mapEmbedUrl || ""} onChange={(event) => setField("mapEmbedUrl", event.target.value)} placeholder="https://www.google.com/maps/embed?..." />
+              </div>
+              <label className="admin-toggle-label">
+                <input type="checkbox" checked={settings.showLocationMap !== false} onChange={(event) => setField("showLocationMap", event.target.checked)} />
+                <span>Show the location map on the Contact page</span>
+              </label>
+              <p className="admin-settings-note">
+                Full company story is managed in <Link to="/admin/about-content">Pages &amp; Content</Link>. The current settings data does not include an established year or alternate phone.
+              </p>
+            </div>
+          </section>
+        )}
+
+        {activeTab === "branding" && (
+          <section className="admin-card" role="tabpanel" id="settings-panel-branding" aria-labelledby="settings-tab-branding">
+            <div className="admin-card-header">
+              <div><h3>Branding Assets</h3><p>Choose the primary logo and browser tab icon used by the website.</p></div>
+            </div>
+            <div className="admin-card-body admin-branding-grid">
+              {[
+                { field: "logo", label: "Primary company logo", accept: "image/png,image/jpeg,image/webp,image/avif" },
+                { field: "favicon", label: "Favicon", accept: "image/png,image/jpeg,image/webp,image/avif" },
+              ].map(({ field, label, accept }) => (
+                <div className="admin-branding-asset" key={field}>
+                  <h4>{label}</h4>
+                  <div className={`admin-branding-preview ${field === "favicon" ? "favicon" : ""}`}>
+                    {settings[field] ? <img src={settings[field]} alt={`${label} preview`} /> : <span>No image selected</span>}
+                  </div>
+                  <div className="admin-form-group">
+                    <label htmlFor={`settings-${field}-url`}>Image URL</label>
+                    <input id={`settings-${field}-url`} value={settings[field] || ""} onChange={(event) => setField(field, event.target.value)} />
+                  </div>
+                  <label className="admin-btn-secondary admin-settings-upload">
+                    <i className="fa-solid fa-cloud-arrow-up" aria-hidden="true" />
+                    {uploadingField === field ? "Uploading…" : "Upload image"}
+                    <input
+                      type="file"
+                      accept={accept}
+                      hidden
+                      disabled={Boolean(uploadingField)}
+                      onChange={(event) => {
+                        handleAssetUpload(field, event.target.files?.[0]);
+                        event.target.value = "";
+                      }}
+                    />
+                  </label>
+                </div>
+              ))}
+              <p className="admin-settings-note">Uploaded assets are stored using the existing media library storage. Save settings after selecting an asset.</p>
+            </div>
+          </section>
+        )}
+
+        {activeTab === "social" && (
+          <section className="admin-card" role="tabpanel" id="settings-panel-social" aria-labelledby="settings-tab-social">
+            <div className="admin-card-header">
+              <div><h3>Social Media Links</h3><p>Enter the company profiles shown on the public website.</p></div>
+            </div>
+            <div className="admin-card-body">
+              <div className="admin-grid-2-col">
+                {[
+                  ["facebook", "Facebook page URL"],
+                  ["instagram", "Instagram profile URL"],
+                  ["linkedin", "LinkedIn page URL"],
+                  ["whatsapp", "WhatsApp number or link"],
+                ].map(([field, label]) => (
+                  <div className="admin-form-group" key={field}>
+                    <label htmlFor={`social-${field}`}>{label}</label>
+                    <input
+                      id={`social-${field}`}
+                      type={field === "whatsapp" ? "text" : "url"}
+                      value={settings.socialLinks?.[field] || ""}
+                      onChange={(event) => setNestedField("socialLinks", field, event.target.value)}
+                    />
+                  </div>
+                ))}
+              </div>
+              <p className="admin-settings-note">Only Facebook, Instagram, LinkedIn and WhatsApp links are supported by the current website settings.</p>
+            </div>
+          </section>
+        )}
+
+        {activeTab === "seo" && (
+          <section className="admin-card" role="tabpanel" id="settings-panel-seo" aria-labelledby="settings-tab-seo">
+            <div className="admin-card-header">
+              <div><h3>Default Search & Social Preview</h3><p>Fallback metadata for public pages that do not have page-specific SEO.</p></div>
+            </div>
+            <div className="admin-card-body">
+              <div className="admin-form-group">
+                <label htmlFor="seo-title">Default meta title</label>
+                <input id="seo-title" maxLength={70} value={settings.defaultSeo?.metaTitle || ""} onChange={(event) => setNestedField("defaultSeo", "metaTitle", event.target.value)} />
+                <div className="admin-input-hint">Keep titles concise and descriptive (up to 70 characters).</div>
+              </div>
+              <div className="admin-form-group">
+                <label htmlFor="seo-description">Default meta description</label>
+                <textarea id="seo-description" rows="4" maxLength={320} value={settings.defaultSeo?.metaDescription || ""} onChange={(event) => setNestedField("defaultSeo", "metaDescription", event.target.value)} />
+                <div className="admin-input-hint">Summarize the company clearly (up to 320 characters).</div>
+              </div>
+              <div className="admin-form-group">
+                <label htmlFor="seo-image">Social sharing image URL</label>
+                <input id="seo-image" value={settings.defaultSeo?.ogImage || ""} onChange={(event) => setNestedField("defaultSeo", "ogImage", event.target.value)} />
+              </div>
+              <label className="admin-btn-secondary admin-settings-upload">
+                <i className="fa-solid fa-cloud-arrow-up" aria-hidden="true" />
+                {uploadingField === "seoImage" ? "Uploading…" : "Upload social sharing image"}
+                <input type="file" accept="image/png,image/jpeg,image/webp,image/avif" hidden disabled={Boolean(uploadingField)} onChange={(event) => { handleSeoImageUpload(event.target.files?.[0]); event.target.value = ""; }} />
+              </label>
+              {settings.defaultSeo?.ogImage && (
+                <div className="admin-seo-image-preview"><img src={settings.defaultSeo.ogImage} alt="Social preview image" /></div>
+              )}
+            </div>
+          </section>
+        )}
+
+        <div className="admin-sticky-actions">
+          <Link to="/admin/change-password" className="admin-btn-outline">
+            <i className="fa-solid fa-shield-halved" aria-hidden="true" /> Security
+          </Link>
+          <Button type="submit" disabled={savingSettings || Boolean(uploadingField)}>
+            <i className="fa-solid fa-floppy-disk" aria-hidden="true" />
+            {savingSettings ? "Saving…" : "Save Website Settings"}
+          </Button>
+        </div>
+      </form>
+
+      {activeTab === "company" && (
+        <section className="admin-card admin-settings-legal">
+          <div className="admin-card-header"><div><h3>Public Legal Pages</h3><p>Open the published policy pages to review them.</p></div></div>
+          <div className="admin-card-body admin-settings-legal-links">
+            <a href="/privacy-policy" target="_blank" rel="noreferrer">Privacy Policy <Icon name="arrowUpRight" size={14} /></a>
+            <a href="/terms-and-conditions" target="_blank" rel="noreferrer">Terms &amp; Conditions <Icon name="arrowUpRight" size={14} /></a>
+          </div>
+        </section>
+      )}
     </div>
   );
 }

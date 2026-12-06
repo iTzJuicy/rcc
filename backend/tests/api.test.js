@@ -9,6 +9,7 @@ process.env.JWT_SECRET = process.env.JWT_SECRET || "test-jwt-secret-key-for-supe
 
 const { default: app } = await import("../server.js");
 const { verifyImageMagicBytes } = await import("../middleware/upload.js");
+const { validateContentSection } = await import("../controllers/contentController.js");
 const { invalidatePublicCache } = await import("../utils/publicCache.js");
 const { default: User } = await import("../models/User.js");
 const { default: Project } = await import("../models/Project.js");
@@ -43,6 +44,29 @@ describe("Upload magic-byte verification", () => {
     assert.equal(verifyImageMagicBytes(webp, "image/webp"), true);
     assert.equal(verifyImageMagicBytes(spoofedSvg, "image/png"), false);
     assert.equal(verifyImageMagicBytes(spoofedSvg, "image/jpeg"), false);
+  });
+
+  describe("Page SEO content validation", () => {
+    it("accepts supported page metadata and rejects oversized or unknown settings", () => {
+      assert.equal(
+        validateContentSection("pageSeo", {
+          about: {
+            metaTitle: "About RCC Infrastructure",
+            metaDescription: "Learn about our work.",
+            ogImage: "/images/about.webp",
+          },
+        }),
+        null
+      );
+      assert.match(
+        validateContentSection("pageSeo", { about: { metaTitle: "x".repeat(71) } }),
+        /metaTitle/
+      );
+      assert.match(
+        validateContentSection("pageSeo", { unknown: { metaTitle: "Page title" } }),
+        /not supported/
+      );
+    });
   });
 });
 

@@ -167,7 +167,7 @@ export default function ProjectsList() {
         <div>
           <h3>All Projects ({projects.length})</h3>
           <p className="admin-card-subtitle">
-            Portfolio of completed, ongoing, and planned construction developments.
+            Portfolio of completed, ongoing, and planned construction developments. Saved projects are public; the current system does not support project drafts.
           </p>
         </div>
         <Link to="/admin/projects/new" className="admin-btn-primary">

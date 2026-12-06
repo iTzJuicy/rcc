@@ -55,6 +55,35 @@ export const CONTENT_LIMITS = {
 
 // Validate and clean text limits
 export function validateContentSection(key, payload) {
+  if (key === "pageSeo") {
+    if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+      return "Page SEO settings must be an object.";
+    }
+
+    const allowedFields = new Set(["metaTitle", "metaDescription", "ogImage"]);
+    for (const [pageKey, settings] of Object.entries(payload)) {
+      if (!Object.prototype.hasOwnProperty.call(DEFAULT_CONTENT.pageSeo, pageKey)) {
+        return `SEO settings for "${pageKey}" are not supported.`;
+      }
+      if (!settings || typeof settings !== "object" || Array.isArray(settings)) {
+        return `SEO settings for "${pageKey}" must be an object.`;
+      }
+      if (Object.keys(settings).some((field) => !allowedFields.has(field))) {
+        return `SEO settings for "${pageKey}" contain an unsupported field.`;
+      }
+      for (const [field, maxLength] of [
+        ["metaTitle", 70],
+        ["metaDescription", 320],
+        ["ogImage", 500],
+      ]) {
+        if (settings[field] !== undefined &&
+          (typeof settings[field] !== "string" || settings[field].length > maxLength)) {
+          return `${pageKey} ${field} must be text no longer than ${maxLength} characters.`;
+        }
+      }
+    }
+  }
+
   if (key === "home") {
     const limits = CONTENT_LIMITS.home;
     if (payload.heroHeading && payload.heroHeading.length > limits.heroHeading) {

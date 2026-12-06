@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import api from "../../services/api";
 import Icon from "../../components/common/Icon";
 import HowToUse from "../components/HowToUse";
@@ -14,28 +14,36 @@ export default function EnquiriesManager() {
   const [alert, setAlert] = useState({ type: "", text: "" });
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
+  const [totalItems, setTotalItems] = useState(0);
+  const [totalPages, setTotalPages] = useState(1);
+  const requestId = useRef(0);
 
   const loadEnquiries = useCallback(async () => {
+    const activeRequest = ++requestId.current;
     try {
       setLoading(true);
-      const res = await api.adminGetEnquiries({ status: statusFilter, search });
-      if (res?.data) {
-        setEnquiries(res.data);
-      }
+      const res = await api.adminGetEnquiries({
+        status: statusFilter,
+        search,
+        page: currentPage,
+        limit: pageSize,
+      });
+      if (activeRequest !== requestId.current) return;
+      setEnquiries(Array.isArray(res?.data) ? res.data : []);
+      setTotalItems(Number(res?.total) || 0);
+      setTotalPages(Number(res?.pages) || 1);
     } catch (err) {
-      setAlert({ type: "error", text: err.message || "Failed to load enquiries" });
+      if (activeRequest === requestId.current) {
+        setAlert({ type: "error", text: err.message || "Failed to load enquiries" });
+      }
     } finally {
-      setLoading(false);
+      if (activeRequest === requestId.current) setLoading(false);
     }
-  }, [statusFilter, search]);
+  }, [statusFilter, search, currentPage, pageSize]);
 
   useEffect(() => {
-    setCurrentPage(1);
     loadEnquiries();
   }, [loadEnquiries]);
-
-  const totalPages = Math.ceil(enquiries.length / pageSize) || 1;
-  const visibleEnquiries = enquiries.slice((currentPage - 1) * pageSize, currentPage * pageSize);
 
   const handleStatusChange = async (id, status, notes = undefined) => {
     try {
@@ -85,7 +93,7 @@ export default function EnquiriesManager() {
       <div className="admin-card">
         <div className="admin-card-header">
           <div>
-            <h3>Client Enquiries &amp; Quotation Requests ({enquiries.length})</h3>
+            <h3>Client Enquiries &amp; Quotation Requests ({totalItems})</h3>
             <p>Confidential lead database — accessible exclusively to authorized administrators</p>
           </div>
           <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
@@ -115,24 +123,30 @@ export default function EnquiriesManager() {
               type="search"
               placeholder="Search by name, email, phone, project..."
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onChange={(e) => {
+                setCurrentPage(1);
+                setSearch(e.target.value);
+              }}
             />
             {search && (
-              <button type="button" onClick={() => setSearch("")}>
+              <button type="button" aria-label="Clear enquiry search" onClick={() => { setSearch(""); setCurrentPage(1); }}>
                 <i className="fa-solid fa-xmark" />
               </button>
             )}
           </div>
 
           <div className="admin-filter-tabs">
-            {["All", "New", "Contacted", "In_Progress", "Closed"].map((st) => (
+            {["All", "new", "contacted", "in_progress", "closed", "archived"].map((st) => (
               <button
                 key={st}
                 type="button"
-                onClick={() => setStatusFilter(st)}
+                onClick={() => {
+                  setCurrentPage(1);
+                  setStatusFilter(st);
+                }}
                 className={`admin-filter-tab ${statusFilter === st ? "active" : ""}`}
               >
-                {st.replace("_", " ")}
+                {st.split("_").map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join(" ")}
               </button>
             ))}
           </div>
@@ -153,7 +167,7 @@ export default function EnquiriesManager() {
             </thead>
             <tbody>
               {enquiries.length > 0 ? (
-                visibleEnquiries.map((item) => (
+                enquiries.map((item) => (
                   <tr key={item._id}>
                     <td style={{ fontSize: "12px", color: "var(--admin-text-muted)", whiteSpace: "nowrap" }}>
                       {item.createdAt ? new Date(item.createdAt).toLocaleDateString() : ""}
@@ -216,18 +230,18 @@ export default function EnquiriesManager() {
               )}
             </tbody>
           </table>
-          <Pagination currentPage={currentPage} totalPages={totalPages} onPageChange={setCurrentPage} pageSize={pageSize} onPageSizeChange={(size) => { setPageSize(size); setCurrentPage(1); }} totalItems={enquiries.length} />
+          <Pagination currentPage={currentPage} totalPages={totalPages} onPageChange={setCurrentPage} pageSize={pageSize} onPageSizeChange={(size) => { setPageSize(size); setCurrentPage(1); }} totalItems={totalItems} />
         </div>
       </div>
 
       {/* Enquiry Detail Modal */}
       {activeModalItem && (
         <div className="admin-modal-backdrop" onClick={() => setActiveModalItem(null)}>
-          <div className="admin-modal-card" style={{ maxWidth: "640px" }} onClick={(e) => e.stopPropagation()}>
+          <div className="admin-modal-card" role="dialog" aria-modal="true" aria-labelledby="enquiry-dialog-title" style={{ maxWidth: "640px" }} onClick={(e) => e.stopPropagation()}>
             <div className="admin-modal-header">
               <div>
                 <div className="admin-modal-label">Enquiry Record</div>
-                <h3 className="admin-modal-title">{activeModalItem.name}</h3>
+                <h3 className="admin-modal-title" id="enquiry-dialog-title">{activeModalItem.name}</h3>
               </div>
               <button
                 type="button"

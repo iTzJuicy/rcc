@@ -3,21 +3,25 @@ import Container from "../../components/common/Container";
 import SEO from "../../components/common/SEO";
 import { useSiteSettings } from "../../context/siteSettings";
 import ContactCTA from "../../components/sections/home/ContactCTA";
+import { useSiteContent } from "../../hooks/useSiteContent";
 
 export default function PrivacyPolicy() {
   const settings = useSiteSettings();
+  const { content } = useSiteContent();
+  const pageSeo = content?.pageSeo?.privacy || {};
   return (
     <>
       <SEO
-        title="Privacy Policy"
-        description="Read RCC Infrastructure's privacy policy. Learn how we collect, protect, and handle your data and enquiry information."
+        title={pageSeo.metaTitle || "Privacy Policy"}
+        description={pageSeo.metaDescription || "Read RCC Infrastructure's privacy policy. Learn how we collect, protect, and handle your data and enquiry information."}
+        ogImage={pageSeo.ogImage}
       />
       <PageHero
         pageKey="privacy"
         eyebrow="Legal & Transparency"
         title="Privacy Policy"
         description="We respect your privacy and are committed to protecting personal data collected through our website and services."
-        image="/images/impact.webp"
+        image={content?.pageBanners?.privacy || content?.pageBanners?.default || "/images/impact.webp"}
         breadcrumb={[
           { label: "Home", to: "/" },
           { label: "Privacy Policy" },

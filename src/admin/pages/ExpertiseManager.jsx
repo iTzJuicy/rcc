@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import HowToUse from "../components/HowToUse";
+import PageSettingsEditor from "../components/PageSettingsEditor";
 import api from "../../services/api";
 import { CONTENT_FALLBACKS, updateCachedSiteContent } from "../../hooks/useSiteContent";
 
@@ -105,8 +106,14 @@ export default function ExpertiseManager() {
           "Edit all page headings, descriptions, capability cards, links and the approach image here.",
           "Add, remove or reorder capability cards; their numbers are generated automatically.",
           "Separate paragraphs with a blank line.",
+          "Use the page settings below to update the banner image and search preview.",
         ]}
       />
+      <a className="admin-page-settings-jump" href="#expertise-page-settings">
+        <i className="fa-solid fa-magnifying-glass" aria-hidden="true" />
+        <span>Page banner and search settings</span>
+        <i className="fa-solid fa-arrow-down" aria-hidden="true" />
+      </a>
 
       {toast.message && (
         <div className={`admin-toast-banner ${toast.type}`} role="status">
@@ -254,6 +261,7 @@ export default function ExpertiseManager() {
           </button>
         </div>
       </form>
+      <PageSettingsEditor pageKey="expertise" pageLabel="Expertise page" />
     </div>
   );
 }

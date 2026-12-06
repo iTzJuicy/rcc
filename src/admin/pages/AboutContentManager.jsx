@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import HowToUse from "../components/HowToUse";
 import CharCounter from "../components/CharCounter";
+import PageSettingsEditor from "../components/PageSettingsEditor";
 import api from "../../services/api";
 
 const ICON_OPTIONS = [
@@ -94,8 +95,14 @@ export default function AboutContentManager() {
           "Intro title and description represent your firm's story at the top of the About page.",
           "Vision and Mission guide the purpose section (220 characters max each).",
           "Select meaningful Font Awesome icons for each core value from the visual icon picker.",
+          "Use the page settings below to update the banner image and search preview.",
         ]}
       />
+      <a className="admin-page-settings-jump" href="#about-page-settings">
+        <i className="fa-solid fa-magnifying-glass" aria-hidden="true" />
+        <span>Page banner and search settings</span>
+        <i className="fa-solid fa-arrow-down" aria-hidden="true" />
+      </a>
 
       {toast.message && (
         <div className={`admin-toast-banner ${toast.type}`}>
@@ -274,6 +281,7 @@ export default function AboutContentManager() {
           </button>
         </div>
       </form>
+      <PageSettingsEditor pageKey="about" pageLabel="About page" />
     </div>
   );
 }

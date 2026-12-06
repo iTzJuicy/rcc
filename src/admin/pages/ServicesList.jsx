@@ -12,6 +12,8 @@ export default function ServicesList() {
   const [toast, setToast] = useState({ type: "", message: "" });
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
   const tableBodyRef = useRef(null);
   const sortableInstance = useRef(null);
 
@@ -59,6 +61,7 @@ export default function ServicesList() {
     try {
       sortableInstance.current = new Sortable(tableBodyRef.current, {
         handle: ".admin-drag-handle",
+        disabled: Boolean(searchTerm.trim()) || statusFilter !== "all",
         animation: 150,
         ghostClass: "sortable-ghost",
         onEnd: async (evt) => {
@@ -94,7 +97,7 @@ export default function ServicesList() {
         sortableInstance.current = null;
       }
     };
-  }, [loading, currentPage, pageSize]);
+  }, [loading, currentPage, pageSize, searchTerm, statusFilter]);
 
   const handleToggleHome = async (service) => {
     const newVal = !service.showOnHome;
@@ -142,8 +145,16 @@ export default function ServicesList() {
   };
 
   const homeCount = services.filter((s) => s.showOnHome && s.isActive).length;
-  const totalPages = Math.ceil(services.length / pageSize) || 1;
-  const visibleServices = services.slice((currentPage - 1) * pageSize, currentPage * pageSize);
+  const filteredServices = services.filter((service) => {
+    const query = searchTerm.trim().toLowerCase();
+    const matchesSearch = !query || [service.title, service.slug, service.shortDescription, service.longDescription]
+      .some((value) => String(value || "").toLowerCase().includes(query));
+    const matchesStatus = statusFilter === "all"
+      || (statusFilter === "active" ? service.isActive !== false : service.isActive === false);
+    return matchesSearch && matchesStatus;
+  });
+  const totalPages = Math.ceil(filteredServices.length / pageSize) || 1;
+  const visibleServices = filteredServices.slice((currentPage - 1) * pageSize, currentPage * pageSize);
 
   return (
     <div className="admin-page-container">
@@ -186,6 +197,27 @@ export default function ServicesList() {
       </div>
 
       <div className="admin-card">
+        <div className="admin-filter-row">
+          <div className="admin-search-input-box">
+            <i className="fa-solid fa-magnifying-glass" aria-hidden="true" />
+            <input
+              type="search"
+              aria-label="Search services"
+              placeholder="Search services by name or description"
+              value={searchTerm}
+              onChange={(event) => { setSearchTerm(event.target.value); setCurrentPage(1); }}
+            />
+            {searchTerm && <button type="button" aria-label="Clear search" onClick={() => { setSearchTerm(""); setCurrentPage(1); }}><i className="fa-solid fa-xmark" /></button>}
+          </div>
+          <label className="admin-filter-group">
+            <span>Status</span>
+            <select value={statusFilter} onChange={(event) => { setStatusFilter(event.target.value); setCurrentPage(1); }}>
+              <option value="all">All services</option>
+              <option value="active">Active</option>
+              <option value="inactive">Inactive</option>
+            </select>
+          </label>
+        </div>
         <div className="admin-table-responsive">
           <table className="admin-table">
             <thead>
@@ -274,15 +306,15 @@ export default function ServicesList() {
           </table>
         </div>
 
-        {services.length === 0 && !loading && (
+        {filteredServices.length === 0 && !loading && (
           <div className="admin-empty-card">
-            <i className="fa-solid fa-helmet-safety" />
-            <h4>No Services Added Yet</h4>
-            <p>Click 'Add New Service' above to add your first construction service offering.</p>
+            <i className={`fa-solid ${services.length ? "fa-magnifying-glass" : "fa-helmet-safety"}`} />
+            <h4>{services.length ? "No matching services" : "No Services Added Yet"}</h4>
+            <p>{services.length ? "Try a different search or status filter." : "Click 'Add New Service' above to add your first construction service offering."}</p>
           </div>
         )}
       </div>
-      <Pagination currentPage={currentPage} totalPages={totalPages} onPageChange={setCurrentPage} pageSize={pageSize} onPageSizeChange={(size) => { setPageSize(size); setCurrentPage(1); }} totalItems={services.length} />
+      <Pagination currentPage={currentPage} totalPages={totalPages} onPageChange={setCurrentPage} pageSize={pageSize} onPageSizeChange={(size) => { setPageSize(size); setCurrentPage(1); }} totalItems={filteredServices.length} />
     </div>
   );
 }

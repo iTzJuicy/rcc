@@ -33,6 +33,7 @@ export default function About() {
   const { stats } = useStats();
   const { content } = useSiteContent();
   const aboutData = content?.about || {};
+  const pageSeo = content?.pageSeo?.about || {};
 
   const title = aboutData.title || "More Than Construction. A Lasting Commitment.";
   const description =
@@ -78,13 +79,17 @@ export default function About() {
 
   return (
     <>
-      <SEO title="About RCC Infrastructure" description="Learn about RCC Infrastructure, our approach, and our commitment to construction in Mangaluru." />
+      <SEO
+        title={pageSeo.metaTitle || "About RCC Infrastructure"}
+        description={pageSeo.metaDescription || "Learn about RCC Infrastructure, our approach, and our commitment to construction in Mangaluru."}
+        ogImage={pageSeo.ogImage}
+      />
       {/* PAGE HERO */}
       <PageHero
         eyebrow="Who We Are"
         title="About RCC Infrastructure"
         description="Building with purpose, quality, and a commitment to lasting value."
-        image={content?.pageBanners?.about || "/images/about.webp"}
+        image={content?.pageBanners?.about || content?.pageBanners?.default || "/images/about.webp"}
         breadcrumb={[
           { label: "Home", to: "/" },
           { label: "About Us" },

@@ -6,11 +6,14 @@ import ProjectCard from "../../components/sections/shared/ProjectCard";
 import ContactCTA from "../../components/sections/home/ContactCTA";
 import Icon from "../../components/common/Icon";
 import SEO from "../../components/common/SEO";
+import { useSiteContent } from "../../hooks/useSiteContent";
 import api from "../../services/api";
 import "../../styles/projects.css";
 
 const PAGE_SIZE = 6;
 export default function Projects() {
+  const { content } = useSiteContent();
+  const pageSeo = content?.pageSeo?.projects || {};
   const [projectList, setProjectList] = useState([]);
   const [activeCategory, setActiveCategory] = useState("All");
   const [searchTerm, setSearchTerm] = useState("");
@@ -118,8 +121,9 @@ export default function Projects() {
   return (
     <>
       <SEO
-        title="Our Projects"
-        description="Browse RCC Infrastructure's portfolio of residential, commercial, renovation, and civil construction projects across Mangalore and Karnataka."
+        title={pageSeo.metaTitle || "Our Projects"}
+        description={pageSeo.metaDescription || "Browse RCC Infrastructure's portfolio of residential, commercial, renovation, and civil construction projects across Mangalore and Karnataka."}
+        ogImage={pageSeo.ogImage}
       />
 
       <PageHero

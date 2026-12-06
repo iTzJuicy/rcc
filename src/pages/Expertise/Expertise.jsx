@@ -11,6 +11,7 @@ import "../../styles/expertise.css";
 
 export default function Expertise() {
   const { content } = useSiteContent();
+  const pageSeo = content?.pageSeo?.expertise || {};
   const savedExpertise = content?.expertise;
   const expertise = Array.isArray(savedExpertise)
     ? { ...CONTENT_FALLBACKS.expertise, items: savedExpertise }
@@ -26,7 +27,11 @@ export default function Expertise() {
 
   return (
     <main className="expertise-page">
-      <SEO title="Our Expertise" description="Explore RCC Infrastructure's expertise in construction, development, and project delivery." />
+      <SEO
+        title={pageSeo.metaTitle || "Our Expertise"}
+        description={pageSeo.metaDescription || "Explore RCC Infrastructure's expertise in construction, development, and project delivery."}
+        ogImage={pageSeo.ogImage}
+      />
       <PageHero
         pageKey="expertise"
         eyebrow={expertise.hero.eyebrow}

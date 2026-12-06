@@ -359,18 +359,25 @@ export async function adminGetDashboard(req, res, next) {
       totalServices,
       totalEnquiries,
       newEnquiries,
+      pendingEnquiries,
       totalTestimonials,
       recentEnquiries,
+      recentProjects,
     ] = await Promise.all([
       Project.countDocuments(),
       Service.countDocuments(),
       Enquiry.countDocuments(),
       Enquiry.countDocuments({ status: "new" }),
+      Enquiry.countDocuments({ status: { $in: ["new", "contacted", "in_progress"] } }),
       Testimonial.countDocuments(),
       Enquiry.find()
         .select("name email subject status createdAt projectTitle")
         .sort({ createdAt: -1 })
         .limit(6),
+      Project.find()
+        .select("title coverImage image status createdAt updatedAt")
+        .sort({ updatedAt: -1, createdAt: -1 })
+        .limit(5),
     ]);
 
     const activity = recentEnquiries.map((enq) => ({
@@ -392,9 +399,11 @@ export async function adminGetDashboard(req, res, next) {
           totalServices,
           totalEnquiries,
           newEnquiries,
+          pendingEnquiries,
           totalTestimonials,
         },
         recentEnquiries,
+        recentProjects,
         recentActivity: activity,
       },
     });

@@ -25,6 +25,8 @@ export default function TestimonialsManager() {
   const [toast, setToast] = useState({ type: "", message: "" });
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [approvalFilter, setApprovalFilter] = useState("all");
   const tableBodyRef = useRef(null);
   const sortableInstance = useRef(null);
 
@@ -52,8 +54,16 @@ export default function TestimonialsManager() {
 
   const itemsRef = useRef(items);
   itemsRef.current = items;
-  const totalPages = Math.ceil(items.length / pageSize) || 1;
-  const visibleItems = items.slice((currentPage - 1) * pageSize, currentPage * pageSize);
+  const filteredItems = items.filter((item) => {
+    const query = searchTerm.trim().toLowerCase();
+    const matchesSearch = !query || [item.name, item.role, item.location, item.text, item.quote]
+      .some((value) => String(value || "").toLowerCase().includes(query));
+    const matchesApproval = approvalFilter === "all"
+      || (approvalFilter === "approved" ? item.isApproved !== false : item.isApproved === false);
+    return matchesSearch && matchesApproval;
+  });
+  const totalPages = Math.ceil(filteredItems.length / pageSize) || 1;
+  const visibleItems = filteredItems.slice((currentPage - 1) * pageSize, currentPage * pageSize);
 
   // SortableJS Drag & Drop
   useEffect(() => {
@@ -72,6 +82,7 @@ export default function TestimonialsManager() {
     try {
       sortableInstance.current = new Sortable(tableBodyRef.current, {
         handle: ".admin-drag-handle",
+        disabled: Boolean(searchTerm.trim()) || approvalFilter !== "all",
         animation: 150,
         ghostClass: "sortable-ghost",
         onEnd: async (evt) => {
@@ -106,7 +117,7 @@ export default function TestimonialsManager() {
         sortableInstance.current = null;
       }
     };
-  }, [loading, currentPage, pageSize]);
+  }, [loading, currentPage, pageSize, searchTerm, approvalFilter, formOpen]);
 
   const handleOpenCreate = () => {
     setEditingId(null);
@@ -391,6 +402,27 @@ export default function TestimonialsManager() {
           </div>
 
           <div className="admin-card">
+            <div className="admin-filter-row">
+              <div className="admin-search-input-box">
+                <i className="fa-solid fa-magnifying-glass" aria-hidden="true" />
+                <input
+                  type="search"
+                  aria-label="Search testimonials"
+                  placeholder="Search by client, company or testimonial"
+                  value={searchTerm}
+                  onChange={(event) => { setSearchTerm(event.target.value); setCurrentPage(1); }}
+                />
+                {searchTerm && <button type="button" aria-label="Clear search" onClick={() => { setSearchTerm(""); setCurrentPage(1); }}><i className="fa-solid fa-xmark" /></button>}
+              </div>
+              <label className="admin-filter-group">
+                <span>Display status</span>
+                <select value={approvalFilter} onChange={(event) => { setApprovalFilter(event.target.value); setCurrentPage(1); }}>
+                  <option value="all">All testimonials</option>
+                  <option value="approved">Approved</option>
+                  <option value="hidden">Hidden</option>
+                </select>
+              </label>
+            </div>
             <div className="admin-table-responsive">
               <table className="admin-table">
                 <thead>
@@ -414,7 +446,7 @@ export default function TestimonialsManager() {
                         </span>
                       </td>
                       <td>
-                        <span className="admin-sl-badge">{idx + 1}</span>
+                        <span className="admin-sl-badge">{(currentPage - 1) * pageSize + idx + 1}</span>
                       </td>
                       <td>
                         <div className="admin-table-avatar-preview">
@@ -483,14 +515,14 @@ export default function TestimonialsManager() {
                   ))}
                 </tbody>
               </table>
-              <Pagination currentPage={currentPage} totalPages={totalPages} onPageChange={setCurrentPage} pageSize={pageSize} onPageSizeChange={(size) => { setPageSize(size); setCurrentPage(1); }} totalItems={items.length} />
+              <Pagination currentPage={currentPage} totalPages={totalPages} onPageChange={setCurrentPage} pageSize={pageSize} onPageSizeChange={(size) => { setPageSize(size); setCurrentPage(1); }} totalItems={filteredItems.length} />
             </div>
 
-            {items.length === 0 && !loading && (
+            {filteredItems.length === 0 && !loading && (
               <div className="admin-empty-card">
-                <i className="fa-solid fa-comment-dots" />
-                <h4>No Testimonials Yet</h4>
-                <p>Click 'Add New Testimonial' above to create client reviews for your home page.</p>
+                <i className={`fa-solid ${items.length ? "fa-magnifying-glass" : "fa-comment-dots"}`} />
+                <h4>{items.length ? "No matching testimonials" : "No Testimonials Yet"}</h4>
+                <p>{items.length ? "Try a different search or display status." : "Click 'Add New Testimonial' above to create client reviews for your home page."}</p>
               </div>
             )}
           </div>

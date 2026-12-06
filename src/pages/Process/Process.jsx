@@ -9,6 +9,7 @@ import "../../styles/process.css";
 
 export default function Process() {
   const { content } = useSiteContent();
+  const pageSeo = content?.pageSeo?.process || {};
   const defaults = CONTENT_FALLBACKS.process;
   const saved = content?.process || {};
   const process = {
@@ -29,7 +30,11 @@ export default function Process() {
 
   return (
     <>
-      <SEO title="Our Process" description="Learn how RCC Infrastructure plans, manages, and delivers construction projects." />
+      <SEO
+        title={pageSeo.metaTitle || "Our Process"}
+        description={pageSeo.metaDescription || "Learn how RCC Infrastructure plans, manages, and delivers construction projects."}
+        ogImage={pageSeo.ogImage}
+      />
       <PageHero
         pageKey="process"
         eyebrow={process.hero.eyebrow}

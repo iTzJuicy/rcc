@@ -195,7 +195,54 @@ export const DEFAULT_CONTENT = {
     expertise: "/images/card3.webp",
     process: "/images/card4.webp",
     contact: "/images/contact.webp",
-    privacy: "/images/banner.webp",
-    terms: "/images/banner.webp",
+    privacy: "/images/impact.webp",
+    terms: "/images/impact.webp",
+  },
+  pageSeo: {
+    home: {
+      metaTitle: "RCC Infrastructure | Quality Construction & Development",
+      metaDescription: "RCC Infrastructure delivers construction and development solutions across Mangaluru.",
+      ogImage: "/images/impact.webp",
+    },
+    about: {
+      metaTitle: "About RCC Infrastructure",
+      metaDescription: "Learn about RCC Infrastructure, our approach, and our commitment to construction in Mangaluru.",
+      ogImage: "/images/about.webp",
+    },
+    services: {
+      metaTitle: "Our Services",
+      metaDescription: "Explore RCC Infrastructure's construction and development services in Mangaluru.",
+      ogImage: "/images/banner.webp",
+    },
+    projects: {
+      metaTitle: "Our Projects",
+      metaDescription: "Browse RCC Infrastructure's residential, commercial, renovation, and civil construction projects across Mangaluru and Karnataka.",
+      ogImage: "/images/banner.webp",
+    },
+    expertise: {
+      metaTitle: "Our Expertise",
+      metaDescription: "Explore RCC Infrastructure's expertise in construction, development, and project delivery.",
+      ogImage: "/images/card3.webp",
+    },
+    process: {
+      metaTitle: "Our Process",
+      metaDescription: "Learn how RCC Infrastructure plans, manages, and delivers construction projects.",
+      ogImage: "/images/card4.webp",
+    },
+    contact: {
+      metaTitle: "Contact Us",
+      metaDescription: "Get in touch with RCC Infrastructure in Mangaluru, Karnataka. Send us an inquiry for your construction project.",
+      ogImage: "/images/contact.webp",
+    },
+    privacy: {
+      metaTitle: "Privacy Policy",
+      metaDescription: "Read RCC Infrastructure's privacy policy. Learn how we collect, protect, and handle your data and enquiry information.",
+      ogImage: "/images/impact.webp",
+    },
+    terms: {
+      metaTitle: "Terms & Conditions",
+      metaDescription: "Terms and conditions governing the use of RCC Infrastructure's website, architectural consulting, and construction services.",
+      ogImage: "/images/impact.webp",
+    },
   },
 };

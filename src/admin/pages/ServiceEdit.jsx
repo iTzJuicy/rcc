@@ -16,6 +16,11 @@ const DEFAULT_SERVICE = {
   order: 0,
   showOnHome: true,
   isActive: true,
+  seo: {
+    metaTitle: "",
+    metaDescription: "",
+    ogImage: "",
+  },
 };
 
 export default function ServiceEdit() {
@@ -50,6 +55,11 @@ export default function ServiceEdit() {
             order: found.order || 0,
             showOnHome: found.showOnHome ?? true,
             isActive: found.isActive ?? true,
+            seo: {
+              metaTitle: found.seo?.metaTitle || "",
+              metaDescription: found.seo?.metaDescription || "",
+              ogImage: found.seo?.ogImage || "",
+            },
           });
         } else {
           setToast({ type: "error", message: "Service not found" });
@@ -69,6 +79,11 @@ export default function ServiceEdit() {
       ...prev,
       [name]: type === "checkbox" ? checked : value,
     }));
+  };
+
+  const handleSeoChange = (e) => {
+    const { name, value } = e.target;
+    setForm((prev) => ({ ...prev, seo: { ...prev.seo, [name]: value } }));
   };
 
   const handleMainImageUpload = async (file) => {
@@ -417,6 +432,32 @@ export default function ServiceEdit() {
                 <i className="fa-solid fa-images" />
                 <p>No gallery images uploaded yet. The gallery section is automatically hidden on the website until you add photos.</p>
               </div>
+            )}
+          </div>
+        </div>
+
+        <div className="admin-card">
+          <div className="admin-card-header">
+            <div>
+              <h3>Search &amp; Social Preview</h3>
+              <p className="admin-card-subtitle">Optional service-specific metadata. Leave blank to use the website defaults.</p>
+            </div>
+          </div>
+          <div className="admin-card-body">
+            <div className="admin-form-group">
+              <label htmlFor="service-meta-title">Meta title</label>
+              <input id="service-meta-title" name="metaTitle" maxLength={70} value={form.seo.metaTitle} onChange={handleSeoChange} />
+            </div>
+            <div className="admin-form-group">
+              <label htmlFor="service-meta-description">Meta description</label>
+              <textarea id="service-meta-description" name="metaDescription" rows={3} maxLength={320} value={form.seo.metaDescription} onChange={handleSeoChange} />
+            </div>
+            <div className="admin-form-group">
+              <label htmlFor="service-og-image">Social sharing image URL</label>
+              <input id="service-og-image" name="ogImage" value={form.seo.ogImage} onChange={handleSeoChange} />
+            </div>
+            {form.seo.ogImage && (
+              <div className="admin-seo-image-preview"><img src={form.seo.ogImage} alt="Service social preview image" /></div>
             )}
           </div>
         </div>

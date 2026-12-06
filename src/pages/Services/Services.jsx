@@ -7,6 +7,7 @@ import PageHero from "../../components/common/PageHero";
 import Container from "../../components/common/Container";
 import ContactCTA from "../../components/sections/home/ContactCTA";
 import SEO from "../../components/common/SEO";
+import { useSiteContent } from "../../hooks/useSiteContent";
 
 import api from "../../services/api";
 
@@ -25,6 +26,8 @@ const processSteps = [
 ];
 
 export default function Services() {
+  const { content } = useSiteContent();
+  const pageSeo = content?.pageSeo?.services || {};
   const [services, setServices] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -50,7 +53,11 @@ export default function Services() {
 
   return (
     <>
-      <SEO title="Our Services" description="Explore RCC Infrastructure's construction and development services in Mangaluru." />
+      <SEO
+        title={pageSeo.metaTitle || "Our Services"}
+        description={pageSeo.metaDescription || "Explore RCC Infrastructure's construction and development services in Mangaluru."}
+        ogImage={pageSeo.ogImage}
+      />
       <PageHero
         pageKey="services"
         eyebrow="What We Do"

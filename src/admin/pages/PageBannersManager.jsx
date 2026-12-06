@@ -5,14 +5,6 @@ import { updateCachedSiteContent } from "../../hooks/useSiteContent";
 
 const PAGES_LIST = [
   { key: "default", label: "Default Site Banner (Used when no specific banner is set)" },
-  { key: "about", label: "About Us Page" },
-  { key: "services", label: "Services Page" },
-  { key: "projects", label: "Projects Page" },
-  { key: "expertise", label: "Our Expertise Page" },
-  { key: "process", label: "Our Process Page" },
-  { key: "contact", label: "Contact Us Page" },
-  { key: "privacy", label: "Privacy Policy Page" },
-  { key: "terms", label: "Terms & Conditions Page" },
 ];
 
 export default function PageBannersManager() {
@@ -91,10 +83,10 @@ export default function PageBannersManager() {
   return (
     <div className="admin-page-container">
       <HowToUse
-        title="How to manage page banners"
+        title="Manage the default site banner"
         tips={[
-          "Each inner page can have its own customized hero banner image.",
-          "If a page has no specific banner image set, it will automatically fall back to the Default Site Banner.",
+          "The default banner is used when a page does not have a custom image.",
+          "Each individual page banner is managed from that page's own editor.",
           "Service and project detail pages use the Default Site Banner unless a custom banner is set in that individual editor.",
           "Recommended image dimensions: 1920x600px in JPG or WebP format for optimal loading speed.",
         ]}

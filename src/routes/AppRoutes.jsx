@@ -24,6 +24,7 @@ const AdminLayout = lazy(() => import("../admin/components/AdminLayout"));
 const Dashboard = lazy(() => import("../admin/pages/Dashboard"));
 const HomeContentManager = lazy(() => import("../admin/pages/HomeContentManager"));
 const AboutContentManager = lazy(() => import("../admin/pages/AboutContentManager"));
+const PageSettingsPage = lazy(() => import("../admin/pages/PageSettingsPage"));
 const ServicesList = lazy(() => import("../admin/pages/ServicesList"));
 const ServiceEdit = lazy(() => import("../admin/pages/ServiceEdit"));
 const ProjectsList = lazy(() => import("../admin/pages/ProjectsList"));
@@ -85,6 +86,7 @@ export default function AppRoutes() {
               {/* Content Group */}
               <Route path="home-content" element={<HomeContentManager />} />
               <Route path="about-content" element={<AboutContentManager />} />
+              <Route path="page-settings/:pageKey" element={<PageSettingsPage />} />
               <Route path="services" element={<ServicesList />} />
               <Route path="services/new" element={<ServiceEdit />} />
               <Route path="services/edit/:id" element={<ServiceEdit />} />
