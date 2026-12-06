@@ -29,7 +29,9 @@ export default function Login() {
       await login(email, password);
       navigate("/admin");
     } catch (err) {
-      setError(err.message || "Failed to sign in. Please verify your credentials.");
+      setError(
+        err.message || "Failed to sign in. Please verify your credentials.",
+      );
     } finally {
       setLoading(false);
     }
@@ -43,7 +45,12 @@ export default function Login() {
           <img
             src="/images/logo.webp"
             alt="RCC Infrastructure"
-            style={{ width: "140px", height: "auto", margin: "0 auto 16px", display: "block" }}
+            style={{
+              width: "140px",
+              height: "auto",
+              margin: "0 auto 16px",
+              display: "block",
+            }}
           />
           <p>Sign in to manage RCC Infrastructure</p>
         </div>
@@ -85,7 +92,7 @@ export default function Login() {
                   background: "none",
                   border: "none",
                   fontSize: "12px",
-                  color: "#6366f1",
+                  color: "#4f46e5",
                   cursor: "pointer",
                 }}
               >

@@ -869,7 +869,7 @@
 }
 
 .cookie-banner-link {
-  color: var(--red);
+  color: #ff686e;
   text-decoration: underline;
   text-underline-offset: 3px;
 }

@@ -1,4 +1,3 @@
-
 import { Link } from "react-router-dom";
 import Container from "../../common/Container";
 import Icon from "../../common/Icon";
@@ -39,7 +38,11 @@ export default function AboutPreview() {
     "RCC Infrastructure is a trusted name in the construction and real estate sector, known for delivering high-quality projects in residential, commercial and infrastructure development in Mangaluru, Karnataka.";
 
   return (
-    <section ref={ref} className={`about-preview ${isVisible ? "is-visible" : ""}`} id="about">
+    <section
+      ref={ref}
+      className={`about-preview ${isVisible ? "is-visible" : ""}`}
+      id="about"
+    >
       <div className="about-preview-image reveal-item">
         <img
           src="/images/about.webp"
@@ -52,23 +55,25 @@ export default function AboutPreview() {
         <div className="about-preview-content reveal-item">
           <p className="eyebrow">About Us</p>
 
-          <h2 className="about-preview-title home-safe-title">
-            {title}
-          </h2>
+          <h2 className="about-preview-title home-safe-title">{title}</h2>
 
           <p className="about-preview-description home-safe-desc">
             {description}
           </p>
 
           <Link to="/about" className="about-preview-button">
-            <span>Learn More</span>
+            <span>About RCC Infrastructure</span>
             <Icon name="arrowRight" size={17} />
           </Link>
         </div>
 
         <div className="about-preview-features">
           {aboutFeatures.map((feature, idx) => (
-            <div className="about-preview-feature reveal-item" style={{ "--reveal-index": idx }} key={feature.title}>
+            <div
+              className="about-preview-feature reveal-item"
+              style={{ "--reveal-index": idx }}
+              key={feature.title}
+            >
               <span className="about-preview-feature-icon">
                 <Icon name={feature.iconName} size={32} />
               </span>

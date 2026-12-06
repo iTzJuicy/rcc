@@ -1,7 +1,9 @@
 import { test, expect } from "@playwright/test";
 
 test.describe("RCC Infrastructure public smoke tests", () => {
-  test("serves distinct pre-rendered SEO metadata for public routes", async ({ request }) => {
+  test("serves distinct pre-rendered SEO metadata for public routes", async ({
+    request,
+  }) => {
     const [aboutResponse, servicesResponse] = await Promise.all([
       request.get("/about/index.html"),
       request.get("/services/index.html"),
@@ -20,7 +22,9 @@ test.describe("RCC Infrastructure public smoke tests", () => {
     expect(aboutHtml).toContain('rel="canonical" href="/about"');
   });
 
-  test("preloader completes and SVG uses unclipped meet aspect ratio", async ({ page }) => {
+  test("preloader completes and SVG uses unclipped meet aspect ratio", async ({
+    page,
+  }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/");
 
@@ -29,11 +33,15 @@ test.describe("RCC Infrastructure public smoke tests", () => {
       await expect(svg).toHaveAttribute("preserveAspectRatio", "xMidYMid meet");
     }
 
-    await expect(page.locator(".preloader-overlay")).toBeHidden({ timeout: 5000 });
+    await expect(page.locator(".preloader-overlay")).toBeHidden({
+      timeout: 5000,
+    });
     await expect(page.locator("header, nav").first()).toBeVisible();
   });
 
-  test("navigates across About, Services, Projects, and Contact with JSON-LD present", async ({ page }) => {
+  test("navigates across About, Services, Projects, and Contact with JSON-LD present", async ({
+    page,
+  }) => {
     await page.goto("/");
     const jsonLd = page.locator('script[data-seo-jsonld="true"]');
     await expect(jsonLd).toHaveCount(1);
@@ -48,7 +56,58 @@ test.describe("RCC Infrastructure public smoke tests", () => {
     await expect(page).toHaveURL(/\/projects/);
 
     await page.goto("/contact");
-    await expect(page.locator('form.contact-form input[name="name"]')).toBeVisible();
-    await expect(page.locator('form.contact-form input[name="email"]')).toBeVisible();
+    await expect(
+      page.locator('form.contact-form input[name="name"]'),
+    ).toBeVisible();
+    await expect(
+      page.locator('form.contact-form input[name="email"]'),
+    ).toBeVisible();
+  });
+
+  test("submits a valid contact enquiry through the form flow", async ({
+    page,
+  }) => {
+    await page.route("**/api/public/enquiries", (route) =>
+      route.fulfill({
+        status: 201,
+        contentType: "application/json",
+        body: JSON.stringify({
+          success: true,
+          data: { id: "playwright-enquiry" },
+        }),
+      }),
+    );
+
+    await page.goto("/contact");
+    await page
+      .locator('form.contact-form input[name="name"]')
+      .fill("Playwright Test");
+    await page
+      .locator('form.contact-form input[name="email"]')
+      .fill("playwright@example.test");
+    await page
+      .locator('form.contact-form textarea[name="message"]')
+      .fill("Automated contact form test.");
+    await page.getByRole("button", { name: /Send Enquiry/ }).click();
+
+    await expect(page).toHaveURL(/\/thank-you$/);
+    await expect(
+      page.getByRole("heading", { name: "Thank You for Contacting Us" }),
+    ).toBeVisible();
+  });
+
+  test("renders the admin login form without attempting authentication", async ({
+    page,
+  }) => {
+    await page.goto("/admin/login");
+
+    await expect(page.getByLabel("Administrator Email")).toHaveAttribute(
+      "required",
+      "",
+    );
+    await expect(page.getByLabel("Password")).toHaveAttribute("required", "");
+    await expect(
+      page.getByRole("button", { name: /Sign In to Admin Panel/ }),
+    ).toBeEnabled();
   });
 });
