@@ -39,6 +39,45 @@ test.describe("RCC Infrastructure public smoke tests", () => {
     await expect(page.locator("header, nav").first()).toBeVisible();
   });
 
+  test("enlarges the blueprint illustration on mobile", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/");
+
+    const blueprint = page.locator(".preloader-blueprint-sketch");
+    await expect(blueprint).toBeVisible();
+    await expect
+      .poll(() =>
+        blueprint.evaluate((element) =>
+          Number(
+            new DOMMatrix(getComputedStyle(element).transform).a.toFixed(1),
+          ),
+        ),
+      )
+      .toBe(1.8);
+  });
+
+  test("loads contact banner styles on the projects page", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/projects");
+
+    const contactBanner = page.locator(".contact-banner");
+    await expect(contactBanner).toBeAttached();
+    await expect
+      .poll(() =>
+        contactBanner.evaluate((element) => {
+          const styles = getComputedStyle(element);
+          return {
+            background: styles.backgroundImage,
+            minHeight: styles.minHeight,
+          };
+        }),
+      )
+      .toMatchObject({
+        background: expect.stringContaining("/images/contact.webp"),
+        minHeight: "320px",
+      });
+  });
+
   test("keeps the preloader visible while initial page data is pending", async ({
     page,
   }) => {

@@ -28,8 +28,7 @@
 .about-preview,
 .process-preview,
 .testimonials-preview,
-.why-choose-us,
-.contact-banner {
+.why-choose-us {
   overflow-x: clip;
 }
 
@@ -72,7 +71,6 @@
 
 .services-preview .service-card-link,
 .featured-project-arrow,
-.contact-banner-button,
 .site-footer-socials a {
   transition: transform .25s ease, background-color .25s ease, color .25s ease;
 }
@@ -85,7 +83,6 @@
 
 .services-preview .service-card-link:hover svg,
 .featured-project-arrow:hover svg,
-.contact-banner-button:hover svg,
 .site-footer-cta:hover svg {
   transform: translateX(4px);
 }
@@ -142,7 +139,6 @@
   transition-delay: calc(var(--reveal-index, 0) * 90ms);
 }
 
-.contact-banner-button:hover,
 .site-footer-cta:hover {
   transform: translateY(-2px);
 }
@@ -202,8 +198,7 @@
 .about-preview-title,
 .process-preview-title,
 .testimonials-preview-heading h2,
-.why-choose-us-title,
-.contact-banner-title {
+.why-choose-us-title {
   margin: 0;
   font-family: var(--font-serif, "Playfair Display", Georgia, serif);
   font-weight: 400;
@@ -3058,224 +3053,6 @@
 }
 
 /* =====================================================
-   9. CONTACT BANNER
-===================================================== */
-
-.contact-banner {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  min-height: 320px;
-  padding: 56px 0;
-  color: #fff;
-  background: #061b24 url("/images/contact.webp") center/cover no-repeat;
-}
-
-.contact-banner-overlay {
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(
-    90deg,
-    rgba(6, 27, 36, .96) 0%,
-    rgba(6, 27, 36, .92) 35%,
-    rgba(6, 27, 36, .78) 55%,
-    rgba(6, 27, 36, .25) 100%
-  );
-}
-
-.contact-banner-container {
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1.3fr) minmax(250px, .9fr);
-  align-items: center;
-  gap: 40px;
-  min-height: 200px;
-}
-
-.contact-banner-content {
-  min-width: 0;
-}
-
-.contact-banner-content .eyebrow {
-  margin: 0 0 16px;
-  color: rgba(255, 255, 255, .78);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: .27em;
-  text-transform: uppercase;
-}
-
-.contact-banner-title {
-  margin-bottom: 18px;
-  color: #fff;
-  font-size: clamp(30px, 3.5vw, 50px);
-}
-
-.contact-banner-description {
-  max-width: 520px;
-  margin: 0;
-  color: rgba(255, 255, 255, .85);
-  font-size: 15px;
-  line-height: 1.7;
-}
-
-.contact-banner-details {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 16px;
-  min-width: 0;
-}
-
-.contact-banner-detail {
-  display: grid;
-  grid-template-columns: 22px minmax(0, 1fr);
-  align-items: center;
-  gap: 12px;
-  color: rgba(255, 255, 255, .9);
-  font-size: 14px;
-  line-height: 1.5;
-  text-decoration: none;
-  overflow-wrap: anywhere;
-}
-
-.contact-banner-detail svg {
-  color: #fff;
-  flex-shrink: 0;
-}
-
-a.contact-banner-detail:hover {
-  color: #fff;
-  text-decoration: underline;
-}
-
-.contact-banner-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 14px;
-  min-width: 170px;
-  min-height: 46px;
-  margin-top: 6px;
-  padding: 0 24px;
-  border: 0;
-  border-radius: 30px;
-  background: var(--red);
-  color: #fff;
-  font-size: 13px;
-  font-weight: 600;
-  text-decoration: none;
-  transition:
-    background .2s,
-    transform .2s;
-}
-
-.contact-banner-button:hover {
-  background: var(--red-dark);
-  transform: translateY(-2px);
-}
-
-@media (max-width: 1100px) {
-  .contact-banner {
-    min-height: 280px;
-    padding: 46px 0;
-  }
-
-  .contact-banner-container {
-    grid-template-columns: minmax(0, 1.2fr) minmax(220px, .8fr);
-    gap: 28px;
-  }
-
-  .contact-banner-description {
-    font-size: 14px;
-  }
-
-  .contact-banner-detail {
-    gap: 10px;
-    font-size: 13px;
-  }
-}
-
-@media (max-width: 760px) {
-  .contact-banner {
-    padding: 40px 0;
-    background-position: 60% center;
-  }
-
-  .contact-banner-overlay {
-    background: linear-gradient(
-      90deg,
-      rgba(6, 27, 36, .96) 0%,
-      rgba(6, 27, 36, .9) 45%,
-      rgba(6, 27, 36, .65) 100%
-    );
-  }
-
-  .contact-banner-container {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 28px;
-    min-height: 0;
-  }
-
-  .contact-banner-title {
-    font-size: clamp(30px, 6vw, 42px);
-  }
-}
-
-@media (max-width: 560px) {
-  .contact-banner {
-    padding: 36px 0;
-    background-position: 62% center;
-  }
-
-  .contact-banner-overlay {
-    background: rgba(6, 27, 36, .8);
-  }
-
-  .contact-banner-content .eyebrow {
-    margin-bottom: 13px;
-    font-size: 10px;
-  }
-
-  .contact-banner-title {
-    margin-bottom: 14px;
-    font-size: clamp(30px, 8vw, 38px);
-    line-height: 1.12;
-  }
-
-  .contact-banner-description {
-    font-size: 14px;
-    line-height: 1.75;
-  }
-
-  .contact-banner-detail {
-    font-size: 14px;
-  }
-
-  .contact-banner-button {
-    width: 100%;
-    margin-top: 4px;
-  }
-}
-
-@media (max-width: 360px) {
-  .contact-banner {
-    padding: 30px 0;
-  }
-
-  .contact-banner-title {
-    font-size: 28px;
-  }
-
-  .contact-banner-description,
-  .contact-banner-detail {
-    font-size: 13px;
-  }
-}
-
-/* =====================================================
    REDUCED MOTION
 ===================================================== */
 
@@ -3287,16 +3064,14 @@ a.contact-banner-detail:hover {
   .featured-project-card,
   .featured-project-image img,
   .about-preview-button,
-  .why-choose-us-button,
-  .contact-banner-button {
+  .why-choose-us-button {
     transition: none;
   }
 
   .featured-project-card:hover,
   .services-view-all:hover,
   .about-preview-button:hover,
-  .why-choose-us-button:hover,
-  .contact-banner-button:hover {
+  .why-choose-us-button:hover {
     transform: none;
   }
 }

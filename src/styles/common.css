@@ -565,6 +565,12 @@
   pointer-events: none;
 }
 
+@media (max-width: 560px) {
+  .preloader-blueprint-sketch {
+    transform: scale(1.8);
+  }
+}
+
 /* Staged Building Blueprint Line-Drawing Animation */
 .bp-draw line,
 .bp-draw path,

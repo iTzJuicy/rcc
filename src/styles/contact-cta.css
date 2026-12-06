@@ -1,0 +1,257 @@
+.contact-banner {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  overflow-x: clip;
+  min-height: 320px;
+  padding: 56px 0;
+  color: #fff;
+  background: #061b24 url("/images/contact.webp") center/cover no-repeat;
+}
+
+.contact-banner-overlay {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    rgba(6, 27, 36, 0.96) 0%,
+    rgba(6, 27, 36, 0.92) 35%,
+    rgba(6, 27, 36, 0.78) 55%,
+    rgba(6, 27, 36, 0.25) 100%
+  );
+}
+
+.contact-banner-container {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(250px, 0.9fr);
+  align-items: center;
+  gap: 40px;
+  min-height: 200px;
+}
+
+.contact-banner-content {
+  min-width: 0;
+}
+
+.contact-banner-content .eyebrow {
+  margin: 0 0 16px;
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.27em;
+  text-transform: uppercase;
+}
+
+.contact-banner-title {
+  margin: 0 0 18px;
+  color: #fff;
+  font-family: var(--font-serif, "Playfair Display", Georgia, serif);
+  font-size: clamp(30px, 3.5vw, 50px);
+  font-weight: 400;
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+}
+
+.contact-banner-description {
+  max-width: 520px;
+  margin: 0;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.contact-banner-details {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  min-width: 0;
+}
+
+.contact-banner-detail {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 14px;
+  line-height: 1.5;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.contact-banner-detail svg {
+  flex-shrink: 0;
+  color: #fff;
+}
+
+a.contact-banner-detail:hover {
+  color: #fff;
+  text-decoration: underline;
+}
+
+.contact-banner-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  min-width: 170px;
+  min-height: 46px;
+  margin-top: 6px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 30px;
+  background: var(--red);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    background 0.2s,
+    transform 0.2s;
+}
+
+.contact-banner-button svg {
+  transition: transform 0.25s ease;
+}
+
+.contact-banner-button:hover {
+  background: var(--red-dark);
+  transform: translateY(-2px);
+}
+
+.contact-banner-button:hover svg {
+  transform: translateX(4px);
+}
+
+.contact-banner .reveal-item {
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity 0.7s ease,
+    transform 0.7s ease;
+  transition-delay: calc(var(--reveal-index, 0) * 90ms);
+}
+
+.contact-banner.is-visible .reveal-item {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (max-width: 1100px) {
+  .contact-banner {
+    min-height: 280px;
+    padding: 46px 0;
+  }
+
+  .contact-banner-container {
+    grid-template-columns: minmax(0, 1.2fr) minmax(220px, 0.8fr);
+    gap: 28px;
+  }
+
+  .contact-banner-description {
+    font-size: 14px;
+  }
+
+  .contact-banner-detail {
+    gap: 10px;
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 760px) {
+  .contact-banner {
+    padding: 40px 0;
+    background-position: 60% center;
+  }
+
+  .contact-banner-overlay {
+    background: linear-gradient(
+      90deg,
+      rgba(6, 27, 36, 0.96) 0%,
+      rgba(6, 27, 36, 0.9) 45%,
+      rgba(6, 27, 36, 0.65) 100%
+    );
+  }
+
+  .contact-banner-container {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+    min-height: 0;
+  }
+
+  .contact-banner-title {
+    font-size: clamp(30px, 6vw, 42px);
+  }
+}
+
+@media (max-width: 560px) {
+  .contact-banner {
+    padding: 36px 0;
+    background-position: 62% center;
+  }
+
+  .contact-banner-overlay {
+    background: rgba(6, 27, 36, 0.8);
+  }
+
+  .contact-banner-content .eyebrow {
+    margin-bottom: 13px;
+    font-size: 10px;
+  }
+
+  .contact-banner-title {
+    margin-bottom: 14px;
+    font-size: clamp(30px, 8vw, 38px);
+    line-height: 1.12;
+  }
+
+  .contact-banner-description {
+    font-size: 14px;
+    line-height: 1.75;
+  }
+
+  .contact-banner-detail {
+    font-size: 14px;
+  }
+
+  .contact-banner-button {
+    width: 100%;
+    margin-top: 4px;
+  }
+}
+
+@media (max-width: 360px) {
+  .contact-banner {
+    padding: 30px 0;
+  }
+
+  .contact-banner-title {
+    font-size: 28px;
+  }
+
+  .contact-banner-description,
+  .contact-banner-detail {
+    font-size: 13px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contact-banner .reveal-item {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .contact-banner-button,
+  .contact-banner-button svg {
+    transition: none;
+  }
+
+  .contact-banner-button:hover {
+    transform: none;
+  }
+}
