@@ -4,6 +4,7 @@ import Icon from "../common/Icon";
 import { useSiteSettings } from "../../context/siteSettings";
 import api from "../../services/api";
 import useReveal from "../../hooks/useReveal";
+import { buildWhatsAppHref } from "../../utils/whatsapp";
 
 const quickLinks = [
   { label: "Home", to: "/" },
@@ -41,6 +42,7 @@ export default function Footer() {
   const email = settings.email || "";
   const address = settings.address || "Mangaluru, Karnataka, India";
   const socials = settings.socialLinks || {};
+  const whatsappUrl = buildWhatsAppHref(socials.whatsapp || phone);
 
   return (
     <footer ref={ref} className={`site-footer ${isVisible ? "is-visible" : ""}`}>
@@ -76,8 +78,8 @@ export default function Footer() {
                 <i className="fa-brands fa-linkedin-in" aria-hidden="true" style={{ fontSize: "16px" }} />
               </a>
             )}
-            {socials.whatsapp && (
-              <a href={socials.whatsapp} target="_blank" rel="noreferrer" aria-label="WhatsApp">
+            {whatsappUrl && (
+              <a href={whatsappUrl} target="_blank" rel="noreferrer" aria-label="WhatsApp">
                 <i className="fa-brands fa-whatsapp" aria-hidden="true" style={{ fontSize: "17px" }} />
               </a>
             )}

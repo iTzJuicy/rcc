@@ -9,31 +9,8 @@ import { isTurnstileEnabled } from "../../utils/turnstile";
 import api from "../../services/api";
 import { useSiteSettings } from "../../context/siteSettings";
 import { useSiteContent } from "../../hooks/useSiteContent";
+import { buildWhatsAppHref } from "../../utils/whatsapp";
 import "../../styles/contact.css";
-
-function buildWhatsAppHref(rawValue, prefillText = "") {
-  const value = String(rawValue || "").trim();
-  if (!value) return "";
-
-  let baseUrl = "";
-  if (/^https?:\/\//i.test(value)) {
-    baseUrl = value;
-  } else {
-    const digits = value.replace(/[^0-9]/g, "");
-    if (!digits) return "";
-    baseUrl = `https://wa.me/${digits}`;
-  }
-
-  if (!prefillText) return baseUrl;
-  try {
-    const parsed = new URL(baseUrl);
-    parsed.searchParams.set("text", prefillText);
-    return parsed.toString();
-  } catch {
-    const sep = baseUrl.includes("?") ? "&" : "?";
-    return `${baseUrl}${sep}text=${encodeURIComponent(prefillText)}`;
-  }
-}
 
 export default function Contact() {
   const navigate = useNavigate();
