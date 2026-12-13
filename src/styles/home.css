@@ -617,6 +617,11 @@
 
 /* Mobile hero */
 @media (max-width: 820px) {
+  .hero-image-message,
+  .hero-scroll {
+    display: none;
+  }
+
   .hero {
     display: block;
     min-height: 0;
