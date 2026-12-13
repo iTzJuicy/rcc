@@ -781,7 +781,7 @@
   }
 }
 
-@media (max-width: 1100px) {
+@media (max-width: 820px) {
   .hero,
   .hero-container {
     min-height: auto;
@@ -2086,7 +2086,7 @@
   }
 }
 
-@media (max-width: 1100px) {
+@media (max-width: 820px) {
   .hero,
   .hero-container {
     min-height: auto;
@@ -2843,7 +2843,7 @@
   }
 }
 
-@media (max-width: 1100px) {
+@media (max-width: 820px) {
   .hero,
   .hero-container {
     min-height: auto;
@@ -3146,7 +3146,7 @@
   }
 }
 
-@media (max-width: 1100px) {
+@media (max-width: 820px) {
   .hero,
   .hero-container {
     min-height: auto;
