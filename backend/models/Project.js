@@ -22,7 +22,7 @@ const projectSchema = new mongoose.Schema(
     },
     status: {
       type: String,
-      enum: ["Completed", "Ongoing", "Upcoming", "Planned"],
+      enum: ["Completed", "Ongoing", "Upcoming"],
       default: "Completed",
       index: true,
     },

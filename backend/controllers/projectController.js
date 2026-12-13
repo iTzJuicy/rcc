@@ -59,7 +59,7 @@ export async function getPublicProjects(req, res, next) {
           statusOrder: {
             $switch: {
               branches: [
-                { case: { $in: ["$status", ["Upcoming", "Planned"]] }, then: 0 },
+                { case: { $in: ["$status", ["Upcoming"]] }, then: 0 },
                 { case: { $eq: ["$status", "Ongoing"] }, then: 1 },
                 { case: { $eq: ["$status", "Completed"] }, then: 2 },
               ],

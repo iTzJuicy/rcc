@@ -11,7 +11,7 @@ import api from "../../services/api";
 import "../../styles/projects.css";
 
 const PAGE_SIZE = 6;
-const PROJECT_STATUSES = ["All", "Upcoming", "Ongoing", "Completed", "Planned"];
+const PROJECT_STATUSES = ["All", "Upcoming", "Ongoing", "Completed"];
 
 export default function Projects() {
   const { content } = useSiteContent();

@@ -7,7 +7,7 @@ import useReveal from "../../../hooks/useReveal";
 import { useSiteContent } from "../../../hooks/useSiteContent";
 
 const preferredFilterOrder = ["Residential", "Commercial", "Renovation", "Construction"];
-const projectStatusOrder = { upcoming: 0, planned: 0, ongoing: 1, completed: 2 };
+const projectStatusOrder = { upcoming: 0, ongoing: 1, completed: 2 };
 
 function renderFeaturedTitle(text) {
   const lines = String(text || "").split("\n").filter(Boolean);

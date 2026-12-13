@@ -395,7 +395,7 @@ export default function ProjectEdit() {
                   <option value="Completed">Completed</option>
                   <option value="Ongoing">Ongoing</option>
                   <option value="Upcoming">Upcoming</option>
-                  <option value="Planned">Planned</option>
+                
                 </select>
               </div>
 
