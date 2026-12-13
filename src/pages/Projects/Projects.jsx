@@ -22,7 +22,6 @@ export default function Projects() {
   const [searchTerm, setSearchTerm] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
-  const [totalProjects, setTotalProjects] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [categoryChips, setCategoryChips] = useState(["All"]);
@@ -45,7 +44,6 @@ export default function Projects() {
         if (!active) return;
         if (Array.isArray(response?.data)) {
           setProjectList(response.data);
-          setTotalProjects(response.total ?? response.data.length);
           setTotalPages(response.pages ?? 1);
         }
       } catch (loadError) {
@@ -189,18 +187,6 @@ export default function Projects() {
             ))}
           </div>
 
-          {(activeCategory !== "All" || activeStatus !== "All" || searchTerm) && (
-            <div className="projects-results-meta">
-              <button
-                type="button"
-                className="projects-reset-link"
-                onClick={handleResetFilters}
-              >
-                Clear all filters
-              </button>
-            </div>
-          )}
-
           {loading ? (
             <div className="projects-grid" aria-hidden="true">
               {Array.from({ length: 6 }, (_, idx) => (
@@ -228,10 +214,6 @@ export default function Projects() {
 
               {totalPages > 1 && (
                 <nav className="projects-pagination" aria-label="Project pages">
-                  <span className="projects-pagination-summary">
-                    Showing {(currentPage - 1) * PAGE_SIZE + 1}–
-                    {Math.min(currentPage * PAGE_SIZE, totalProjects)} of {totalProjects} projects
-                  </span>
                   <div className="projects-pagination-controls">
                     <button
                       type="button"

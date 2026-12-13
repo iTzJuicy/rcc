@@ -77,15 +77,22 @@ test.describe("RCC Infrastructure public smoke tests", () => {
         const line = element.querySelector(".hero-scroll-line").getBoundingClientRect();
         const circle = element.querySelector(".hero-scroll-circle").getBoundingClientRect();
         const text = element.querySelector(".hero-scroll-text").getBoundingClientRect();
+        const message = document.querySelector(".hero-image-message").getBoundingClientRect();
         const icon = element.querySelector(".hero-scroll-circle svg");
         return {
           lineHeight: line.height,
-          lineBottom: line.bottom,
           circleTop: circle.top,
           lineCenter: line.left + line.width / 2,
           circleCenter: circle.left + circle.width / 2,
           textLeft: text.left,
           circleRight: circle.right,
+          lineRight: line.right,
+          messageLeft: message.left,
+          messageRight: message.right,
+          messageTop: message.top,
+          messageBottom: message.bottom,
+          lineTop: line.top,
+          lineBottom: line.bottom,
           iconTransform: getComputedStyle(icon).transform,
         };
       });
@@ -96,6 +103,16 @@ test.describe("RCC Infrastructure public smoke tests", () => {
       expect(Math.abs(metrics.lineCenter - metrics.circleCenter)).toBeLessThan(1);
       expect(metrics.textLeft).toBeGreaterThan(metrics.circleRight);
       expect(metrics.iconTransform).toBe("none");
+      const lineOverlapsMessageHorizontally =
+        metrics.lineRight > metrics.messageLeft &&
+        metrics.lineCenter < metrics.messageRight;
+      const lineOverlapsMessageVertically =
+        metrics.lineBottom > metrics.messageTop &&
+        metrics.lineTop < metrics.messageBottom;
+      expect(
+        lineOverlapsMessageHorizontally && lineOverlapsMessageVertically,
+        `scroll cue overlaps hero message at ${viewport.width}x${viewport.height}: ${JSON.stringify(metrics)}`,
+      ).toBe(false);
     }
   });
 
@@ -192,6 +209,48 @@ test.describe("RCC Infrastructure public smoke tests", () => {
         background: expect.stringContaining("/images/contact.webp"),
         minHeight: "320px",
       });
+
+  });
+
+  test("omits project count and clear-filter labels", async ({ page }) => {
+    await page.route(
+      (url) => url.pathname.endsWith("/api/public/projects"),
+      (route) =>
+        route.fulfill({
+          contentType: "application/json",
+          body: JSON.stringify({
+            success: true,
+            data: Array.from({ length: 6 }, (_, index) => ({
+              id: `project-${index}`,
+              slug: `project-${index}`,
+              title: `Project ${index}`,
+              category: "Residential",
+              description: "Test project description.",
+              image: "/images/card1.webp",
+              status: "Ongoing",
+            })),
+            total: 15,
+            page: 1,
+            pages: 3,
+          }),
+        }),
+    );
+    await page.route(
+      (url) => url.pathname.endsWith("/api/public/categories"),
+      (route) =>
+        route.fulfill({
+          contentType: "application/json",
+          body: JSON.stringify({ success: true, data: [] }),
+        }),
+    );
+
+    await page.goto("/projects");
+    await expect(page.locator(".projects-grid .project-card")).toHaveCount(6);
+    await expect(page.getByText(/Showing 1–6 of 15 projects/)).toHaveCount(0);
+    await page.getByRole("button", { name: "Ongoing" }).click();
+    await expect(
+      page.getByRole("button", { name: "Clear all filters" }),
+    ).toHaveCount(0);
   });
 
   test("keeps the preloader visible while initial page data is pending", async ({

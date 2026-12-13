@@ -416,7 +416,7 @@
 .hero-scroll-line {
   display: block;
   width: 1px;
-  height: clamp(130px, 50vh, 430px);
+  height: clamp(130px, 42vh, 320px);
   flex-shrink: 0;
   margin: 0 0 0 var(--hero-scroll-line-offset);
   background: rgba(255, 255, 255, .9);
@@ -602,7 +602,8 @@
 
   .hero-scroll {
     --hero-scroll-line-offset: 18.5px;
-    right: 3%;
+    right: auto;
+    left: 3%;
     bottom: 30px;
   }
 
@@ -712,7 +713,8 @@
 
   .hero-scroll {
     --hero-scroll-line-offset: 20.5px;
-    right: clamp(18px, 6vw, 36px);
+    right: auto;
+    left: clamp(16px, 6vw, 36px);
     bottom: clamp(22px, 4vh, 40px);
     display: flex;
     pointer-events: auto;
@@ -750,7 +752,8 @@
   }
 
   .hero-scroll {
-    right: 18px;
+    right: auto;
+    left: 18px;
     bottom: 22px;
   }
 
