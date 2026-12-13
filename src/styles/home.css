@@ -593,11 +593,9 @@
     clip-path: polygon(10% 0, 100% 0, 100% 100%, 0 100%, 0 15%);
   }
 
-  .hero-image-message {
-    top: 28%;
-    right: 4%;
-    max-width: 100px;
-    font-size: 9px;
+  .hero-image-message,
+  .hero-scroll {
+    display: none;
   }
 
   .hero-scroll {
