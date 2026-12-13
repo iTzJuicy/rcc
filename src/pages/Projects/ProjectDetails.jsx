@@ -314,7 +314,7 @@ export default function ProjectDetails() {
               </div>
 
               <div className="project-details-cta-group">
-                {siteSettings.showQuotationBooking !== false && project.showQuotationButton !== false && (
+                {project.showQuotationButton !== false && (
                   <button
                     type="button"
                     className="btn"

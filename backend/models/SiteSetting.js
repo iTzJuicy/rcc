@@ -47,10 +47,6 @@ const siteSettingSchema = new mongoose.Schema(
       type: Boolean,
       default: true,
     },
-    showQuotationBooking: {
-      type: Boolean,
-      default: true,
-    },
     socialLinks: {
       facebook: { type: String, default: "" },
       instagram: { type: String, default: "" },

@@ -16,7 +16,6 @@ const INITIAL_SETTINGS = {
   address: "Mangaluru, Karnataka, India",
   mapEmbedUrl: "",
   showLocationMap: true,
-  showQuotationBooking: true,
   socialLinks: { facebook: "", instagram: "", linkedin: "", whatsapp: "" },
   defaultSeo: {
     metaTitle: "RCC Infrastructure | Quality Construction & Development",
@@ -209,10 +208,6 @@ export default function SiteSettings() {
               <label className="admin-toggle-label">
                 <input type="checkbox" checked={settings.showLocationMap !== false} onChange={(event) => setField("showLocationMap", event.target.checked)} />
                 <span>Show the location map on the Contact page</span>
-              </label>
-              <label className="admin-toggle-label">
-                <input type="checkbox" checked={settings.showQuotationBooking !== false} onChange={(event) => setField("showQuotationBooking", event.target.checked)} />
-                <span>Show Request Quotation / Booking button on project pages</span>
               </label>
               <p className="admin-settings-note">
                 Full company story is managed in <Link to="/admin/about-content">Pages &amp; Content</Link>. The current settings data does not include an established year or alternate phone.
