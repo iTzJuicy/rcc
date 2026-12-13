@@ -217,7 +217,7 @@ export default function ExpertiseManager() {
                 </div>
                 <div className="admin-form-group">
                   <label>Description</label>
-                  <textarea rows={4} value={item.description} maxLength={190} onChange={(e) => updateItem(index, "description", e.target.value)} required />
+                  <textarea rows={4} value={item.description} maxLength={800} onChange={(e) => updateItem(index, "description", e.target.value)} required />
                 </div>
               </div>
             </div>
