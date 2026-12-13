@@ -134,7 +134,7 @@ test.describe("RCC Infrastructure public smoke tests", () => {
     expect(homeChunkRequests).toBe(2);
   });
 
-  test("shows the branded recovery screen after repeated chunk failures", async ({
+  test("shows the simple recovery screen after repeated chunk failures", async ({
     page,
   }) => {
     let homeChunkRequests = 0;
@@ -146,7 +146,7 @@ test.describe("RCC Infrastructure public smoke tests", () => {
 
     await page.goto("/");
     await expect(
-      page.getByRole("heading", { name: /get you back on track/i }),
+      page.getByRole("heading", { name: "Something went wrong." }),
     ).toBeVisible({ timeout: 10_000 });
     await expect(
       page.getByRole("button", { name: "Try again" }),
