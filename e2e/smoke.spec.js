@@ -116,6 +116,53 @@ test.describe("RCC Infrastructure public smoke tests", () => {
     }
   });
 
+  test("recovers once when a lazy-loaded page chunk is temporarily missing", async ({
+    page,
+  }) => {
+    let homeChunkRequests = 0;
+    await page.route("**/assets/Home-*.js", async (route) => {
+      homeChunkRequests += 1;
+      if (homeChunkRequests === 1) {
+        await route.fulfill({ status: 404, body: "Temporary missing asset" });
+        return;
+      }
+      await route.continue();
+    });
+
+    await page.goto("/");
+    await expect(page.locator(".hero")).toBeVisible({ timeout: 10_000 });
+    expect(homeChunkRequests).toBe(2);
+  });
+
+  test("shows the branded recovery screen after repeated chunk failures", async ({
+    page,
+  }) => {
+    let homeChunkRequests = 0;
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.route("**/assets/Home-*.js", async (route) => {
+      homeChunkRequests += 1;
+      await route.fulfill({ status: 404, body: "Missing asset" });
+    });
+
+    await page.goto("/");
+    await expect(
+      page.getByRole("heading", { name: /get you back on track/i }),
+    ).toBeVisible({ timeout: 10_000 });
+    await expect(
+      page.getByRole("button", { name: "Try again" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "Return home" }),
+    ).toHaveAttribute("href", "/");
+    expect(homeChunkRequests).toBe(2);
+
+    const layout = await page.locator(".error-boundary-shell").evaluate((shell) => ({
+      shellWidth: shell.getBoundingClientRect().width,
+      viewportWidth: document.documentElement.clientWidth,
+    }));
+    expect(layout.shellWidth).toBeLessThanOrEqual(layout.viewportWidth);
+  });
+
   test("hides empty project galleries and opens the selected gallery image", async ({
     page,
   }) => {

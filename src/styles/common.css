@@ -1579,39 +1579,399 @@
    ERROR BOUNDARY
 ======================================================== */
 .error-boundary-wrapper {
-  min-height: 60vh;
+  display: grid;
+  min-height: 100vh;
+  min-height: 100svh;
+  place-items: center;
+  overflow: hidden;
+  padding: clamp(28px, 6vw, 76px) 20px;
+  background:
+    radial-gradient(ellipse at 82% 14%, rgb(229 36 43 / 7%), transparent 29%),
+    linear-gradient(145deg, #fbf9f5 0%, var(--cream) 100%);
+}
+
+.error-boundary-shell {
+  width: min(100%, 1080px);
+}
+
+.error-boundary-brand {
   display: flex;
   align-items: center;
-  justify-content: center;
-  padding: 40px 20px;
+  gap: 12px;
+  margin-bottom: 20px;
+  color: var(--navy);
+}
+
+.error-boundary-brand-mark {
+  position: relative;
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  background: var(--navy);
+  color: #fff;
+  font-family: var(--font-serif);
+  font-size: 24px;
+  line-height: 1;
+}
+
+.error-boundary-brand-mark::after {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+  background: var(--red);
+  content: "";
+}
+
+.error-boundary-brand-name {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.error-boundary-brand-name strong {
+  font-size: 14px;
+  letter-spacing: .12em;
+}
+
+.error-boundary-brand-name small {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: .18em;
+}
+
+.error-boundary-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  padding: 8px 11px;
+  border: 1px solid var(--border-color);
+  color: var(--muted);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: .12em;
+}
+
+.error-boundary-status > span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--red);
+  box-shadow: 0 0 0 3px rgb(229 36 43 / 12%);
 }
 
 .error-boundary-card {
-  max-width: 520px;
+  display: grid;
+  grid-template-columns: minmax(260px, .82fr) minmax(0, 1.18fr);
+  overflow: hidden;
   background: #fff;
   border: 1px solid var(--border-color);
-  border-radius: var(--card-radius);
-  padding: 40px;
-  text-align: center;
-  box-shadow: var(--card-shadow);
+  border-radius: 8px;
+  box-shadow: 0 24px 70px rgb(11 22 38 / 10%);
 }
 
-.error-boundary-card h2 {
-  font-family: var(--font-serif);
-  font-size: 26px;
+.error-boundary-art {
+  position: relative;
+  display: flex;
+  min-height: 420px;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  padding: 28px;
+  background-color: var(--navy);
+  background-image:
+    linear-gradient(rgb(255 255 255 / 5%) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 255 255 / 5%) 1px, transparent 1px),
+    linear-gradient(145deg, #162943 0%, #091321 100%);
+  background-size: 28px 28px, 28px 28px, auto;
+  color: #fff;
+}
+
+.error-boundary-art::after {
+  position: absolute;
+  top: -110px;
+  right: -110px;
+  width: 250px;
+  height: 250px;
+  border: 1px solid rgb(255 255 255 / 12%);
+  border-radius: 50%;
+  box-shadow: 0 0 0 32px rgb(255 255 255 / 3%), 0 0 0 64px rgb(255 255 255 / 2%);
+  content: "";
+}
+
+.error-boundary-art-index,
+.error-boundary-art-caption {
+  position: relative;
+  z-index: 1;
+  color: rgb(255 255 255 / 66%);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: .2em;
+}
+
+.error-boundary-art svg {
+  position: absolute;
+  right: 7%;
+  bottom: 12%;
+  left: 7%;
+  width: 86%;
+  height: 72%;
+  overflow: visible;
+  stroke: rgb(255 255 255 / 52%);
+  stroke-width: 1.2;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+}
+
+.error-boundary-art svg .error-boundary-art-accent {
+  stroke: #ef5056;
+  stroke-width: 2;
+}
+
+.error-boundary-art-caption {
+  font-size: 8px;
+}
+
+.error-boundary-content {
+  display: flex;
+  align-items: flex-start;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(34px, 6vw, 76px);
+}
+
+.error-boundary-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 18px;
+  color: var(--red);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .2em;
+}
+
+.error-boundary-eyebrow::before {
+  width: 22px;
+  height: 1px;
+  background: var(--red);
+  content: "";
+}
+
+.error-boundary-content h1 {
+  max-width: 440px;
+  margin: 0;
   color: var(--navy);
-  margin: 12px 0 16px;
+  font-family: var(--font-serif);
+  font-size: clamp(34px, 4vw, 52px);
+  font-weight: 400;
+  letter-spacing: -.025em;
+  line-height: 1.08;
 }
 
-.error-boundary-card p {
+.error-boundary-description {
+  max-width: 430px;
+  margin: 18px 0 0;
   color: var(--muted);
-  font-size: 15px;
-  line-height: 1.7;
-  margin-bottom: 28px;
+  font-size: 14px;
+  line-height: 1.85;
 }
 
 .error-boundary-actions {
   display: flex;
+  align-items: center;
+  gap: 22px;
+  margin-top: 30px;
+}
+
+.error-boundary-reload,
+.error-boundary-home {
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
   justify-content: center;
-  gap: 14px;
+  gap: 10px;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    background var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast),
+    transform var(--transition-fast);
+}
+
+.error-boundary-reload {
+  padding: 0 19px;
+  border: 1px solid var(--red);
+  background: var(--red);
+  color: #fff;
+}
+
+.error-boundary-reload:hover {
+  transform: translateY(-2px);
+  border-color: var(--red-dark);
+  background: var(--red-dark);
+}
+
+.error-boundary-reload svg,
+.error-boundary-home svg {
+  width: 17px;
+  height: 17px;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.5;
+}
+
+.error-boundary-home {
+  min-height: 40px;
+  border-bottom: 1px solid var(--border-color);
+  color: var(--navy);
+}
+
+.error-boundary-home:hover {
+  border-color: var(--red);
+  color: var(--red);
+}
+
+.error-boundary-home:hover svg {
+  transform: translateX(3px);
+}
+
+.error-boundary-home svg {
+  transition: transform var(--transition-fast);
+}
+
+.error-boundary-help {
+  max-width: 420px;
+  margin: 28px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid #eeeae3;
+  color: #747982;
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.error-boundary-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 15px 2px 0;
+  color: #747982;
+  font-size: 10px;
+  letter-spacing: .04em;
+}
+
+@media (max-width: 760px) {
+  .error-boundary-wrapper {
+    padding: 32px 18px;
+  }
+
+  .error-boundary-card {
+    grid-template-columns: 1fr;
+  }
+
+  .error-boundary-art {
+    min-height: 170px;
+    padding: 18px 22px;
+  }
+
+  .error-boundary-art svg {
+    right: 16%;
+    bottom: 2%;
+    left: 16%;
+    width: 68%;
+    height: 94%;
+  }
+
+  .error-boundary-art-caption {
+    font-size: 7px;
+  }
+
+  .error-boundary-content {
+    padding: 32px clamp(22px, 7vw, 48px) 36px;
+  }
+
+  .error-boundary-content h1 {
+    max-width: 500px;
+    font-size: clamp(34px, 8vw, 46px);
+  }
+}
+
+@media (max-width: 480px) {
+  .error-boundary-brand {
+    gap: 9px;
+    margin-bottom: 14px;
+  }
+
+  .error-boundary-brand-mark {
+    width: 38px;
+    height: 38px;
+    font-size: 21px;
+  }
+
+  .error-boundary-status {
+    gap: 6px;
+    padding: 7px 8px;
+    font-size: 7px;
+    letter-spacing: .08em;
+  }
+
+  .error-boundary-card {
+    border-radius: 6px;
+  }
+
+  .error-boundary-art {
+    min-height: 145px;
+  }
+
+  .error-boundary-content {
+    padding: 28px 22px 30px;
+  }
+
+  .error-boundary-eyebrow {
+    margin-bottom: 14px;
+    font-size: 9px;
+  }
+
+  .error-boundary-description {
+    margin-top: 14px;
+    font-size: 13px;
+  }
+
+  .error-boundary-actions {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 22px;
+  }
+
+  .error-boundary-home {
+    min-height: 34px;
+  }
+
+  .error-boundary-help {
+    margin-top: 20px;
+  }
+
+  .error-boundary-footer {
+    flex-direction: column;
+    gap: 3px;
+    padding-top: 12px;
+    font-size: 9px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .error-boundary-reload,
+  .error-boundary-home,
+  .error-boundary-home svg {
+    transition: none;
+  }
 }

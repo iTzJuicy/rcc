@@ -20,6 +20,26 @@ import "./styles/navbar.css";
 import "./styles/footer.css";
 import "./styles/responsive.css";
 
+const PRELOAD_RETRY_KEY = "rcc-vite-preload-retry-at";
+const PRELOAD_RETRY_WINDOW_MS = 30_000;
+
+window.addEventListener("vite:preloadError", (event) => {
+  const now = Date.now();
+  let lastRetryAt;
+
+  try {
+    lastRetryAt = Number(window.sessionStorage.getItem(PRELOAD_RETRY_KEY) || 0);
+    if (now - lastRetryAt < PRELOAD_RETRY_WINDOW_MS) return;
+    window.sessionStorage.setItem(PRELOAD_RETRY_KEY, String(now));
+  } catch (error) {
+    console.error("Unable to prepare a retry for a failed app chunk.", error);
+    return;
+  }
+
+  event.preventDefault();
+  window.location.reload();
+});
+
 createRoot(document.getElementById("root")).render(
   <StrictMode>
     <App />
