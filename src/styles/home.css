@@ -781,6 +781,17 @@
   }
 }
 
+@media (max-width: 1100px) {
+  .hero-visual {
+    display: none;
+  }
+
+  .hero-content {
+    width: 100%;
+    max-width: 100%;
+  }
+}
+
 @media (max-width: 360px) {
   .hero {
     background-size: 122% auto;
@@ -2065,6 +2076,17 @@
   }
 }
 
+@media (max-width: 1100px) {
+  .hero-visual {
+    display: none;
+  }
+
+  .hero-content {
+    width: 100%;
+    max-width: 100%;
+  }
+}
+
 @media (max-width: 360px) {
   .about-preview-image {
     height: 220px;
@@ -2801,6 +2823,17 @@
   }
 }
 
+@media (max-width: 1100px) {
+  .hero-visual {
+    display: none;
+  }
+
+  .hero-content {
+    width: 100%;
+    max-width: 100%;
+  }
+}
+
 @media (max-width: 360px) {
   .testimonial-card {
     grid-template-columns: 24px minmax(0, 1fr);
@@ -3080,6 +3113,17 @@
   .why-choose-us-highlights {
     gap: 20px 14px;
     padding-top: 22px;
+  }
+}
+
+@media (max-width: 1100px) {
+  .hero-visual {
+    display: none;
+  }
+
+  .hero-content {
+    width: 100%;
+    max-width: 100%;
   }
 }
 

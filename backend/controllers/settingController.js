@@ -2,8 +2,8 @@ import SiteSetting from "../models/SiteSetting.js";
 import { pickFields, pickSeo } from "../utils/pickFields.js";
 
 const SETTING_FIELDS = [
-  "siteName", "tagline", "logo", "favicon", "phone", "email", "address",
-  "mapEmbedUrl", "showLocationMap", "heroHeadline", "heroSubtext", "heroButtonLabel",
+  "siteName", "tagline", "logo", "favicon", "phone", "secondaryPhone", "email", "address",
+  "mapEmbedUrl", "showLocationMap", "showQuotationBooking", "heroHeadline", "heroSubtext", "heroButtonLabel",
   "contactCtaTitle", "contactCtaDescription",
 ];
 

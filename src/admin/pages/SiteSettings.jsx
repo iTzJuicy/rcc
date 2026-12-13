@@ -11,10 +11,12 @@ const INITIAL_SETTINGS = {
   logo: "/images/logo.webp",
   favicon: "/images/logo.webp",
   phone: "",
+  secondaryPhone: "",
   email: "",
   address: "Mangaluru, Karnataka, India",
   mapEmbedUrl: "",
   showLocationMap: true,
+  showQuotationBooking: true,
   socialLinks: { facebook: "", instagram: "", linkedin: "", whatsapp: "" },
   defaultSeo: {
     metaTitle: "RCC Infrastructure | Quality Construction & Development",
@@ -188,6 +190,10 @@ export default function SiteSettings() {
                   <input id="settings-phone" type="tel" value={settings.phone || ""} onChange={(event) => setField("phone", event.target.value)} />
                 </div>
                 <div className="admin-form-group">
+                  <label htmlFor="settings-secondary-phone">Secondary phone number</label>
+                  <input id="settings-secondary-phone" type="tel" value={settings.secondaryPhone || ""} onChange={(event) => setField("secondaryPhone", event.target.value)} placeholder="Optional secondary contact number" />
+                </div>
+                <div className="admin-form-group">
                   <label htmlFor="settings-email">Contact email</label>
                   <input id="settings-email" type="email" value={settings.email || ""} onChange={(event) => setField("email", event.target.value)} />
                 </div>
@@ -203,6 +209,10 @@ export default function SiteSettings() {
               <label className="admin-toggle-label">
                 <input type="checkbox" checked={settings.showLocationMap !== false} onChange={(event) => setField("showLocationMap", event.target.checked)} />
                 <span>Show the location map on the Contact page</span>
+              </label>
+              <label className="admin-toggle-label">
+                <input type="checkbox" checked={settings.showQuotationBooking !== false} onChange={(event) => setField("showQuotationBooking", event.target.checked)} />
+                <span>Show Request Quotation / Booking button on project pages</span>
               </label>
               <p className="admin-settings-note">
                 Full company story is managed in <Link to="/admin/about-content">Pages &amp; Content</Link>. The current settings data does not include an established year or alternate phone.

@@ -362,6 +362,7 @@ export const api = {
       return {
         siteName: "RCC Infrastructure",
         phone: "",
+        secondaryPhone: "",
         email: "",
         address: "Mangalore, Karnataka, India",
         heroHeadline: "Designing & Building Spaces that Inspire",

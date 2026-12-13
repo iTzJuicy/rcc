@@ -20,6 +20,8 @@ export default function Contact() {
 
   const phone = settings.phone || "";
   const phoneClean = phone.replace(/[^0-9+]/g, "");
+  const secondaryPhone = settings.secondaryPhone || "";
+  const secondaryPhoneClean = secondaryPhone.replace(/[^0-9+]/g, "");
   const email = settings.email || "";
   const address = settings.address || "Mangaluru, Karnataka, India";
   const rawWhatsapp = settings.socialLinks?.whatsapp || "";
@@ -186,14 +188,19 @@ export default function Contact() {
                   </div>
                 )}
 
-                {phone && (
+                {(phone || secondaryPhone) && (
                   <div className="contact-info-item">
                     <div className="contact-info-icon">
                       <Icon name="phone" size={20} />
                     </div>
                     <div className="contact-info-content">
                       <h3>Call Us</h3>
-                      <a href={`tel:${phoneClean}`}>{phone}</a>
+                      <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
+                        {phone && <a href={`tel:${phoneClean}`}>{phone}</a>}
+                        {secondaryPhone && (
+                          <a href={`tel:${secondaryPhoneClean}`}>{secondaryPhone}</a>
+                        )}
+                      </div>
                     </div>
                   </div>
                 )}

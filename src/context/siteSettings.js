@@ -4,6 +4,7 @@ export const defaultSettings = {
   siteName: "RCC Infrastructure",
   tagline: "Building Dreams, Constructing Futures",
   phone: "",
+  secondaryPhone: "",
   email: "",
   address: "Mangaluru, Karnataka, India",
   logoUrl: "/images/logo.webp",
