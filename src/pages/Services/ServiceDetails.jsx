@@ -9,6 +9,7 @@ import SEO from "../../components/common/SEO";
 import ContactCTA from "../../components/sections/home/ContactCTA";
 
 import api from "../../services/api";
+import { getGalleryImageUrls } from "../../utils/galleryImages";
 import "../../styles/service-details.css";
 
 function ServiceOverview({ service, onOpenLightbox }) {
@@ -66,13 +67,14 @@ function ServiceOverview({ service, onOpenLightbox }) {
           </div>
         </div>
 
-        <div
+        <button
+          type="button"
           className="service-details-image"
           onClick={() => onOpenLightbox(0)}
-          style={{ cursor: "zoom-in" }}
+          aria-label={`View ${service.title} cover image`}
         >
           <img src={service.image} alt={service.title} />
-        </div>
+        </button>
       </div>
     </section>
   );
@@ -131,11 +133,14 @@ export default function ServiceDetails() {
   const [allServices, setAllServices] = useState([]);
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState(0);
+  const [unavailableGalleryImages, setUnavailableGalleryImages] = useState([]);
 
   useEffect(() => {
     let active = true;
     setService(null);
     setServiceState("loading");
+    setUnavailableGalleryImages([]);
+    setAllServices([]);
 
     async function load() {
       try {
@@ -191,16 +196,10 @@ export default function ServiceDetails() {
     .filter((item) => item.slug !== service.slug)
     .slice(0, 3);
 
-  // Gallery array
-  const galleryImages =
-    service.gallery && service.gallery.length > 0
-      ? service.gallery
-      : [
-          service.image,
-          "/images/card1.webp",
-          "/images/card2.webp",
-          "/images/impact.webp",
-        ].filter(Boolean);
+  const galleryImages = getGalleryImageUrls(service.gallery).filter(
+    (url) => !unavailableGalleryImages.includes(url),
+  );
+  const lightboxImages = getGalleryImageUrls([service.image, ...galleryImages]);
 
   return (
     <>
@@ -267,33 +266,36 @@ export default function ServiceDetails() {
 
             <div className="project-gallery-slider">
               {galleryImages.map((imgUrl, idx) => {
-                const url = typeof imgUrl === "string" ? imgUrl : imgUrl?.url;
+              const imageIndex = lightboxImages.indexOf(imgUrl);
                 return (
-                  <div
+                <button
+                  type="button"
                     className="project-gallery-item"
-                    key={idx}
+                  key={imgUrl}
                     onClick={() => {
-                      setLightboxIndex(idx);
+                    setLightboxIndex(imageIndex);
                       setLightboxOpen(true);
                     }}
-                    role="button"
-                    tabIndex={0}
                     aria-label={`View photo ${idx + 1}`}
                   >
                     <img
-                      src={url}
+                    src={imgUrl}
                       alt={`${service.title} photo ${idx + 1}`}
                       loading="lazy"
-                      onError={(e) => {
-                        e.target.onerror = null;
-                        e.target.src = "/images/card2.webp";
+                    onError={() => {
+                      setUnavailableGalleryImages((images) =>
+                        images.includes(imgUrl) ? images : [...images, imgUrl],
+                      );
+                      if (lightboxImages[lightboxIndex] === imgUrl) {
+                        setLightboxOpen(false);
+                      }
                       }}
                     />
                     <div className="project-gallery-hover">
                       <Icon name="eye" size={24} />
                       <span>View Photo</span>
                       </div>
-                  </div>
+                  </button>
                 );
               })}
             </div>
@@ -302,7 +304,7 @@ export default function ServiceDetails() {
       )}
 
       <Lightbox
-        images={galleryImages}
+        images={lightboxImages}
         currentIndex={lightboxIndex}
         isOpen={lightboxOpen}
         onClose={() => setLightboxOpen(false)}

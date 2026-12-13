@@ -160,6 +160,53 @@
   line-height: 1.8;
 }
 
+.projects-page .projects-status-filters {
+  justify-content: center;
+  margin-bottom: 14px;
+}
+
+.projects-page .projects-category-chips {
+  margin-bottom: 36px;
+}
+
+.projects-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 36px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.projects-pagination-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.projects-pagination-controls button {
+  min-height: 40px;
+  padding: 8px 16px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--button-radius);
+  background: #fff;
+  color: var(--navy);
+  font: inherit;
+  cursor: pointer;
+  transition: color var(--transition-fast, 0.2s), border-color var(--transition-fast, 0.2s), background var(--transition-fast, 0.2s);
+}
+
+.projects-pagination-controls button:hover:not(:disabled) {
+  border-color: var(--red);
+  color: var(--red);
+}
+
+.projects-pagination-controls button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 /* =========================================
    EMPTY PROJECT STATE
 ========================================= */
@@ -288,6 +335,16 @@
 
   .projects-page-header .section-heading {
     width: 100%;
+  }
+
+  .projects-pagination {
+    align-items: stretch;
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .projects-pagination-controls {
+    justify-content: center;
   }
 
   .projects-filters {

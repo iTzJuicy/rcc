@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect } from "react";
 import PageHero from "../../components/common/PageHero";
 import Container from "../../components/common/Container";
 import SectionHeading from "../../components/common/SectionHeading";
@@ -11,13 +11,18 @@ import api from "../../services/api";
 import "../../styles/projects.css";
 
 const PAGE_SIZE = 6;
+const PROJECT_STATUSES = ["All", "Upcoming", "Ongoing", "Completed", "Planned"];
+
 export default function Projects() {
   const { content } = useSiteContent();
   const pageSeo = content?.pageSeo?.projects || {};
   const [projectList, setProjectList] = useState([]);
   const [activeCategory, setActiveCategory] = useState("All");
+  const [activeStatus, setActiveStatus] = useState("All");
   const [searchTerm, setSearchTerm] = useState("");
-  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [totalProjects, setTotalProjects] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [categoryChips, setCategoryChips] = useState(["All"]);
@@ -29,93 +34,59 @@ export default function Projects() {
     setError("");
 
     async function load() {
-      const [projectsResult, categoriesResult] = await Promise.allSettled([
-        api.getProjects(),
-        api.get("/public/categories?activeOnly=true"),
-      ]);
-      if (!active) return;
-
-      if (projectsResult.status === "rejected") {
+      try {
+        const response = await api.getProjects({
+          page: currentPage,
+          limit: PAGE_SIZE,
+          ...(activeCategory !== "All" && { category: activeCategory }),
+          ...(activeStatus !== "All" && { status: activeStatus }),
+          ...(searchTerm.trim() && { search: searchTerm.trim() }),
+        });
+        if (!active) return;
+        if (Array.isArray(response?.data)) {
+          setProjectList(response.data);
+          setTotalProjects(response.total ?? response.data.length);
+          setTotalPages(response.pages ?? 1);
+        }
+      } catch (loadError) {
+        if (!active) return;
         setError("Projects are temporarily unavailable. Please try again.");
-        console.error("Failed to load projects.", projectsResult.reason);
-      } else {
-        const projects = projectsResult.value?.data;
-        if (Array.isArray(projects)) setProjectList(projects);
+        console.error("Failed to load projects.", loadError);
+      } finally {
+        if (active) setLoading(false);
       }
-
-      if (categoriesResult.status === "fulfilled" && Array.isArray(categoriesResult.value?.data)) {
-        setCategoryChips(["All", ...categoriesResult.value.data.map((category) => category.name)]);
-      } else if (categoriesResult.status === "rejected") {
-        console.error("Failed to load project categories.", categoriesResult.reason);
-      }
-      setLoading(false);
     }
     load();
     return () => {
       active = false;
     };
-  }, [reloadKey]);
-
-  const categories = useMemo(() => {
-    const activeProjectCats = new Set(
-      projectList.map((p) => (p.category || "").trim().toLowerCase()).filter(Boolean)
-    );
-    if (categoryChips.length > 1) {
-      const validChips = categoryChips.filter(
-        (cat) => cat === "All" || activeProjectCats.has(cat.trim().toLowerCase())
-      );
-      if (validChips.length > 1) return validChips;
-    }
-    const uniqueCats = [];
-    const seen = new Set();
-    for (const p of projectList) {
-      const raw = (p.category || "").trim();
-      if (!raw) continue;
-      const key = raw.toLowerCase();
-      if (!seen.has(key)) {
-        seen.add(key);
-        uniqueCats.push(raw);
-      }
-    }
-    return ["All", ...uniqueCats];
-  }, [categoryChips, projectList]);
+  }, [activeCategory, activeStatus, currentPage, reloadKey, searchTerm]);
 
   useEffect(() => {
-    if (activeCategory !== "All" && !categories.includes(activeCategory)) {
-      setActiveCategory("All");
+    let active = true;
+
+    async function loadCategories() {
+      try {
+        const response = await api.get("/public/categories?activeOnly=true");
+        if (active && Array.isArray(response?.data)) {
+          setCategoryChips(["All", ...response.data.map((category) => category.name)]);
+        }
+      } catch (categoryError) {
+        console.error("Failed to load project categories.", categoryError);
+      }
     }
-  }, [activeCategory, categories]);
 
-  const filteredProjects = useMemo(() => {
-    return projectList.filter((project) => {
-      const matchCat =
-        activeCategory === "All" ||
-        project.category?.toLowerCase() === activeCategory.toLowerCase();
-
-      const q = searchTerm.trim().toLowerCase();
-      const matchSearch =
-        !q ||
-        project.title?.toLowerCase().includes(q) ||
-        project.description?.toLowerCase().includes(q) ||
-        project.location?.toLowerCase().includes(q) ||
-        project.category?.toLowerCase().includes(q);
-
-      return matchCat && matchSearch;
-    });
-  }, [projectList, activeCategory, searchTerm]);
-
-  const displayedProjects = useMemo(() => {
-    return filteredProjects.slice(0, visibleCount);
-  }, [filteredProjects, visibleCount]);
+    loadCategories();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const handleResetFilters = () => {
     setActiveCategory("All");
+    setActiveStatus("All");
     setSearchTerm("");
-    setVisibleCount(PAGE_SIZE);
-  };
-
-  const handleLoadMore = () => {
-    setVisibleCount((prev) => prev + PAGE_SIZE);
+    setCurrentPage(1);
   };
 
   return (
@@ -149,7 +120,7 @@ export default function Projects() {
                   <span className="text-red">Our Commitment.</span>
                 </>
               }
-              description="Browse our project portfolio by category or search."
+              description="Browse our project portfolio by status, category, or search."
             />
           </div>
 
@@ -163,7 +134,7 @@ export default function Projects() {
                 value={searchTerm}
                 onChange={(e) => {
                   setSearchTerm(e.target.value);
-                  setVisibleCount(PAGE_SIZE);
+                  setCurrentPage(1);
                 }}
                 aria-label="Search projects"
               />
@@ -171,7 +142,10 @@ export default function Projects() {
                 <button
                   type="button"
                   className="projects-search-clear"
-                  onClick={() => setSearchTerm("")}
+                  onClick={() => {
+                    setSearchTerm("");
+                    setCurrentPage(1);
+                  }}
                   aria-label="Clear search"
                 >
                   <Icon name="x" size={16} />
@@ -180,16 +154,33 @@ export default function Projects() {
             </div>
           </div>
 
-          {/* Dynamic Category Filter Chips (Only categories with projects + All) */}
+          <div className="projects-status-filters" aria-label="Filter by project status">
+            {PROJECT_STATUSES.map((status) => (
+              <button
+                key={status}
+                type="button"
+                className={`projects-status-btn ${activeStatus === status ? "active" : ""}`}
+                onClick={() => {
+                  setActiveStatus(status);
+                  setCurrentPage(1);
+                }}
+                aria-pressed={activeStatus === status}
+              >
+                {status === "All" ? "All Statuses" : status}
+              </button>
+            ))}
+          </div>
+
+          {/* Dynamic Category Filter Chips */}
           <div className="projects-category-chips" aria-label="Filter by project category">
-            {categories.map((cat) => (
+            {categoryChips.map((cat) => (
               <button
                 key={cat}
                 type="button"
                 className={`projects-cat-chip ${activeCategory === cat ? "active" : ""}`}
                 onClick={() => {
                   setActiveCategory(cat);
-                  setVisibleCount(PAGE_SIZE);
+                  setCurrentPage(1);
                 }}
                 aria-pressed={activeCategory === cat}
               >
@@ -198,7 +189,7 @@ export default function Projects() {
             ))}
           </div>
 
-          {(activeCategory !== "All" || searchTerm) && (
+          {(activeCategory !== "All" || activeStatus !== "All" || searchTerm) && (
             <div className="projects-results-meta">
               <button
                 type="button"
@@ -227,24 +218,38 @@ export default function Projects() {
                 Try Again
               </button>
             </div>
-          ) : displayedProjects.length > 0 ? (
+          ) : projectList.length > 0 ? (
             <>
               <div className="projects-grid">
-                {displayedProjects.map((project) => (
+                {projectList.map((project) => (
                   <ProjectCard key={project.id || project.slug} project={project} />
                 ))}
               </div>
 
-              {visibleCount < filteredProjects.length && (
-                <div className="projects-load-more">
-                  <button
-                    type="button"
-                    className="btn btn-outline"
-                    onClick={handleLoadMore}
-                  >
-                    Load More Projects ({filteredProjects.length - visibleCount} remaining)
-                  </button>
-                </div>
+              {totalPages > 1 && (
+                <nav className="projects-pagination" aria-label="Project pages">
+                  <span className="projects-pagination-summary">
+                    Showing {(currentPage - 1) * PAGE_SIZE + 1}–
+                    {Math.min(currentPage * PAGE_SIZE, totalProjects)} of {totalProjects} projects
+                  </span>
+                  <div className="projects-pagination-controls">
+                    <button
+                      type="button"
+                      onClick={() => setCurrentPage((page) => page - 1)}
+                      disabled={currentPage === 1}
+                    >
+                      Previous
+                    </button>
+                    <span aria-current="page">Page {currentPage} of {totalPages}</span>
+                    <button
+                      type="button"
+                      onClick={() => setCurrentPage((page) => page + 1)}
+                      disabled={currentPage >= totalPages}
+                    >
+                      Next
+                    </button>
+                  </div>
+                </nav>
               )}
             </>
           ) : (

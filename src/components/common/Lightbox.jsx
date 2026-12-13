@@ -1,4 +1,4 @@
-import { useCallback, useEffect } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Icon from "./Icon";
 
 export default function Lightbox({
@@ -8,20 +8,36 @@ export default function Lightbox({
   onClose,
   onNavigate,
 }) {
+  const safeIndex = Math.min(
+    Math.max(currentIndex, 0),
+    Math.max(0, images.length - 1),
+  );
+  const current = images[safeIndex];
+  const currentUrl = typeof current === "string" ? current : current?.url || current?.image;
+  const currentAlt =
+    typeof current === "string"
+      ? "Gallery image"
+      : current?.alt || current?.caption || "Gallery image";
+  const [imageError, setImageError] = useState(false);
+
   const handlePrev = useCallback((e) => {
     e?.stopPropagation();
-    const prev = (currentIndex - 1 + images.length) % images.length;
+    const prev = (safeIndex - 1 + images.length) % images.length;
     onNavigate(prev);
-  }, [currentIndex, images.length, onNavigate]);
+  }, [safeIndex, images.length, onNavigate]);
 
   const handleNext = useCallback((e) => {
     e?.stopPropagation();
-    const next = (currentIndex + 1) % images.length;
+    const next = (safeIndex + 1) % images.length;
     onNavigate(next);
-  }, [currentIndex, images.length, onNavigate]);
+  }, [safeIndex, images.length, onNavigate]);
 
   useEffect(() => {
-    if (!isOpen) return;
+    setImageError(false);
+  }, [currentUrl, isOpen]);
+
+  useEffect(() => {
+    if (!isOpen || images.length === 0) return;
 
     const handleKeyDown = (e) => {
       if (e.key === "Escape") onClose();
@@ -39,10 +55,6 @@ export default function Lightbox({
   }, [isOpen, currentIndex, images.length, onClose, handlePrev, handleNext]);
 
   if (!isOpen || images.length === 0) return null;
-
-  const current = images[currentIndex];
-  const currentUrl = typeof current === "string" ? current : current?.url || current?.image;
-  const currentAlt = typeof current === "string" ? "Gallery image" : current?.alt || current?.caption || "Gallery image";
 
   return (
     <div
@@ -62,7 +74,7 @@ export default function Lightbox({
       </button>
 
       <div className="lightbox-counter">
-        {currentIndex + 1} / {images.length}
+        {safeIndex + 1} / {images.length}
       </div>
 
       {images.length > 1 && (
@@ -90,12 +102,19 @@ export default function Lightbox({
         className="lightbox-figure"
         onClick={(e) => e.stopPropagation()}
       >
-        <img
-          src={currentUrl}
-          alt={currentAlt}
-          className="lightbox-image"
-          loading="eager"
-        />
+        {imageError || !currentUrl ? (
+          <p className="lightbox-error" role="status">
+            This image is unavailable.
+          </p>
+        ) : (
+          <img
+            src={currentUrl}
+            alt={currentAlt}
+            className="lightbox-image"
+            loading="eager"
+            onError={() => setImageError(true)}
+          />
+        )}
         {typeof current === "object" && current?.caption && (
           <figcaption className="lightbox-caption">{current.caption}</figcaption>
         )}

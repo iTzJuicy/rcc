@@ -401,6 +401,7 @@
 }
 
 .hero-scroll {
+  --hero-scroll-line-offset: 21.5px;
   position: absolute;
   right: 5%;
   bottom: 65px;
@@ -415,9 +416,9 @@
 .hero-scroll-line {
   display: block;
   width: 1px;
-  height: var(--hero-line);
+  height: clamp(130px, 50vh, 430px);
   flex-shrink: 0;
-  margin: 0 0 8px 21px;
+  margin: 0 0 0 var(--hero-scroll-line-offset);
   background: rgba(255, 255, 255, .9);
 }
 
@@ -440,10 +441,6 @@
   transition:
     color var(--transition-fast),
     background var(--transition-fast);
-}
-
-.hero-scroll-circle svg {
-  transform: rotate(90deg);
 }
 
 .hero-scroll:hover .hero-scroll-circle {
@@ -604,6 +601,7 @@
   }
 
   .hero-scroll {
+    --hero-scroll-line-offset: 18.5px;
     right: 3%;
     bottom: 30px;
   }
@@ -691,10 +689,47 @@
     font-weight: 800;
   }
 
-  .hero-visual,
-  .hero-image-message,
+  .hero-visual {
+    top: 0;
+    right: 0;
+    bottom: 0;
+    display: block;
+    width: 100%;
+    pointer-events: none;
+  }
+
+  .hero-picture {
+    display: none;
+  }
+
+  .hero-image-message {
+    top: 17%;
+    right: clamp(18px, 6vw, 36px);
+    display: flex;
+    max-width: 145px;
+    font-size: clamp(9px, 2.8vw, 11px);
+  }
+
   .hero-scroll {
-    display: none !important;
+    --hero-scroll-line-offset: 20.5px;
+    right: clamp(18px, 6vw, 36px);
+    bottom: clamp(22px, 4vh, 40px);
+    display: flex;
+    pointer-events: auto;
+  }
+
+  .hero-scroll-line {
+    height: clamp(120px, 46vh, 310px);
+    margin-left: 21px;
+  }
+
+  .hero-scroll-circle {
+    width: 42px;
+    height: 42px;
+  }
+
+  .hero-scroll-text {
+    font-size: 9px;
   }
 }
 
@@ -706,6 +741,17 @@
 
   .hero-container {
     padding: 27px 20px clamp(220px, 60vw, 330px);
+  }
+
+  .hero-image-message {
+    top: 18%;
+    right: 18px;
+    max-width: 132px;
+  }
+
+  .hero-scroll {
+    right: 18px;
+    bottom: 22px;
   }
 
   .hero-content h1 {

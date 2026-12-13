@@ -56,6 +56,122 @@ test.describe("RCC Infrastructure public smoke tests", () => {
       .toBe(1.8);
   });
 
+  test("keeps the hero scroll cue responsive and points it down", async ({
+    page,
+  }) => {
+    await page.goto("/");
+
+    const scrollCue = page.locator(".hero-scroll");
+    for (const viewport of [
+      { width: 320, height: 568 },
+      { width: 390, height: 844 },
+      { width: 768, height: 1024 },
+      { width: 1024, height: 768 },
+      { width: 1440, height: 900 },
+    ]) {
+      await page.setViewportSize(viewport);
+      await expect(scrollCue).toBeVisible();
+      await expect(scrollCue.locator(".hero-scroll-text")).toBeVisible();
+
+      const metrics = await scrollCue.evaluate((element) => {
+        const line = element.querySelector(".hero-scroll-line").getBoundingClientRect();
+        const circle = element.querySelector(".hero-scroll-circle").getBoundingClientRect();
+        const text = element.querySelector(".hero-scroll-text").getBoundingClientRect();
+        const icon = element.querySelector(".hero-scroll-circle svg");
+        return {
+          lineHeight: line.height,
+          lineBottom: line.bottom,
+          circleTop: circle.top,
+          lineCenter: line.left + line.width / 2,
+          circleCenter: circle.left + circle.width / 2,
+          textLeft: text.left,
+          circleRight: circle.right,
+          iconTransform: getComputedStyle(icon).transform,
+        };
+      });
+
+      expect(metrics.lineHeight).toBeGreaterThan(100);
+      expect(metrics.lineHeight).toBeLessThan(450);
+      expect(Math.abs(metrics.lineBottom - metrics.circleTop)).toBeLessThan(1);
+      expect(Math.abs(metrics.lineCenter - metrics.circleCenter)).toBeLessThan(1);
+      expect(metrics.textLeft).toBeGreaterThan(metrics.circleRight);
+      expect(metrics.iconTransform).toBe("none");
+    }
+  });
+
+  test("hides empty project galleries and opens the selected gallery image", async ({
+    page,
+  }) => {
+    const projects = {
+      "without-gallery": {
+        id: "without-gallery",
+        slug: "without-gallery",
+        title: "Project Without Gallery",
+        category: "Residential",
+        description: "A project with a cover but no gallery images.",
+        image: "/images/card1.webp",
+        coverImage: "/images/card1.webp",
+        gallery: [],
+        showQuotationButton: false,
+        showModel3dSection: false,
+      },
+      "with-gallery": {
+        id: "with-gallery",
+        slug: "with-gallery",
+        title: "Project With Gallery",
+        category: "Residential",
+        description: "A project with uploaded gallery images.",
+        image: "/images/card1.webp",
+        coverImage: "/images/card1.webp",
+        gallery: [{ image: "/images/card2.webp" }, "/images/card3.webp"],
+        showQuotationButton: false,
+        showModel3dSection: false,
+      },
+    };
+
+    await page.route(
+      (url) =>
+        url.pathname.endsWith("/api/public/projects/without-gallery") ||
+        url.pathname.endsWith("/api/public/projects/with-gallery"),
+      (route) => {
+        const slug = new URL(route.request().url()).pathname.split("/").pop();
+        return route.fulfill({
+          contentType: "application/json",
+          body: JSON.stringify({ success: true, data: projects[slug] }),
+        });
+      },
+    );
+    await page.route(
+      (url) => url.pathname.endsWith("/api/public/projects"),
+      (route) =>
+        route.fulfill({
+          contentType: "application/json",
+          body: JSON.stringify({
+            success: true,
+            data: Object.values(projects),
+            total: Object.keys(projects).length,
+            page: 1,
+            pages: 1,
+          }),
+        }),
+    );
+
+    await page.goto("/projects/without-gallery");
+    await expect(page.locator(".project-gallery-section")).toHaveCount(0);
+    await page.getByRole("button", { name: "View Project Without Gallery cover image" }).click();
+    await expect(page.locator(".lightbox-image")).toHaveAttribute(
+      "src",
+      /card1\.webp/,
+    );
+
+    await page.goto("/projects/with-gallery");
+    await page.getByRole("button", { name: "View photo 1" }).click();
+    await expect(page.locator(".lightbox-image")).toHaveAttribute(
+      "src",
+      /card2\.webp/,
+    );
+  });
+
   test("loads contact banner styles on the projects page", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/projects");

@@ -8,6 +8,7 @@ import Lightbox from "../../components/common/Lightbox";
 import SEO from "../../components/common/SEO";
 import TurnstileWidget from "../../components/common/TurnstileWidget";
 import { isTurnstileEnabled } from "../../utils/turnstile";
+import { getGalleryImageUrls } from "../../utils/galleryImages";
 import ContactCTA from "../../components/sections/home/ContactCTA";
 
 import api from "../../services/api";
@@ -25,6 +26,12 @@ function isHttpUrl(value) {
   }
 }
 
+function rotateItems(items, offset) {
+  if (items.length === 0) return [];
+  const start = offset % items.length;
+  return [...items.slice(start), ...items.slice(0, start)];
+}
+
 export default function ProjectDetails() {
   const { slug } = useParams();
   const navigate = useNavigate();
@@ -35,6 +42,7 @@ export default function ProjectDetails() {
   const [allProjects, setAllProjects] = useState([]);
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState(0);
+  const [unavailableGalleryImages, setUnavailableGalleryImages] = useState([]);
 
   // Quotation / Booking Modal & Form state
   const [quoteModalOpen, setQuoteModalOpen] = useState(false);
@@ -59,6 +67,7 @@ export default function ProjectDetails() {
     let active = true;
     setProject(null);
     setProjectState("loading");
+    setUnavailableGalleryImages([]);
 
     async function fetchProject() {
       try {
@@ -66,7 +75,7 @@ export default function ProjectDetails() {
         if (!active) return;
         setProject(found);
         setProjectState("ready");
-        api.getProjects().then((res) => {
+        api.getProjects({ limit: 100 }).then((res) => {
           if (active && res?.data) setAllProjects(res.data);
         }).catch((error) => {
           console.error("Failed to load related projects.", error);
@@ -79,6 +88,7 @@ export default function ProjectDetails() {
         }
       }
     }
+    setAllProjects([]);
     fetchProject();
     return () => {
       active = false;
@@ -129,22 +139,33 @@ export default function ProjectDetails() {
   }
 
   // Related projects
-  const relatedProjects = allProjects
-    .filter((item) => item.slug !== project.slug)
-    .slice(0, 3);
+  const uniqueProjects = [...new Map(
+    allProjects
+      .filter((item) => item.slug !== project.slug)
+      .map((item) => [item.slug || item.id || item.title, item]),
+  ).values()];
+  const sameCategoryProjects = uniqueProjects.filter(
+    (item) => item.category?.toLowerCase() === project.category?.toLowerCase(),
+  );
+  const otherCategoryProjects = uniqueProjects.filter(
+    (item) => item.category?.toLowerCase() !== project.category?.toLowerCase(),
+  );
+  const projectPosition = Math.max(
+    0,
+    allProjects.findIndex((item) => item.slug === project.slug),
+  );
+  const relatedProjects = [
+    ...rotateItems(sameCategoryProjects, projectPosition),
+    ...rotateItems(otherCategoryProjects, projectPosition),
+  ].slice(0, 3);
 
-  // Gallery images array (use gallery or fallback to main image + variants)
-  const galleryImages =
-    project.gallery && project.gallery.length > 0
-      ? project.gallery
-      : [
-          project.image,
-          "/images/card1.webp",
-          "/images/card2.webp",
-          "/images/card3.webp",
-        ].filter(Boolean);
+  const galleryImages = getGalleryImageUrls(project.gallery).filter(
+    (url) => !unavailableGalleryImages.includes(url),
+  );
+  const lightboxImages = getGalleryImageUrls([project.image, ...galleryImages]);
 
   const openLightbox = (index) => {
+    if (index < 0 || index >= lightboxImages.length) return;
     setLightboxIndex(index);
     setLightboxOpen(true);
   };
@@ -318,13 +339,14 @@ export default function ProjectDetails() {
             </div>
           </div>
 
-          <div
+          <button
+            type="button"
             className="project-details-image"
             onClick={() => openLightbox(0)}
-            style={{ cursor: "zoom-in" }}
+            aria-label={`View ${project.title} cover image`}
           >
             <img src={project.image} alt={project.title} />
-          </div>
+          </button>
         </div>
       </section>
 
@@ -343,30 +365,33 @@ export default function ProjectDetails() {
 
             <div className="project-gallery-slider">
               {galleryImages.map((imgUrl, idx) => {
-                const url = typeof imgUrl === "string" ? imgUrl : imgUrl?.url;
+                const imageIndex = lightboxImages.indexOf(imgUrl);
                 return (
-                  <div
+                  <button
+                    type="button"
                     className="project-gallery-item"
-                    key={idx}
-                    onClick={() => openLightbox(idx)}
-                    role="button"
-                    tabIndex={0}
+                    key={imgUrl}
+                    onClick={() => openLightbox(imageIndex)}
                     aria-label={`View photo ${idx + 1}`}
                   >
                     <img
-                        src={url}
-                        alt={`${project.title} photo ${idx + 1}`}
-                        loading="lazy"
-                        onError={(e) => {
-                          e.target.onerror = null;
-                          e.target.src = "/images/card1.webp";
-                        }}
+                      src={imgUrl}
+                      alt={`${project.title} photo ${idx + 1}`}
+                      loading="lazy"
+                      onError={() => {
+                        setUnavailableGalleryImages((images) =>
+                          images.includes(imgUrl) ? images : [...images, imgUrl],
+                        );
+                        if (lightboxImages[lightboxIndex] === imgUrl) {
+                          setLightboxOpen(false);
+                        }
+                      }}
                     />
                     <div className="project-gallery-hover">
-                        <Icon name="eye" size={24} />
-                        <span>View Photo</span>
-                        </div>
-                  </div>
+                      <Icon name="eye" size={24} />
+                      <span>View Photo</span>
+                    </div>
+                  </button>
                 );
               })}
             </div>
@@ -376,7 +401,7 @@ export default function ProjectDetails() {
 
       {/* Lightbox Component */}
       <Lightbox
-        images={galleryImages}
+        images={lightboxImages}
         currentIndex={lightboxIndex}
         isOpen={lightboxOpen}
         onClose={() => setLightboxOpen(false)}
@@ -618,43 +643,45 @@ export default function ProjectDetails() {
       )}
 
       {/* Related Projects */}
-      <section className="section project-details-related">
-        <Container>
-          <div className="project-details-related-header">
-            <div>
-              <p className="eyebrow">Discover More</p>
-              <h2 className="heading">
-                Related <span className="text-red">Projects.</span>
-              </h2>
+      {relatedProjects.length > 0 && (
+        <section className="section project-details-related">
+          <Container>
+            <div className="project-details-related-header">
+              <div>
+                <p className="eyebrow">Discover More</p>
+                <h2 className="heading">
+                  Related <span className="text-red">Projects.</span>
+                </h2>
+              </div>
+
+              <Link to="/projects" className="project-details-view-all">
+                View All Projects
+                <Icon name="arrowRight" size={18} />
+              </Link>
             </div>
 
-            <Link to="/projects" className="project-details-view-all">
-              View All Projects
-              <Icon name="arrowRight" size={18} />
-            </Link>
-          </div>
+            <div className="projects-grid">
+              {relatedProjects.map((item) => (
+                <article className="project-card" key={item.id || item.slug}>
+                  <Link
+                    to={`/projects/${item.slug}`}
+                    className="project-card-image"
+                  >
+                    <img src={item.image} alt={item.title} loading="lazy" />
+                  </Link>
 
-          <div className="projects-grid">
-            {relatedProjects.map((item) => (
-              <article className="project-card" key={item.id || item.slug}>
-                <Link
-                  to={`/projects/${item.slug}`}
-                  className="project-card-image"
-                >
-                  <img src={item.image} alt={item.title} loading="lazy" />
-                </Link>
-
-                <div className="project-card-content">
-                  <h3>
-                    <Link to={`/projects/${item.slug}`}>{item.title}</Link>
-                  </h3>
-                  <p>{item.description}</p>
-                </div>
-              </article>
-            ))}
-          </div>
-        </Container>
-      </section>
+                  <div className="project-card-content">
+                    <h3>
+                      <Link to={`/projects/${item.slug}`}>{item.title}</Link>
+                    </h3>
+                    <p>{item.description}</p>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </Container>
+        </section>
+      )}
 
       <ContactCTA />
     </>
