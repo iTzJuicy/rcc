@@ -542,11 +542,82 @@
 }
 
 /* Blueprint Drafting Grid Background */
-.preloader-reveal {
+.preloader-p3 {
   position: fixed;
   inset: 0;
-  background: var(--cream, #f5f4f0);
+  background: #0b1626;
+  color: #ffffff;
   padding: 24px;
+}
+
+.preloader-p3-brand {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.preloader-p3-logo {
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+  animation: preloaderSimpleFade 0.45s ease-out forwards;
+}
+
+.preloader-p3-word {
+  overflow: hidden;
+  padding: 0.08em 0.1em 0;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: clamp(46px, 8vw, 76px);
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: 0.04em;
+}
+
+.preloader-p3-word span {
+  display: inline-block;
+  transform: translateY(110%);
+  animation: preloaderP3Up 0.75s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+  animation-delay: calc(0.08s + var(--i) * 0.1s);
+}
+
+.preloader-p3-rule {
+  width: min(260px, 70vw);
+  height: 2px;
+  margin: 18px 0 20px;
+  background: #e5242b;
+  transform: scaleX(var(--p, 0));
+  transform-origin: left center;
+}
+
+.preloader-p3-tagl {
+  margin: 0;
+  font-family: "Inter", sans-serif;
+  font-size: clamp(11px, 1.5vw, 13px);
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.82);
+  opacity: 0;
+  animation: preloaderGridIn 0.6s 0.45s forwards;
+}
+
+.preloader-p3-br {
+  position: absolute;
+  bottom: 24px;
+  right: 28px;
+  font-family: "Inter", sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+@keyframes preloaderP3Up {
+  to {
+    transform: none;
+  }
 }
 
 .preloader-reveal-inner {

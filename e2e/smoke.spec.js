@@ -43,8 +43,8 @@ test.describe("RCC Infrastructure public smoke tests", () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/");
 
-    await expect(page.locator(".preloader-reveal-wordmark")).toBeVisible();
-    await expect(page.locator(".preloader-reveal-line-fill")).toBeVisible();
+    await expect(page.locator(".preloader-p3-word")).toBeVisible();
+    await expect(page.locator(".preloader-p3-rule")).toBeVisible();
     await expect(page.locator(".preloader-overlay")).toBeHidden({ timeout: 5000 });
   });
 
