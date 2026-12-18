@@ -12,8 +12,8 @@ export default function Preloader() {
     if (!loading) return undefined;
 
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const holdDuration = prefersReducedMotion ? 150 : 950;
-    const fadeDuration = prefersReducedMotion ? 100 : 300;
+    const holdDuration = prefersReducedMotion ? 150 : 1000;
+    const fadeDuration = prefersReducedMotion ? 100 : 320;
 
     let closeTimer;
     const fadeTimer = window.setTimeout(() => {
@@ -31,53 +31,62 @@ export default function Preloader() {
 
   return (
     <div
-      className={`preloader-overlay preloader-editorial ${fading ? "preloader-fade-out" : ""}`}
+      className={`preloader-overlay preloader-dribbble ${fading ? "preloader-fade-out" : ""}`}
       aria-hidden={!loading}
       role="status"
       aria-label="Loading RCC Infrastructure"
     >
-      <img
-        src="/images/preloader-building.png"
-        alt=""
-        aria-hidden="true"
-        className="preloader-bg-sketch"
-        fetchPriority="high"
-      />
-      <div className="preloader-bg-wash" aria-hidden="true" />
+      <div className="preloader-dribbble-ambient" aria-hidden="true" />
 
-      <div className="preloader-editorial-inner">
-        <div className="preloader-editorial-left">
-          <div className="preloader-editorial-brand">
+      <div className="preloader-dribbble-stage">
+        <div className="preloader-dribbble-emblem" aria-hidden="true">
+          <svg className="preloader-dribbble-orbit" viewBox="0 0 160 160" fill="none">
+            <circle
+              cx="80"
+              cy="80"
+              r="74"
+              stroke="rgba(255,255,255,0.12)"
+              strokeWidth="1"
+            />
+            <circle
+              cx="80"
+              cy="80"
+              r="64"
+              stroke="var(--red, #e5242b)"
+              strokeWidth="1.5"
+              strokeDasharray="110 290"
+              strokeLinecap="round"
+              className="preloader-orbit-arc"
+            />
+            <circle
+              cx="80"
+              cy="80"
+              r="54"
+              stroke="rgba(255,255,255,0.22)"
+              strokeWidth="1"
+              strokeDasharray="4 8"
+            />
+          </svg>
+
+          <div className="preloader-dribbble-logo-box">
             <img
               src={logoSrc}
               alt="RCC Infrastructure"
-              className="preloader-editorial-logo"
-              width="56"
-              height="56"
+              className="preloader-dribbble-logo"
+              width="62"
+              height="62"
               fetchPriority="high"
             />
-            <div className="preloader-editorial-brand-text">
-              <span className="preloader-editorial-name">RCC</span>
-              <span className="preloader-editorial-sub">Infrastructure</span>
-            </div>
           </div>
+        </div>
 
-          <p className="preloader-editorial-title">
-            Preparing
-            <br />
-            Your Experience...
-          </p>
+        <div className="preloader-dribbble-copy">
+          <p className="preloader-dribbble-title">RCC INFRASTRUCTURE</p>
+          <p className="preloader-dribbble-subtitle">Crafting Spaces That Endure</p>
+        </div>
 
-          <div className="preloader-progress-wrap" aria-hidden="true">
-            <div className="preloader-progress-track">
-              <div className="preloader-progress-bar" />
-            </div>
-            <div className="preloader-editorial-dots">
-              <span className="preloader-dot preloader-dot--1" />
-              <span className="preloader-dot preloader-dot--2" />
-              <span className="preloader-dot preloader-dot--3" />
-            </div>
-          </div>
+        <div className="preloader-dribbble-line-track" aria-hidden="true">
+          <div className="preloader-dribbble-line-fill" />
         </div>
       </div>
     </div>
