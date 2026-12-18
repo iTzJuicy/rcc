@@ -18,7 +18,7 @@ describe("Preloader", () => {
     const { container } = render(<Preloader />);
 
     expect(screen.getByRole("status", { name: /Loading RCC Infrastructure/i })).toBeInTheDocument();
-    expect(container.querySelector(".preloader-simple")).toBeInTheDocument();
+    expect(container.querySelector(".preloader-editorial")).toBeInTheDocument();
 
     act(() => {
       vi.advanceTimersByTime(1300);

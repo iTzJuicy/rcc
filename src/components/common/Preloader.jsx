@@ -12,8 +12,8 @@ export default function Preloader() {
     if (!loading) return undefined;
 
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const holdDuration = prefersReducedMotion ? 150 : 750;
-    const fadeDuration = prefersReducedMotion ? 100 : 280;
+    const holdDuration = prefersReducedMotion ? 150 : 950;
+    const fadeDuration = prefersReducedMotion ? 100 : 300;
 
     let closeTimer;
     const fadeTimer = window.setTimeout(() => {
@@ -31,21 +31,52 @@ export default function Preloader() {
 
   return (
     <div
-      className={`preloader-overlay ${fading ? "preloader-fade-out" : ""}`}
+      className={`preloader-overlay preloader-editorial ${fading ? "preloader-fade-out" : ""}`}
       aria-hidden={!loading}
       role="status"
       aria-label="Loading RCC Infrastructure"
     >
-      <div className="preloader-simple">
-        <img
-          src={logoSrc}
-          alt="RCC Infrastructure"
-          className="preloader-simple-logo"
-          width="84"
-          height="84"
-          fetchPriority="high"
-        />
-        <span className="preloader-simple-spinner" aria-hidden="true" />
+      <div className="preloader-editorial-inner">
+        <div className="preloader-editorial-left">
+          <div className="preloader-editorial-brand">
+            <img
+              src={logoSrc}
+              alt="RCC Infrastructure"
+              className="preloader-editorial-logo"
+              width="52"
+              height="52"
+              fetchPriority="high"
+            />
+            <div className="preloader-editorial-brand-text">
+              <span className="preloader-editorial-name">RCC</span>
+              <span className="preloader-editorial-sub">Infrastructure</span>
+            </div>
+          </div>
+
+          <p className="preloader-editorial-title">
+            Preparing
+            <br />
+            Your Experience...
+          </p>
+
+          <div className="preloader-editorial-dots" aria-hidden="true">
+            <span className="preloader-dot preloader-dot--1" />
+            <span className="preloader-dot preloader-dot--2" />
+            <span className="preloader-dot preloader-dot--3" />
+          </div>
+        </div>
+
+        <div className="preloader-editorial-right" aria-hidden="true">
+          <div className="preloader-editorial-visual">
+            <img
+              src="/images/hero_desktop.webp"
+              alt=""
+              className="preloader-editorial-building"
+              fetchPriority="high"
+            />
+            <div className="preloader-editorial-fade" />
+          </div>
+        </div>
       </div>
     </div>
   );
