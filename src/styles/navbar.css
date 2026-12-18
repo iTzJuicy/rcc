@@ -240,7 +240,7 @@
   /* Animated full-screen navigation panel */
   .navbar-links {
     position: fixed;
-    inset: var(--navbar-height) 0 0 0;
+    inset: 0;
     z-index: 1001;
 
     display: flex;
@@ -251,7 +251,7 @@
 
     width: 100%;
     min-width: 0;
-    padding: 12px var(--page-gutter) 32px;
+    padding: calc(var(--navbar-height) + 12px) var(--page-gutter) 32px;
     overflow-y: auto;
     overscroll-behavior: contain;
 

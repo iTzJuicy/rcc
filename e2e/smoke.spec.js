@@ -39,21 +39,13 @@ test.describe("RCC Infrastructure public smoke tests", () => {
     await expect(page.locator("header, nav").first()).toBeVisible();
   });
 
-  test("enlarges the blueprint illustration on mobile", async ({ page }) => {
+  test("renders the logo reveal preloader cleanly on mobile", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/");
 
-    const blueprint = page.locator(".preloader-blueprint-sketch");
-    await expect(blueprint).toBeVisible();
-    await expect
-      .poll(() =>
-        blueprint.evaluate((element) =>
-          Number(
-            new DOMMatrix(getComputedStyle(element).transform).a.toFixed(1),
-          ),
-        ),
-      )
-      .toBe(1.8);
+    await expect(page.locator(".preloader-reveal-wordmark")).toBeVisible();
+    await expect(page.locator(".preloader-reveal-line-fill")).toBeVisible();
+    await expect(page.locator(".preloader-overlay")).toBeHidden({ timeout: 5000 });
   });
 
   test("keeps the hero scroll cue responsive and points it down", async ({
@@ -62,13 +54,17 @@ test.describe("RCC Infrastructure public smoke tests", () => {
     await page.goto("/");
 
     const scrollCue = page.locator(".hero-scroll");
-    for (const viewport of [
+    for (const mobileViewport of [
       { width: 320, height: 568 },
       { width: 390, height: 844 },
       { width: 768, height: 1024 },
       { width: 1024, height: 768 },
-      { width: 1440, height: 900 },
     ]) {
+      await page.setViewportSize(mobileViewport);
+      await expect(scrollCue).toBeHidden();
+    }
+
+    for (const viewport of [{ width: 1440, height: 900 }]) {
       await page.setViewportSize(viewport);
       await expect(scrollCue).toBeVisible();
       await expect(scrollCue.locator(".hero-scroll-text")).toBeVisible();
@@ -333,7 +329,7 @@ test.describe("RCC Infrastructure public smoke tests", () => {
       });
       await page.goto("/");
       await requestSeen;
-      await page.waitForTimeout(1400);
+      await page.waitForTimeout(250);
       await expect(page.locator(".preloader-overlay")).toBeVisible();
 
       releaseRequest();

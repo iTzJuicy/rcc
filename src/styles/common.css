@@ -542,12 +542,75 @@
 }
 
 /* Blueprint Drafting Grid Background */
-.preloader-dribbble {
+.preloader-reveal {
   position: fixed;
   inset: 0;
-  background: #0b1626;
-  overflow: hidden;
+  background: var(--cream, #f5f4f0);
   padding: 24px;
+}
+
+.preloader-reveal-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.preloader-reveal-mask {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  overflow: hidden;
+  padding: 4px 2px;
+}
+
+.preloader-reveal-logo,
+.preloader-reveal-wordmark {
+  display: inline-block;
+  transform: translateY(115%);
+  opacity: 0;
+  animation: preloaderSerifRise 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.05s forwards;
+}
+
+.preloader-reveal-logo {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+}
+
+.preloader-reveal-wordmark {
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: clamp(24px, 3.2vw, 34px);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--navy, #0b1626);
+}
+
+.preloader-reveal-line-track {
+  width: min(240px, 68vw);
+  height: 2px;
+  background: rgba(11, 22, 38, 0.1);
+  overflow: hidden;
+}
+
+.preloader-reveal-line-fill {
+  width: 100%;
+  height: 100%;
+  background: var(--red, #e5242b);
+  transform-origin: left center;
+  transform: scaleX(0);
+  animation: preloaderProgressFill 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes preloaderSerifRise {
+  from {
+    transform: translateY(115%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
 }
 
 .preloader-dribbble-ambient {
