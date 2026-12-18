@@ -6,15 +6,67 @@ import { fileURLToPath } from "node:url";
 const root = path.dirname(fileURLToPath(import.meta.url));
 const dist = path.resolve(root, "../dist");
 const staticPages = [
-  { route: "/", key: "home", title: "Home", description: "Explore the website and its services." },
-  { route: "/about", key: "about", title: "About", description: "Learn about the organization and its work." },
-  { route: "/services", key: "services", title: "Services", description: "Explore available services and solutions." },
-  { route: "/projects", key: "projects", title: "Projects", description: "Browse completed and ongoing projects." },
-  { route: "/expertise", key: "expertise", title: "Expertise", description: "Explore areas of expertise and capabilities." },
-  { route: "/process", key: "process", title: "Our Process", description: "Learn about the approach to planning and delivering projects." },
-  { route: "/contact", key: "contact", title: "Contact", description: "Get in touch to discuss a project or ask a question." },
-  { route: "/privacy-policy", key: "privacy", title: "Privacy Policy", description: "Read the privacy policy and information about data handling." },
-  { route: "/terms-and-conditions", key: "terms", title: "Terms & Conditions", description: "Review the terms and conditions for using this website." },
+  {
+    route: "/",
+    key: "home",
+    title: "RCC Infrastructure | Construction Company & Builders in Mangaluru",
+    description:
+      "RCC Infrastructure is a trusted construction company in Mangaluru, Karnataka specializing in residential homes, commercial complexes, apartments, and turnkey civil engineering.",
+  },
+  {
+    route: "/about",
+    key: "about",
+    title: "About RCC Infrastructure | Trusted Builders in Mangaluru",
+    description:
+      "Learn about RCC Infrastructure, our experienced engineering team, and our track record of delivering quality residential and commercial construction across Mangaluru.",
+  },
+  {
+    route: "/services",
+    key: "services",
+    title: "Construction Services in Mangaluru | RCC Infrastructure",
+    description:
+      "Explore residential construction, commercial building, civil engineering, renovation, and turnkey project management services in Mangaluru, Karnataka.",
+  },
+  {
+    route: "/projects",
+    key: "projects",
+    title: "Completed & Ongoing Projects in Mangaluru | RCC Infrastructure",
+    description:
+      "Browse completed, ongoing, and upcoming residential apartments, villas, and commercial construction projects by RCC Infrastructure in Mangaluru.",
+  },
+  {
+    route: "/expertise",
+    key: "expertise",
+    title: "Construction & Engineering Expertise | RCC Infrastructure",
+    description:
+      "Discover our expertise in residential construction, commercial developments, planning & coordination, renovation, interior works, and project management.",
+  },
+  {
+    route: "/process",
+    key: "process",
+    title: "Our Construction Process | RCC Infrastructure Mangaluru",
+    description:
+      "See how RCC Infrastructure plans, designs, approves, builds, and delivers high-quality construction projects on time and within budget.",
+  },
+  {
+    route: "/contact",
+    key: "contact",
+    title: "Contact RCC Infrastructure | Builders in Mangaluru, Karnataka",
+    description:
+      "Contact RCC Infrastructure in Mangaluru for residential or commercial construction quotes, project consultations, and site visits.",
+  },
+  {
+    route: "/privacy-policy",
+    key: "privacy",
+    title: "Privacy Policy | RCC Infrastructure",
+    description: "Read the privacy policy and data handling practices of RCC Infrastructure.",
+  },
+  {
+    route: "/terms-and-conditions",
+    key: "terms",
+    title: "Terms & Conditions | RCC Infrastructure",
+    description: "Review the terms and conditions for using the RCC Infrastructure website.",
+  },
 ];
 
 function escapeHtml(value) {
