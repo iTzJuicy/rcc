@@ -207,6 +207,30 @@
   cursor: not-allowed;
 }
 
+.project-card-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: #fff;
+  background: #0d6efd;
+}
+
+.project-card-status--ongoing {
+  background: #0d6efd;
+}
+
+.project-card-status--completed {
+  background: #16a34a;
+}
+
+.project-card-status--upcoming {
+  background: #d97706;
+}
+
 /* =========================================
    EMPTY PROJECT STATE
 ========================================= */

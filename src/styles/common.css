@@ -641,11 +641,12 @@
   justify-content: flex-end;
 }
 
-.preloader-editorial-svg {
+.preloader-editorial-sketch {
   width: 100%;
-  max-width: 560px;
+  max-width: 620px;
   height: auto;
   display: block;
+  mix-blend-mode: multiply;
   animation: preloaderSimpleFade 0.5s ease-out forwards;
 }
 
@@ -659,7 +660,7 @@
     gap: 20px;
   }
 
-  .preloader-editorial-svg {
+  .preloader-editorial-sketch {
     max-width: 380px;
   }
 }
