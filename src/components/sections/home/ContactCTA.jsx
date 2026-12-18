@@ -8,7 +8,9 @@ import "../../../styles/contact-cta.css";
 export default function ContactBanner() {
   const settings = useSiteSettings();
   const { ref, isVisible } = useReveal();
-  const phone = settings.phone || "";
+  const phones = [settings.phone, settings.secondaryPhone, settings.tertiaryPhone]
+    .map((value) => String(value || "").trim())
+    .filter(Boolean);
   const email = settings.email || "";
   const address = settings.address || "Mangaluru, Karnataka";
   const title =
@@ -16,7 +18,6 @@ export default function ContactBanner() {
   const description =
     settings.contactCtaDescription ||
     "Get in touch with us for your next project.\nWe're here to turn your vision into reality.";
-  const phoneClean = phone.replace(/[^0-9+]/g, "");
 
   return (
     <section
@@ -54,12 +55,16 @@ export default function ContactBanner() {
         </div>
 
         <div className="contact-banner-details reveal-item">
-          {phone && (
-            <a href={`tel:${phoneClean}`} className="contact-banner-detail">
+          {phones.map((num, idx) => (
+            <a
+              key={`${num}-${idx}`}
+              href={`tel:${num.replace(/[^0-9+]/g, "")}`}
+              className="contact-banner-detail"
+            >
               <Icon name="phone" size={18} />
-              <span>{phone}</span>
+              <span>{num}</span>
             </a>
-          )}
+          ))}
 
           {email && (
             <a href={`mailto:${email}`} className="contact-banner-detail">

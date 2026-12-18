@@ -2,7 +2,7 @@ import SiteSetting from "../models/SiteSetting.js";
 import { pickFields, pickSeo } from "../utils/pickFields.js";
 
 const SETTING_FIELDS = [
-  "siteName", "tagline", "logo", "favicon", "phone", "secondaryPhone", "email", "address",
+  "siteName", "tagline", "logo", "favicon", "phone", "secondaryPhone", "tertiaryPhone", "email", "address",
   "mapEmbedUrl", "showLocationMap", "heroHeadline", "heroSubtext", "heroButtonLabel",
   "contactCtaTitle", "contactCtaDescription",
 ];
@@ -10,7 +10,7 @@ const SETTING_FIELDS = [
 function getSettingsUpdates(body) {
   const updates = pickFields(body, SETTING_FIELDS);
   if (body.socialLinks && typeof body.socialLinks === "object" && !Array.isArray(body.socialLinks)) {
-    updates.socialLinks = pickFields(body.socialLinks, ["facebook", "instagram", "linkedin", "whatsapp"]);
+    updates.socialLinks = pickFields(body.socialLinks, ["facebook", "instagram", "whatsapp"]);
   }
   if (body.defaultSeo && typeof body.defaultSeo === "object" && !Array.isArray(body.defaultSeo)) {
     updates.defaultSeo = pickSeo(body.defaultSeo);

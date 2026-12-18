@@ -22,6 +22,11 @@ export default function ProjectCard({ project }) {
       <div className="project-card-content">
         <div className="project-card-meta">
           {project.location && <span>{project.location}</span>}
+          {project.status && (
+            <span className={`project-card-status project-card-status--${project.status.toLowerCase()}`}>
+              {project.status}
+            </span>
+          )}
         </div>
 
         <h3>

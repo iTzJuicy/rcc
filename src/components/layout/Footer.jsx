@@ -37,12 +37,13 @@ export default function Footer() {
     loadServices();
   }, []);
 
-  const phone = settings.phone || "";
-  const phoneClean = phone.replace(/[^0-9+]/g, "");
+  const phones = [settings.phone, settings.secondaryPhone, settings.tertiaryPhone]
+    .map((value) => String(value || "").trim())
+    .filter(Boolean);
   const email = settings.email || "";
   const address = settings.address || "Mangaluru, Karnataka, India";
   const socials = settings.socialLinks || {};
-  const whatsappUrl = buildWhatsAppHref(socials.whatsapp || phone);
+  const whatsappUrl = buildWhatsAppHref(socials.whatsapp || phones[0] || "");
 
   return (
     <footer ref={ref} className={`site-footer ${isVisible ? "is-visible" : ""}`}>
@@ -71,11 +72,6 @@ export default function Footer() {
             {socials.instagram && (
               <a href={socials.instagram} target="_blank" rel="noreferrer" aria-label="Instagram">
                 <i className="fa-brands fa-instagram" aria-hidden="true" style={{ fontSize: "16px" }} />
-              </a>
-            )}
-            {socials.linkedin && (
-              <a href={socials.linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn">
-                <i className="fa-brands fa-linkedin-in" aria-hidden="true" style={{ fontSize: "16px" }} />
               </a>
             )}
             {whatsappUrl && (
@@ -111,10 +107,16 @@ export default function Footer() {
         <div className="site-footer-column site-footer-contact">
           <h3>Get in Touch</h3>
 
-          {phone && <a href={`tel:${phoneClean}`} className="site-footer-contact-item">
-            <Icon name="phone" size={17} />
-            <span>{phone}</span>
-          </a>}
+          {phones.map((num, idx) => (
+            <a
+              key={`${num}-${idx}`}
+              href={`tel:${num.replace(/[^0-9+]/g, "")}`}
+              className="site-footer-contact-item"
+            >
+              <Icon name="phone" size={17} />
+              <span>{num}</span>
+            </a>
+          ))}
 
           {email && <a href={`mailto:${email}`} className="site-footer-contact-item">
             <Icon name="mail" size={17} />

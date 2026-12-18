@@ -5,6 +5,7 @@ export const defaultSettings = {
   tagline: "Building Dreams, Constructing Futures",
   phone: "",
   secondaryPhone: "",
+  tertiaryPhone: "",
   email: "",
   address: "Mangaluru, Karnataka, India",
   logoUrl: "/images/logo.webp",
@@ -20,7 +21,6 @@ export const defaultSettings = {
   socialLinks: {
     facebook: "",
     instagram: "",
-    linkedin: "",
     whatsapp: "",
   },
 };

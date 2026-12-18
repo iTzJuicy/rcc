@@ -363,6 +363,7 @@ export const api = {
         siteName: "RCC Infrastructure",
         phone: "",
         secondaryPhone: "",
+        tertiaryPhone: "",
         email: "",
         address: "Mangalore, Karnataka, India",
         heroHeadline: "Designing & Building Spaces that Inspire",
@@ -377,7 +378,6 @@ export const api = {
         socialLinks: {
           facebook: "https://www.facebook.com/",
           instagram: "https://www.instagram.com/",
-          linkedin: "https://www.linkedin.com/",
           whatsapp: "",
         },
       };

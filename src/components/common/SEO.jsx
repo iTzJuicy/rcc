@@ -33,12 +33,25 @@ export default function SEO({
       : `${siteUrl}${ogImage.startsWith("/") ? ogImage : `/${ogImage}`}`;
 
     setMeta("name", "description", description);
+    setMeta(
+      "name",
+      "keywords",
+      "RCC Infrastructure, construction company Mangaluru, builders in Mangalore, residential construction, commercial construction, civil engineering Karnataka"
+    );
+    setMeta("name", "author", "RCC Infrastructure");
+    setMeta("name", "geo.region", "IN-KA");
+    setMeta("name", "geo.placename", "Mangaluru, Karnataka");
     setMeta("property", "og:title", formattedTitle);
     setMeta("property", "og:description", description);
     setMeta("property", "og:image", fullOgImage);
     setMeta("property", "og:type", "website");
+    setMeta("property", "og:locale", "en_IN");
     setMeta("property", "og:site_name", "RCC Infrastructure");
-    setMeta("name", "robots", noIndex ? "noindex, nofollow" : "index, follow");
+    setMeta("name", "twitter:card", "summary_large_image");
+    setMeta("name", "twitter:title", formattedTitle);
+    setMeta("name", "twitter:description", description);
+    setMeta("name", "twitter:image", fullOgImage);
+    setMeta("name", "robots", noIndex ? "noindex, nofollow" : "index, follow, max-image-preview:large");
 
     // Canonical link
     const currentUrl = canonicalUrl || `${window.location.origin}${window.location.pathname}`;

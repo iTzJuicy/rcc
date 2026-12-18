@@ -12,11 +12,12 @@ const INITIAL_SETTINGS = {
   favicon: "/images/logo.webp",
   phone: "",
   secondaryPhone: "",
+  tertiaryPhone: "",
   email: "",
   address: "Mangaluru, Karnataka, India",
   mapEmbedUrl: "",
   showLocationMap: true,
-  socialLinks: { facebook: "", instagram: "", linkedin: "", whatsapp: "" },
+  socialLinks: { facebook: "", instagram: "", whatsapp: "" },
   defaultSeo: {
     metaTitle: "RCC Infrastructure | Quality Construction & Development",
     metaDescription: "RCC Infrastructure delivers dependable construction and development solutions in Mangalore, Karnataka.",
@@ -193,6 +194,10 @@ export default function SiteSettings() {
                   <input id="settings-secondary-phone" type="tel" value={settings.secondaryPhone || ""} onChange={(event) => setField("secondaryPhone", event.target.value)} placeholder="Optional secondary contact number" />
                 </div>
                 <div className="admin-form-group">
+                  <label htmlFor="settings-tertiary-phone">Third phone number</label>
+                  <input id="settings-tertiary-phone" type="tel" value={settings.tertiaryPhone || ""} onChange={(event) => setField("tertiaryPhone", event.target.value)} placeholder="Optional third contact number" />
+                </div>
+                <div className="admin-form-group">
                   <label htmlFor="settings-email">Contact email</label>
                   <input id="settings-email" type="email" value={settings.email || ""} onChange={(event) => setField("email", event.target.value)} />
                 </div>
@@ -266,7 +271,6 @@ export default function SiteSettings() {
                 {[
                   ["facebook", "Facebook page URL"],
                   ["instagram", "Instagram profile URL"],
-                  ["linkedin", "LinkedIn page URL"],
                   ["whatsapp", "WhatsApp number or link"],
                 ].map(([field, label]) => (
                   <div className="admin-form-group" key={field}>

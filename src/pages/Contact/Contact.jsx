@@ -18,10 +18,9 @@ export default function Contact() {
   const { content } = useSiteContent();
   const pageSeo = content?.pageSeo?.contact || {};
 
-  const phone = settings.phone || "";
-  const phoneClean = phone.replace(/[^0-9+]/g, "");
-  const secondaryPhone = settings.secondaryPhone || "";
-  const secondaryPhoneClean = secondaryPhone.replace(/[^0-9+]/g, "");
+  const phones = [settings.phone, settings.secondaryPhone, settings.tertiaryPhone]
+    .map((value) => String(value || "").trim())
+    .filter(Boolean);
   const email = settings.email || "";
   const address = settings.address || "Mangaluru, Karnataka, India";
   const rawWhatsapp = settings.socialLinks?.whatsapp || "";
@@ -188,7 +187,7 @@ export default function Contact() {
                   </div>
                 )}
 
-                {(phone || secondaryPhone) && (
+                {phones.length > 0 && (
                   <div className="contact-info-item">
                     <div className="contact-info-icon">
                       <Icon name="phone" size={20} />
@@ -196,10 +195,11 @@ export default function Contact() {
                     <div className="contact-info-content">
                       <h3>Call Us</h3>
                       <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
-                        {phone && <a href={`tel:${phoneClean}`}>{phone}</a>}
-                        {secondaryPhone && (
-                          <a href={`tel:${secondaryPhoneClean}`}>{secondaryPhone}</a>
-                        )}
+                        {phones.map((num, idx) => (
+                          <a key={`${num}-${idx}`} href={`tel:${num.replace(/[^0-9+]/g, "")}`}>
+                            {num}
+                          </a>
+                        ))}
                       </div>
                     </div>
                   </div>

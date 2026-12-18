@@ -77,7 +77,7 @@ export default function FeaturedProjects() {
     const usedCategories = new Map();
     for (const project of projectList) {
       const raw = (project.category || "").trim();
-      if (!raw) continue;
+      if (!raw || /religious/i.test(raw)) continue;
       const key = raw.toLowerCase();
       if (!usedCategories.has(key)) usedCategories.set(key, raw);
     }

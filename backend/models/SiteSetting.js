@@ -30,6 +30,10 @@ const siteSettingSchema = new mongoose.Schema(
       type: String,
       default: "",
     },
+    tertiaryPhone: {
+      type: String,
+      default: "",
+    },
     email: {
       type: String,
       default: "",

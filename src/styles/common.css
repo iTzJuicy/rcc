@@ -542,11 +542,75 @@
 }
 
 /* Blueprint Drafting Grid Background */
-.preloader-blueprint-bg {
+.preloader-modern-card {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.preloader-modern-frame {
+  position: relative;
+  width: 124px;
+  height: 124px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.preloader-corner {
   position: absolute;
-  inset: 0;
-  pointer-events: none;
+  width: 18px;
+  height: 18px;
+  border-color: var(--red, #e5242b);
+  border-style: solid;
+  opacity: 0;
+  animation: preloaderCornerIn 0.35s ease-out 0.08s forwards;
+}
+
+.preloader-corner--tl { top: 0; left: 0; border-width: 2px 0 0 2px; }
+.preloader-corner--tr { top: 0; right: 0; border-width: 2px 2px 0 0; }
+.preloader-corner--bl { bottom: 0; left: 0; border-width: 0 0 2px 2px; }
+.preloader-corner--br { bottom: 0; right: 0; border-width: 0 2px 2px 0; }
+
+.preloader-modern-brand {
+  margin: 0;
+  font-family: "Inter", sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  color: var(--navy, #0b1626);
+  opacity: 0;
+  animation: preloaderGridIn 0.35s ease-out 0.15s forwards;
+}
+
+.preloader-progress-track {
+  width: 140px;
+  height: 3px;
+  border-radius: 999px;
+  background: rgba(11, 22, 38, 0.12);
   overflow: hidden;
+}
+
+.preloader-progress-bar {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, var(--navy, #0b1626), var(--red, #e5242b));
+  transform-origin: left center;
+  transform: scaleX(0);
+  animation: preloaderProgressFill 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes preloaderCornerIn {
+  from { opacity: 0; transform: scale(0.85); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes preloaderProgressFill {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
 }
 
 .preloader-blueprint-grid {
