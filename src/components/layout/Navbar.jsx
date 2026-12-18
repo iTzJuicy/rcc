@@ -73,7 +73,11 @@ export default function Navbar() {
   }, []);
 
   return (
-    <header className={`navbar ${isScrolled ? "navbar-scrolled" : ""}`}>
+    <header
+      className={`navbar ${isScrolled ? "navbar-scrolled" : ""} ${
+        menuOpen ? "navbar-menu-open" : ""
+      }`}
+    >
       <div className="container navbar-container">
         <Link
           to="/"
