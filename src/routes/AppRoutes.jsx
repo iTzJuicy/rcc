@@ -61,6 +61,11 @@ function RouteLoadingSignal({ onResolved }) {
   return null;
 }
 
+function RouteReadySignal({ onReady }) {
+  useEffect(() => onReady(), [onReady]);
+  return null;
+}
+
 function AdminRouteLoading({ onResolved }) {
   return (
     <div
@@ -87,6 +92,7 @@ export default function AppRoutes() {
     <>
       <Preloader routeReady={routeReady} />
       <Suspense fallback={<RouteLoadingSignal onResolved={markRouteReady} />}>
+        <RouteReadySignal onReady={markRouteReady} />
         <Routes>
           {/* Public Pages with main site Layout */}
           <Route element={<Layout />}>

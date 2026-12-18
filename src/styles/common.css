@@ -526,96 +526,169 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: var(--cream);
+  background-color: #ffffff;
   transition:
-    opacity 0.22s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
-    visibility 0.22s ease;
+    opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0.4s ease;
   overflow: hidden;
 }
 
 .preloader-fade-out {
   opacity: 0;
-  transform: scale(1.035);
+  transform: scale(1.015);
   visibility: hidden;
   pointer-events: none;
 }
 
-/* Blueprint Drafting Grid Background */
-.preloader-p3 {
-  position: fixed;
-  inset: 0;
-  background: #0b1626;
-  color: #ffffff;
+.preloader-rcc-screen {
+  color: #000000;
   padding: 24px;
 }
 
-.preloader-p3-brand {
+.preloader-rcc-lockup {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 16px;
+  text-align: center;
 }
 
-.preloader-p3-logo {
-  width: 56px;
-  height: 56px;
+.preloader-rcc-mark {
+  position: relative;
+  width: clamp(156px, 34vw, 224px);
+  aspect-ratio: 1;
+  animation: preloaderRccSettle 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.preloader-rcc-logo {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
   object-fit: contain;
-  animation: preloaderSimpleFade 0.45s ease-out forwards;
 }
 
-.preloader-p3-word {
-  overflow: hidden;
-  padding: 0.08em 0.1em 0;
-  font-family: "Playfair Display", Georgia, serif;
-  font-size: clamp(46px, 8vw, 76px);
-  font-weight: 400;
-  line-height: 1.05;
-  letter-spacing: 0.04em;
+.preloader-rcc-logo-upper {
+  clip-path: inset(100% 0 32% 0);
+  animation: preloaderRccUpperDraw 0.72s cubic-bezier(0.22, 1, 0.36, 1) 0.08s
+    forwards;
 }
 
-.preloader-p3-word span {
-  display: inline-block;
-  transform: translateY(110%);
-  animation: preloaderP3Up 0.75s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
-  animation-delay: calc(0.08s + var(--i) * 0.1s);
+.preloader-rcc-logo-lower {
+  clip-path: inset(100% 0 0 0);
+  animation: preloaderRccLowerDraw 0.58s cubic-bezier(0.22, 1, 0.36, 1) 0.48s
+    forwards;
 }
 
-.preloader-p3-rule {
-  width: min(260px, 70vw);
-  height: 2px;
-  margin: 18px 0 20px;
-  background: #e5242b;
-  transform: scaleX(var(--p, 0));
-  transform-origin: left center;
+.preloader-rcc-accent {
+  width: 82px;
+  height: 12px;
+  margin: 2px 0 13px;
+  overflow: visible;
 }
 
-.preloader-p3-tagl {
-  margin: 0;
+.preloader-rcc-accent path {
+  fill: none;
+  stroke: #ff5a00;
+  stroke-width: 2;
+  stroke-dasharray: 82;
+  stroke-dashoffset: 82;
+  animation: preloaderRccAccentDraw 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.88s
+    forwards;
+}
+
+.preloader-rcc-name,
+.preloader-rcc-tagline {
+  opacity: 0;
+  transform: translateY(8px);
+  animation: preloaderRccCaptionIn 0.48s cubic-bezier(0.22, 1, 0.36, 1) 0.9s
+    forwards;
+}
+
+.preloader-rcc-name {
   font-family: "Inter", sans-serif;
-  font-size: clamp(11px, 1.5vw, 13px);
-  font-weight: 500;
+  font-size: clamp(11px, 2vw, 13px);
+  font-weight: 700;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  text-align: center;
-  color: rgba(255, 255, 255, 0.82);
-  opacity: 0;
-  animation: preloaderGridIn 0.6s 0.45s forwards;
 }
 
-.preloader-p3-br {
-  position: absolute;
-  bottom: 24px;
-  right: 28px;
+.preloader-rcc-tagline {
+  margin-top: 8px;
+  color: rgba(0, 0, 0, 0.58);
   font-family: "Inter", sans-serif;
-  font-size: 16px;
-  font-weight: 600;
+  font-size: 11px;
+  font-weight: 400;
   letter-spacing: 0.08em;
-  font-variant-numeric: tabular-nums;
-  color: rgba(255, 255, 255, 0.88);
+  animation-delay: 1.02s;
 }
 
-@keyframes preloaderP3Up {
+@keyframes preloaderRccSettle {
+  from {
+    opacity: 0.7;
+    transform: scale(0.94) translateY(5px);
+  }
   to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes preloaderRccUpperDraw {
+  to {
+    clip-path: inset(0 0 32% 0);
+  }
+}
+
+@keyframes preloaderRccLowerDraw {
+  to {
+    clip-path: inset(68% 0 0 0);
+  }
+}
+
+@keyframes preloaderRccAccentDraw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes preloaderRccCaptionIn {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .preloader-overlay {
+    transition: none;
+  }
+
+  .preloader-rcc-mark,
+  .preloader-rcc-logo-upper,
+  .preloader-rcc-logo-lower,
+  .preloader-rcc-accent path,
+  .preloader-rcc-name,
+  .preloader-rcc-tagline {
+    animation: none;
+  }
+
+  .preloader-rcc-logo-upper {
+    clip-path: inset(0 0 32% 0);
+  }
+
+  .preloader-rcc-logo-lower {
+    clip-path: inset(68% 0 0 0);
+  }
+
+  .preloader-rcc-accent path {
+    stroke-dashoffset: 0;
+  }
+
+  .preloader-rcc-name,
+  .preloader-rcc-tagline {
+    opacity: 1;
     transform: none;
   }
 }
