@@ -543,24 +543,77 @@
 
 /* Blueprint Drafting Grid Background */
 .preloader-editorial {
+  position: fixed;
+  inset: 0;
   background: #f5f4f0;
-  padding: 24px clamp(20px, 5vw, 64px);
+  padding: 32px clamp(24px, 6vw, 80px);
+  overflow: hidden;
+}
+
+.preloader-bg-sketch {
+  position: absolute;
+  right: -2%;
+  bottom: 0;
+  width: min(72vw, 980px);
+  height: auto;
+  max-height: 92vh;
+  object-fit: contain;
+  object-position: right bottom;
+  mix-blend-mode: multiply;
+  opacity: 0.92;
+  pointer-events: none;
+  animation: preloaderSimpleFade 0.6s ease-out forwards;
+}
+
+.preloader-bg-wash {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #f5f4f0 0%, rgba(245, 244, 240, 0.92) 34%, rgba(245, 244, 240, 0.15) 68%, rgba(245, 244, 240, 0) 100%);
+  pointer-events: none;
 }
 
 .preloader-editorial-inner {
+  position: relative;
+  z-index: 2;
   width: 100%;
-  max-width: 1180px;
-  display: grid;
-  grid-template-columns: minmax(260px, 0.9fr) minmax(0, 1.3fr);
+  max-width: 1200px;
+  display: flex;
   align-items: center;
-  gap: 32px;
 }
 
 .preloader-editorial-left {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 34px;
+  gap: 28px;
+}
+
+.preloader-progress-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.preloader-progress-track {
+  width: 180px;
+  height: 3px;
+  border-radius: 999px;
+  background: rgba(11, 22, 38, 0.12);
+  overflow: hidden;
+}
+
+.preloader-progress-bar {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, var(--navy, #0b1626), var(--red, #e5242b));
+  transform-origin: left center;
+  transform: scaleX(0);
+  animation: preloaderProgressFill 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes preloaderProgressFill {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
 }
 
 .preloader-editorial-brand {
@@ -651,17 +704,24 @@
 }
 
 @media (max-width: 820px) {
-  .preloader-editorial-inner {
-    grid-template-columns: 1fr;
-    gap: 24px;
+  .preloader-editorial {
+    align-items: flex-start;
+    padding-top: 14vh;
   }
 
   .preloader-editorial-left {
     gap: 20px;
   }
 
-  .preloader-editorial-sketch {
-    max-width: 380px;
+  .preloader-bg-sketch {
+    width: 115vw;
+    right: -12%;
+    max-height: 48vh;
+    opacity: 0.72;
+  }
+
+  .preloader-bg-wash {
+    background: linear-gradient(180deg, #f5f4f0 0%, rgba(245, 244, 240, 0.88) 42%, rgba(245, 244, 240, 0.15) 100%);
   }
 }
 

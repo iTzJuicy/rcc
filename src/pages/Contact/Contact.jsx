@@ -122,8 +122,8 @@ export default function Contact() {
   return (
     <main className="contact-page">
       <SEO
-        title={pageSeo.metaTitle || "Contact Us"}
-        description={pageSeo.metaDescription || `Get in touch with RCC Infrastructure in ${address}. Send us an inquiry for your residential, commercial, or civil construction project.`}
+        title={pageSeo.metaTitle || "Contact RCC Infrastructure | Builders in Mangaluru"}
+        description={pageSeo.metaDescription || `Contact RCC Infrastructure in ${address} for residential construction, commercial projects, renovation quotes, and site consultations.`}
         ogImage={pageSeo.ogImage}
       />
 

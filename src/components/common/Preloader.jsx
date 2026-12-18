@@ -36,6 +36,15 @@ export default function Preloader() {
       role="status"
       aria-label="Loading RCC Infrastructure"
     >
+      <img
+        src="/images/preloader-building.png"
+        alt=""
+        aria-hidden="true"
+        className="preloader-bg-sketch"
+        fetchPriority="high"
+      />
+      <div className="preloader-bg-wash" aria-hidden="true" />
+
       <div className="preloader-editorial-inner">
         <div className="preloader-editorial-left">
           <div className="preloader-editorial-brand">
@@ -43,8 +52,8 @@ export default function Preloader() {
               src={logoSrc}
               alt="RCC Infrastructure"
               className="preloader-editorial-logo"
-              width="52"
-              height="52"
+              width="56"
+              height="56"
               fetchPriority="high"
             />
             <div className="preloader-editorial-brand-text">
@@ -59,20 +68,16 @@ export default function Preloader() {
             Your Experience...
           </p>
 
-          <div className="preloader-editorial-dots" aria-hidden="true">
-            <span className="preloader-dot preloader-dot--1" />
-            <span className="preloader-dot preloader-dot--2" />
-            <span className="preloader-dot preloader-dot--3" />
+          <div className="preloader-progress-wrap" aria-hidden="true">
+            <div className="preloader-progress-track">
+              <div className="preloader-progress-bar" />
+            </div>
+            <div className="preloader-editorial-dots">
+              <span className="preloader-dot preloader-dot--1" />
+              <span className="preloader-dot preloader-dot--2" />
+              <span className="preloader-dot preloader-dot--3" />
+            </div>
           </div>
-        </div>
-
-        <div className="preloader-editorial-right" aria-hidden="true">
-          <img
-            src="/images/preloader-building.png"
-            alt=""
-            className="preloader-editorial-sketch"
-            fetchPriority="high"
-          />
         </div>
       </div>
     </div>
