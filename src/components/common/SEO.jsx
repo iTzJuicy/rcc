@@ -71,7 +71,7 @@ export default function SEO({
       "@type": "ConstructionBusiness",
       name: "RCC Infrastructure",
       url: origin,
-      logo: `${origin}/images/logo.webp`,
+      logo: `${origin}/favicon-512.png`,
       description,
       address: {
         "@type": "PostalAddress",
