@@ -271,7 +271,7 @@ async function seed() {
     if (testimonialCount === 0) {
       const initialTestimonials = [
         {
-          name: "Ananya P.",
+          name: "Ananya D'Souza",
           role: "Residential Client",
           location: "Mangaluru",
           rating: 5,
@@ -281,7 +281,7 @@ async function seed() {
           order: 1,
         },
         {
-          name: "Rahul M.",
+          name: "Mohammed Arhaan",
           role: "Villa Owner",
           location: "Mangaluru",
           rating: 5,
@@ -291,7 +291,7 @@ async function seed() {
           order: 2,
         },
         {
-          name: "Sneha R.",
+          name: "Sneha Rodrigues",
           role: "Apartment Owner",
           location: "Mangaluru",
           rating: 5,
@@ -301,7 +301,7 @@ async function seed() {
           order: 3,
         },
         {
-          name: "Vishal N.",
+          name: "Vishal Nayak",
           role: "Commercial Client",
           location: "Mangaluru",
           rating: 5,
@@ -311,7 +311,7 @@ async function seed() {
           order: 4,
         },
         {
-          name: "Meghana K.",
+          name: "Fathima Zehra",
           role: "Homeowner",
           location: "Mangaluru",
           rating: 5,
@@ -321,7 +321,7 @@ async function seed() {
           order: 5,
         },
         {
-          name: "Arjun S.",
+          name: "Arjun Shetty",
           role: "Residential Client",
           location: "Mangaluru",
           rating: 5,
@@ -331,7 +331,7 @@ async function seed() {
           order: 6,
         },
         {
-          name: "Nisha D.",
+          name: "Nisha Fernandes",
           role: "Villa Owner",
           location: "Mangaluru",
           rating: 5,
@@ -341,7 +341,7 @@ async function seed() {
           order: 7,
         },
         {
-          name: "Karthik A.",
+          name: "Ayaan Khan",
           role: "Property Developer",
           location: "Mangaluru",
           rating: 5,
@@ -351,7 +351,7 @@ async function seed() {
           order: 8,
         },
         {
-          name: "Pooja H.",
+          name: "Pooja Hegde",
           role: "Homeowner",
           location: "Mangaluru",
           rating: 5,
@@ -361,7 +361,7 @@ async function seed() {
           order: 9,
         },
         {
-          name: "Deepak B.",
+          name: "Melroy D'Souza",
           role: "Commercial Client",
           location: "Mangaluru",
           rating: 5,
@@ -381,7 +381,7 @@ async function seed() {
           order: 11,
         },
         {
-          name: "Shreya G.",
+          name: "Ayesha Shaikh",
           role: "Apartment Owner",
           location: "Mangaluru",
           rating: 5,
@@ -391,7 +391,7 @@ async function seed() {
           order: 12,
         },
         {
-          name: "Naveen C.",
+          name: "Naveen Coutinho",
           role: "Homeowner",
           location: "Mangaluru",
           rating: 5,
@@ -401,7 +401,7 @@ async function seed() {
           order: 13,
         },
         {
-          name: "Ritika J.",
+          name: "Ritika Jain",
           role: "Commercial Client",
           location: "Mangaluru",
           rating: 5,
@@ -411,7 +411,7 @@ async function seed() {
           order: 14,
         },
         {
-          name: "Sandeep V.",
+          name: "Rehan Ahmed",
           role: "Residential Client",
           location: "Mangaluru",
           rating: 5,
