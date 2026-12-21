@@ -335,6 +335,29 @@
   gap: 22px;
 }
 
+.projects-upcoming-empty {
+  min-height: 180px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 36px 24px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.05);
+  text-align: center;
+}
+
+.projects-upcoming-empty h3 {
+  margin: 0;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: clamp(36px, 5vw, 52px);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+}
+
 .projects-upcoming-swiper {
   padding-bottom: 42px;
 }
@@ -449,6 +472,10 @@
     justify-content: center;
   }
 
+  .projects-upcoming-content {
+    width: 100%;
+  }
+
   .projects-upcoming-bg {
     background-image:
       linear-gradient(180deg, rgba(11, 22, 38, 0.78) 0%, rgba(11, 22, 38, 0.94) 45%, rgba(11, 22, 38, 0.98) 100%),
@@ -458,6 +485,25 @@
 
   .projects-upcoming-skeleton-grid {
     grid-template-columns: 1fr;
+  }
+
+  .projects-upcoming-empty {
+    min-height: 150px;
+  }
+}
+
+@media (max-width: 600px) {
+  .projects-upcoming-section {
+    padding: 72px 0 68px;
+  }
+
+  .projects-upcoming-header {
+    margin-bottom: 22px;
+  }
+
+  .projects-upcoming-empty {
+    min-height: 130px;
+    padding: 28px 16px;
   }
 }
 

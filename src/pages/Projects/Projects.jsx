@@ -74,7 +74,7 @@ export default function Projects() {
     async function loadUpcomingProjects() {
       try {
         const response = await api.getProjects({ status: "Upcoming", limit: 100 });
-        if (active) setUpcomingProjects(response.data);
+        if (active) setUpcomingProjects(Array.isArray(response?.data) ? response.data : []);
       } catch (loadError) {
         if (!active) return;
         setUpcomingError("Upcoming projects are temporarily unavailable.");
@@ -280,8 +280,7 @@ export default function Projects() {
         </Container>
       </section>
 
-      {(upcomingLoading || upcomingError || upcomingProjects.length > 0) && (
-        <section className="section projects-upcoming-section">
+      <section className="section projects-upcoming-section">
           <div className="projects-upcoming-bg" aria-hidden="true" />
           <Container className="projects-upcoming-container">
             <div className="projects-upcoming-content">
@@ -312,7 +311,7 @@ export default function Projects() {
                 <div className="projects-empty" role="alert">
                   <h3>{upcomingError}</h3>
                 </div>
-              ) : (
+              ) : upcomingProjects.length > 0 ? (
                 <Swiper
                   modules={[Pagination, Autoplay]}
                   spaceBetween={22}
@@ -364,11 +363,14 @@ export default function Projects() {
                     </SwiperSlide>
                   ))}
                 </Swiper>
+              ) : (
+                <div className="projects-upcoming-empty" role="status">
+                  <h3>Stay Tuned</h3>
+                </div>
               )}
             </div>
           </Container>
-        </section>
-      )}
+      </section>
 
       <ContactCTA />
     </>
