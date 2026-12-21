@@ -60,8 +60,12 @@ export default function UpcomingStayTuned() {
 
             <div className="stay-tuned-visual" aria-hidden="true">
               <img
-                src="/images/stay-tuned-building.png"
+                src="/images/stay-tuned-building.webp"
                 alt=""
+                width={1024}
+                height={576}
+                fetchPriority="high"
+                decoding="async"
                 className="stay-tuned-building-img"
               />
             </div>
