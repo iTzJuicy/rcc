@@ -68,7 +68,6 @@ export default function Login() {
             <input
               id="admin-email"
               type="email"
-              placeholder="admin@rcc.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
@@ -102,7 +101,6 @@ export default function Login() {
             <input
               id="admin-password"
               type={showPassword ? "text" : "password"}
-              placeholder="••••••••••••"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
