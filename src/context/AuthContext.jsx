@@ -29,7 +29,8 @@ export function AuthProvider({ children }) {
     }
   });
   const isAdminRoute = location.pathname.startsWith("/admin");
-  const loading = isAdminRoute && !authChecked;
+  const isLoginRoute = location.pathname === "/admin/login";
+  const loading = isAdminRoute && !isLoginRoute && !authChecked;
 
   useEffect(() => {
     const handleSessionExpired = () => {
@@ -45,7 +46,7 @@ export function AuthProvider({ children }) {
   }, [navigate]);
 
   useEffect(() => {
-    if (!isAdminRoute) return undefined;
+    if (!isAdminRoute || isLoginRoute) return undefined;
     let active = true;
 
     async function verify() {
@@ -57,7 +58,7 @@ export function AuthProvider({ children }) {
           localStorage.setItem("rcc_admin_user", JSON.stringify(res.data));
         }
       } catch (err) {
-        if (active && (err?.status === 401 || !localStorage.getItem("rcc_admin_token"))) {
+        if (active && err?.status === 401) {
           console.warn("Session check failed or expired:", err.message);
           setUser(null);
           setAuthenticated(false);
@@ -72,7 +73,7 @@ export function AuthProvider({ children }) {
     return () => {
       active = false;
     };
-  }, [isAdminRoute]);
+  }, [isAdminRoute, isLoginRoute]);
 
   const login = async (email, password) => {
     const res = await api.adminLogin(email, password);
@@ -82,6 +83,7 @@ export function AuthProvider({ children }) {
 
     setUser(res.user);
     setAuthenticated(true);
+    setAuthChecked(true);
     return res;
   };
 

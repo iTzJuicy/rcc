@@ -182,10 +182,11 @@ async function request(endpoint, options = {}) {
         "Content-Type": "application/json",
         ...fetchOptions.headers,
       };
+      let requestToken = null;
       if (endpoint.startsWith("/admin") || endpoint.startsWith("/auth")) {
-        const token = localStorage.getItem("rcc_admin_token");
-        if (token && !headers.Authorization) {
-          headers.Authorization = `Bearer ${token}`;
+        requestToken = localStorage.getItem("rcc_admin_token");
+        if (requestToken && !headers.Authorization) {
+          headers.Authorization = `Bearer ${requestToken}`;
         }
       }
       if (fetchOptions.body instanceof FormData) {
@@ -202,13 +203,17 @@ async function request(endpoint, options = {}) {
         const response = await fetchWithRetry(url, config, timeoutMs);
 
         if (response.status === 401 && (endpoint.startsWith("/admin") || endpoint === "/auth/profile")) {
-          localStorage.removeItem("rcc_admin_token");
-          localStorage.removeItem("rcc_admin_user");
-          if (
-            window.location.pathname.startsWith("/admin") &&
-            window.location.pathname !== "/admin/login"
-          ) {
-            window.dispatchEvent(new Event("rcc:session-expired"));
+          const currentToken = localStorage.getItem("rcc_admin_token");
+          const isStaleRequest = Boolean(currentToken && currentToken !== requestToken);
+          if (!isStaleRequest) {
+            localStorage.removeItem("rcc_admin_token");
+            localStorage.removeItem("rcc_admin_user");
+            if (
+              window.location.pathname.startsWith("/admin") &&
+              window.location.pathname !== "/admin/login"
+            ) {
+              window.dispatchEvent(new Event("rcc:session-expired"));
+            }
           }
         }
 
