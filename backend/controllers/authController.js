@@ -1,5 +1,6 @@
 import jwt from "jsonwebtoken";
 import User from "../models/User.js";
+import { invalidateUserCache } from "../middleware/auth.js";
 
 function getJwtSecret() {
   const secret = process.env.JWT_SECRET;
@@ -14,7 +15,7 @@ function generateToken(user) {
   return jwt.sign(
     { id: user._id, tokenVersion: user.tokenVersion || 0 },
     secret,
-    { expiresIn: "7d" }
+    { expiresIn: "30d" }
   );
 }
 
@@ -23,7 +24,7 @@ function setAuthCookie(res, token) {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
-    maxAge: 7 * 24 * 60 * 60 * 1000,
+    maxAge: 30 * 24 * 60 * 60 * 1000,
   });
 }
 
@@ -64,6 +65,7 @@ export async function login(req, res, next) {
 
     res.json({
       success: true,
+      token,
       user: {
         id: user._id,
         name: user.name,
@@ -130,6 +132,7 @@ export async function changePassword(req, res, next) {
     // Invalidate all previously issued tokens
     user.tokenVersion = (user.tokenVersion || 0) + 1;
     await user.save();
+    invalidateUserCache(user._id);
 
     // Issue new token and cookie for the current session
     const newToken = generateToken(user);
@@ -233,6 +236,7 @@ export async function adminUpdateUser(req, res, next) {
     }
 
     await user.save();
+    invalidateUserCache(user._id);
 
     const userObj = user.toObject();
     delete userObj.password;
@@ -261,6 +265,7 @@ export async function adminDeleteUser(req, res, next) {
     }
 
     await User.findByIdAndDelete(id);
+    invalidateUserCache(id);
 
     res.json({ success: true, message: "User deleted successfully." });
   } catch (error) {

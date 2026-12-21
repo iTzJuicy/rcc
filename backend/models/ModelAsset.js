@@ -28,4 +28,6 @@ const modelAssetSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+modelAssetSchema.index({ createdAt: -1 });
+
 export default mongoose.models.ModelAsset || mongoose.model("ModelAsset", modelAssetSchema);

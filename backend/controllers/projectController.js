@@ -39,7 +39,11 @@ export async function getPublicProjects(req, res, next) {
     }
 
     if (typeof status === "string" && status.trim() && status !== "All") {
-      filter.status = new RegExp(`^${escapeRegExp(status.trim())}$`, "i");
+      const statuses = status.split(",").map((value) => value.trim()).filter(Boolean);
+      const statusFilters = statuses.map(
+        (value) => new RegExp(`^${escapeRegExp(value)}$`, "i"),
+      );
+      filter.status = statusFilters.length === 1 ? statusFilters[0] : { $in: statusFilters };
     }
 
     if (typeof search === "string" && search.trim()) {

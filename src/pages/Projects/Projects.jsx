@@ -1,4 +1,9 @@
 import { useState, useEffect } from "react";
+import { Link } from "react-router-dom";
+import { Swiper, SwiperSlide } from "swiper/react";
+import { Pagination, Autoplay } from "swiper/modules";
+import "swiper/css";
+import "swiper/css/pagination";
 import PageHero from "../../components/common/PageHero";
 import Container from "../../components/common/Container";
 import SectionHeading from "../../components/common/SectionHeading";
@@ -11,12 +16,15 @@ import api from "../../services/api";
 import "../../styles/projects.css";
 
 const PAGE_SIZE = 6;
-const PROJECT_STATUSES = ["All", "Upcoming", "Ongoing", "Completed"];
+const PROJECT_STATUSES = ["All", "Ongoing", "Completed"];
 
 export default function Projects() {
   const { content } = useSiteContent();
   const pageSeo = content?.pageSeo?.projects || {};
   const [projectList, setProjectList] = useState([]);
+  const [upcomingProjects, setUpcomingProjects] = useState([]);
+  const [upcomingLoading, setUpcomingLoading] = useState(true);
+  const [upcomingError, setUpcomingError] = useState("");
   const [activeCategory, setActiveCategory] = useState("All");
   const [activeStatus, setActiveStatus] = useState("All");
   const [searchTerm, setSearchTerm] = useState("");
@@ -38,7 +46,7 @@ export default function Projects() {
           page: currentPage,
           limit: PAGE_SIZE,
           ...(activeCategory !== "All" && { category: activeCategory }),
-          ...(activeStatus !== "All" && { status: activeStatus }),
+          status: activeStatus === "All" ? "Ongoing,Completed" : activeStatus,
           ...(searchTerm.trim() && { search: searchTerm.trim() }),
         });
         if (!active) return;
@@ -59,6 +67,28 @@ export default function Projects() {
       active = false;
     };
   }, [activeCategory, activeStatus, currentPage, reloadKey, searchTerm]);
+
+  useEffect(() => {
+    let active = true;
+
+    async function loadUpcomingProjects() {
+      try {
+        const response = await api.getProjects({ status: "Upcoming", limit: 100 });
+        if (active) setUpcomingProjects(response.data);
+      } catch (loadError) {
+        if (!active) return;
+        setUpcomingError("Upcoming projects are temporarily unavailable.");
+        console.error("Failed to load upcoming projects.", loadError);
+      } finally {
+        if (active) setUpcomingLoading(false);
+      }
+    }
+
+    loadUpcomingProjects();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -249,6 +279,96 @@ export default function Projects() {
           )}
         </Container>
       </section>
+
+      {(upcomingLoading || upcomingError || upcomingProjects.length > 0) && (
+        <section className="section projects-upcoming-section">
+          <div className="projects-upcoming-bg" aria-hidden="true" />
+          <Container className="projects-upcoming-container">
+            <div className="projects-upcoming-content">
+              <div className="projects-upcoming-header">
+                <div>
+                  <p className="projects-upcoming-eyebrow">
+                    <span>COMING SOON</span>
+                    <span className="projects-upcoming-eyebrow-line" aria-hidden="true" />
+                  </p>
+                  <h2 className="projects-upcoming-title">
+                    Upcoming <em>Projects</em>
+                  </h2>
+                  <p className="projects-upcoming-subtitle">
+                    Preview our upcoming residential and commercial developments—stay tuned for full project reveals, floor plans, and launch dates.
+                  </p>
+                </div>
+              </div>
+
+              {upcomingLoading ? (
+                <div className="projects-upcoming-skeleton-grid" aria-hidden="true">
+                  {Array.from({ length: 2 }, (_, idx) => (
+                    <div className="rcc-skeleton-card" key={`upcoming-skel-${idx}`}>
+                      <div className="rcc-skeleton-media rcc-skeleton-shimmer-dark" />
+                    </div>
+                  ))}
+                </div>
+              ) : upcomingError ? (
+                <div className="projects-empty" role="alert">
+                  <h3>{upcomingError}</h3>
+                </div>
+              ) : (
+                <Swiper
+                  modules={[Pagination, Autoplay]}
+                  spaceBetween={22}
+                  slidesPerView={1}
+                  breakpoints={{
+                    768: { slidesPerView: 2 },
+                  }}
+                  pagination={{ clickable: true }}
+                  autoplay={upcomingProjects.length > 2 ? { delay: 4500, disableOnInteraction: true } : false}
+                  className="projects-upcoming-swiper"
+                >
+                  {upcomingProjects.map((project) => (
+                    <SwiperSlide key={project.id || project.slug}>
+                      <article className="upcoming-card">
+                        <Link
+                          to={`/projects/upcoming/${project.slug}`}
+                          className="upcoming-card-link-wrap"
+                          aria-label={`Stay tuned for ${project.title}`}
+                        >
+                          <img
+                            src={project.image}
+                            alt={project.title}
+                            loading="lazy"
+                            className="upcoming-card-img"
+                          />
+                          <div className="upcoming-card-overlay" aria-hidden="true" />
+
+                          <span className="upcoming-card-badge">
+                            <Icon name="calendar" size={13} />
+                            <span>Upcoming</span>
+                          </span>
+
+                          <div className="upcoming-card-footer">
+                            <div className="upcoming-card-meta">
+                              <h3>{project.title}</h3>
+                              {project.location && (
+                                <p>
+                                  <Icon name="mapPin" size={13} />
+                                  <span>{project.location}</span>
+                                </p>
+                              )}
+                            </div>
+                            <span className="upcoming-card-arrow" aria-hidden="true">
+                              <Icon name="arrowRight" size={16} />
+                            </span>
+                          </div>
+                        </Link>
+                      </article>
+                    </SwiperSlide>
+                  ))}
+                </Swiper>
+              )}
+            </div>
+          </Container>
+        </section>
+      )}
 
       <ContactCTA />
     </>

@@ -1,6 +1,17 @@
 import jwt from "jsonwebtoken";
 import User from "../models/User.js";
 
+const USER_CACHE_TTL_MS = 60_000;
+const userCache = new Map();
+
+export function invalidateUserCache(userId) {
+  if (!userId) {
+    userCache.clear();
+    return;
+  }
+  userCache.delete(String(userId));
+}
+
 function getJwtSecret() {
   const secret = process.env.JWT_SECRET;
   if (!secret || secret.trim() === "") {
@@ -45,7 +56,20 @@ export async function protectAdmin(req, res, next) {
       }
     }
 
-    const user = await User.findById(decoded.id).select("-password");
+    const cacheKey = String(decoded.id);
+    const useCache = process.env.NODE_ENV !== "test";
+    const cached = useCache ? userCache.get(cacheKey) : null;
+    let user = null;
+
+    if (cached && cached.expiresAt > Date.now()) {
+      user = cached.user;
+    } else {
+      const query = User.findById(decoded.id).select("-password");
+      user = typeof query?.lean === "function" ? await query.lean() : await query;
+      if (useCache && user) {
+        userCache.set(cacheKey, { user, expiresAt: Date.now() + USER_CACHE_TTL_MS });
+      }
+    }
 
     if (!user) {
       return res.status(401).json({

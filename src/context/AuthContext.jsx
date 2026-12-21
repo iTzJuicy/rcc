@@ -6,14 +6,32 @@ import api from "../services/api";
 export function AuthProvider({ children }) {
   const navigate = useNavigate();
   const location = useLocation();
-  const [user, setUser] = useState(null);
-  const [authenticated, setAuthenticated] = useState(false);
-  const [authChecked, setAuthChecked] = useState(false);
+  const [user, setUser] = useState(() => {
+    try {
+      const raw = localStorage.getItem("rcc_admin_user");
+      return raw ? JSON.parse(raw) : null;
+    } catch {
+      return null;
+    }
+  });
+  const [authenticated, setAuthenticated] = useState(() => {
+    try {
+      return Boolean(localStorage.getItem("rcc_admin_user") && localStorage.getItem("rcc_admin_token"));
+    } catch {
+      return false;
+    }
+  });
+  const [authChecked, setAuthChecked] = useState(() => {
+    try {
+      return Boolean(localStorage.getItem("rcc_admin_user") && localStorage.getItem("rcc_admin_token"));
+    } catch {
+      return false;
+    }
+  });
   const isAdminRoute = location.pathname.startsWith("/admin");
   const loading = isAdminRoute && !authChecked;
 
   useEffect(() => {
-    localStorage.removeItem("rcc_admin_token");
     const handleSessionExpired = () => {
       setAuthenticated(false);
       setUser(null);
@@ -27,7 +45,7 @@ export function AuthProvider({ children }) {
   }, [navigate]);
 
   useEffect(() => {
-    if (!isAdminRoute || authChecked) return undefined;
+    if (!isAdminRoute) return undefined;
     let active = true;
 
     async function verify() {
@@ -36,12 +54,14 @@ export function AuthProvider({ children }) {
         if (active && res?.data) {
           setUser(res.data);
           setAuthenticated(true);
+          localStorage.setItem("rcc_admin_user", JSON.stringify(res.data));
         }
       } catch (err) {
-        if (active) {
+        if (active && (err?.status === 401 || !localStorage.getItem("rcc_admin_token"))) {
           console.warn("Session check failed or expired:", err.message);
           setUser(null);
           setAuthenticated(false);
+          localStorage.removeItem("rcc_admin_token");
           localStorage.removeItem("rcc_admin_user");
         }
       } finally {
@@ -52,7 +72,7 @@ export function AuthProvider({ children }) {
     return () => {
       active = false;
     };
-  }, [authChecked, isAdminRoute]);
+  }, [isAdminRoute]);
 
   const login = async (email, password) => {
     const res = await api.adminLogin(email, password);

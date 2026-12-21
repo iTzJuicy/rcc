@@ -349,11 +349,19 @@ describe("Backend API security, RBAC, empty DB states, enquiries, and uploads", 
 
     const projRes = await request(app).get("/api/public/projects");
     const featuredRes = await request(app).get("/api/public/projects?featured=true");
+    const currentProjectsRes = await request(app).get(
+      "/api/public/projects?status=Ongoing,Completed",
+    );
     const servRes = await request(app).get("/api/public/services");
     assert.equal(projRes.status, 200);
     assert.deepEqual(projRes.body.data, []);
     assert.equal(featuredRes.status, 200);
-    assert.deepEqual(projectFilters, [{}, { isFeatured: true }]);
+    assert.equal(currentProjectsRes.status, 200);
+    assert.deepEqual(projectFilters, [
+      {},
+      { isFeatured: true },
+      { status: { $in: [/^Ongoing$/i, /^Completed$/i] } },
+    ]);
     assert.equal(servRes.status, 200);
     assert.deepEqual(servRes.body.data, []);
   });

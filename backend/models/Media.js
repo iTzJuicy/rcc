@@ -42,4 +42,6 @@ const mediaSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+mediaSchema.index({ createdAt: -1 });
+
 export default mongoose.models.Media || mongoose.model("Media", mediaSchema);

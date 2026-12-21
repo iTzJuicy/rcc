@@ -9,6 +9,7 @@ const About = lazy(() => import("../pages/About/About"));
 const Services = lazy(() => import("../pages/Services/Services"));
 const ServiceDetails = lazy(() => import("../pages/Services/ServiceDetails"));
 const Projects = lazy(() => import("../pages/Projects/Projects"));
+const UpcomingStayTuned = lazy(() => import("../pages/Projects/UpcomingStayTuned"));
 const ProjectDetails = lazy(() => import("../pages/Projects/ProjectDetails"));
 const Expertise = lazy(() => import("../pages/Expertise/Expertise"));
 const Process = lazy(() => import("../pages/Process/Process"));
@@ -103,6 +104,7 @@ export default function AppRoutes() {
             <Route path="/services/:slug" element={<ServiceDetails />} />
 
             <Route path="/projects" element={<Projects />} />
+            <Route path="/projects/upcoming/:slug" element={<UpcomingStayTuned />} />
             <Route path="/projects/:slug" element={<ProjectDetails />} />
 
             <Route path="/expertise" element={<Expertise />} />

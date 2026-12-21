@@ -43,8 +43,7 @@ test.describe("RCC Infrastructure public smoke tests", () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/");
 
-    await expect(page.locator(".preloader-p3-word")).toBeVisible();
-    await expect(page.locator(".preloader-p3-rule")).toBeVisible();
+    await expect(page.locator(".preloader-rcc-logo-upper")).toBeVisible();
     await expect(page.locator(".preloader-overlay")).toBeHidden({ timeout: 5000 });
   });
 
@@ -288,7 +287,9 @@ test.describe("RCC Infrastructure public smoke tests", () => {
     );
 
     await page.goto("/projects");
-    await expect(page.locator(".projects-grid .project-card")).toHaveCount(6);
+    await expect(
+      page.locator(".projects-page:not(.projects-upcoming-section) .projects-grid .project-card")
+    ).toHaveCount(6);
     await expect(page.getByText(/Showing 1–6 of 15 projects/)).toHaveCount(0);
     await page.getByRole("button", { name: "Ongoing" }).click();
     await expect(

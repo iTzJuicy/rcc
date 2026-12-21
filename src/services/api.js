@@ -182,6 +182,12 @@ async function request(endpoint, options = {}) {
         "Content-Type": "application/json",
         ...fetchOptions.headers,
       };
+      if (endpoint.startsWith("/admin") || endpoint.startsWith("/auth")) {
+        const token = localStorage.getItem("rcc_admin_token");
+        if (token && !headers.Authorization) {
+          headers.Authorization = `Bearer ${token}`;
+        }
+      }
       if (fetchOptions.body instanceof FormData) {
         delete headers["Content-Type"];
       }
@@ -195,7 +201,8 @@ async function request(endpoint, options = {}) {
       try {
         const response = await fetchWithRetry(url, config, timeoutMs);
 
-        if (response.status === 401 && endpoint.startsWith("/admin")) {
+        if (response.status === 401 && (endpoint.startsWith("/admin") || endpoint === "/auth/profile")) {
+          localStorage.removeItem("rcc_admin_token");
           localStorage.removeItem("rcc_admin_user");
           if (
             window.location.pathname.startsWith("/admin") &&
@@ -396,10 +403,17 @@ export const api = {
   // ==========================================
 
   async adminLogin(email, password) {
-    return request("/auth/login", {
+    const res = await request("/auth/login", {
       method: "POST",
       body: JSON.stringify({ email, password }),
     });
+    if (res?.token) {
+      localStorage.setItem("rcc_admin_token", res.token);
+    }
+    if (res?.user) {
+      localStorage.setItem("rcc_admin_user", JSON.stringify(res.user));
+    }
+    return res;
   },
 
   async adminLogout() {
@@ -408,6 +422,7 @@ export const api = {
     } catch (error) {
       console.error("Could not confirm server logout.", error);
     } finally {
+      localStorage.removeItem("rcc_admin_token");
       localStorage.removeItem("rcc_admin_user");
     }
   },
