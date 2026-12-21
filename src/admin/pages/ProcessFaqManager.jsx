@@ -295,11 +295,11 @@ export default function ProcessFaqManager() {
             <div className="admin-card-body admin-grid-2-col">
               <div className="admin-form-group">
                 <label>Question</label>
-                <input value={faq.question} maxLength={90} onChange={(e) => setFaqs((prev) => prev.map((item, faqIndex) => faqIndex === index ? { ...item, question: e.target.value } : item))} required />
+                <input value={faq.question} maxLength={160} onChange={(e) => setFaqs((prev) => prev.map((item, faqIndex) => faqIndex === index ? { ...item, question: e.target.value } : item))} required />
               </div>
               <div className="admin-form-group">
                 <label>Answer</label>
-                <textarea rows={3} value={faq.answer} maxLength={280} onChange={(e) => setFaqs((prev) => prev.map((item, faqIndex) => faqIndex === index ? { ...item, answer: e.target.value } : item))} required />
+                <textarea rows={3} value={faq.answer} maxLength={600} onChange={(e) => setFaqs((prev) => prev.map((item, faqIndex) => faqIndex === index ? { ...item, answer: e.target.value } : item))} required />
               </div>
             </div>
           </div>

@@ -134,10 +134,10 @@ export default function AboutContentManager() {
                 type="text"
                 value={form.title}
                 onChange={handleChange}
-                maxLength={45}
+                maxLength={80}
                 required
               />
-              <CharCounter current={form.title.length} max={45} />
+              <CharCounter current={form.title.length} max={80} />
             </div>
 
             <div className="admin-form-group">
@@ -150,10 +150,10 @@ export default function AboutContentManager() {
                 rows={5}
                 value={form.description}
                 onChange={handleChange}
-                maxLength={600}
+                maxLength={1200}
                 required
               />
-              <CharCounter current={form.description.length} max={600} />
+              <CharCounter current={form.description.length} max={1200} />
             </div>
           </div>
         </div>
@@ -180,10 +180,10 @@ export default function AboutContentManager() {
                 rows={3}
                 value={form.vision}
                 onChange={handleChange}
-                maxLength={220}
+                maxLength={500}
                 required
               />
-              <CharCounter current={form.vision.length} max={220} />
+              <CharCounter current={form.vision.length} max={500} />
             </div>
 
             <div className="admin-form-group">
@@ -196,10 +196,10 @@ export default function AboutContentManager() {
                 rows={3}
                 value={form.mission}
                 onChange={handleChange}
-                maxLength={220}
+                maxLength={500}
                 required
               />
-              <CharCounter current={form.mission.length} max={220} />
+              <CharCounter current={form.mission.length} max={500} />
             </div>
           </div>
         </div>
@@ -246,10 +246,10 @@ export default function AboutContentManager() {
                       type="text"
                       value={val.title}
                       onChange={(e) => handleValueChange(idx, "title", e.target.value)}
-                      maxLength={28}
+                      maxLength={60}
                       required
                     />
-                    <CharCounter current={val.title.length} max={28} />
+                    <CharCounter current={val.title.length} max={60} />
                   </div>
 
                   <div className="admin-form-group">
@@ -258,10 +258,10 @@ export default function AboutContentManager() {
                       rows={3}
                       value={val.description}
                       onChange={(e) => handleValueChange(idx, "description", e.target.value)}
-                      maxLength={120}
+                      maxLength={300}
                       required
                     />
-                    <CharCounter current={val.description.length} max={120} />
+                    <CharCounter current={val.description.length} max={300} />
                   </div>
                 </div>
               ))}

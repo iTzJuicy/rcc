@@ -345,11 +345,11 @@ export default function ProjectEdit() {
                   type="text"
                   value={form.title}
                   onChange={handleChange}
-                  maxLength={60}
+                  maxLength={100}
                   placeholder="e.g. Skyline Luxury Heights"
                   required
                 />
-                <CharCounter current={form.title.length} max={60} />
+                <CharCounter current={form.title.length} max={100} />
               </div>
 
               <div className="admin-form-group">
@@ -461,11 +461,11 @@ export default function ProjectEdit() {
                 rows={3}
                 value={form.description}
                 onChange={handleChange}
-                maxLength={160}
+                maxLength={400}
                 placeholder="High-level overview displayed on the portfolio and home cards..."
                 required
               />
-              <CharCounter current={form.description.length} max={160} />
+              <CharCounter current={form.description.length} max={400} />
             </div>
 
             <div className="admin-form-group">
@@ -478,10 +478,10 @@ export default function ProjectEdit() {
                 rows={6}
                 value={form.fullDescription}
                 onChange={handleChange}
-                maxLength={1200}
+                maxLength={3000}
                 placeholder="Full technical brief including structural foundation, architectural finishes, amenities, and delivery..."
               />
-              <CharCounter current={form.fullDescription.length} max={1200} />
+              <CharCounter current={form.fullDescription.length} max={3000} />
             </div>
 
             <div className="admin-form-row-toggles">

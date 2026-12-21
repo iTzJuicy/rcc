@@ -222,10 +222,10 @@ export default function HomeContentManager() {
                 rows={3}
                 value={form.heroDescription}
                 onChange={handleChange}
-                maxLength={160}
+                maxLength={320}
                 required
               />
-              <CharCounter current={form.heroDescription.length} max={160} />
+              <CharCounter current={form.heroDescription.length} max={320} />
             </div>
 
             <div className="admin-form-group">
@@ -268,10 +268,10 @@ export default function HomeContentManager() {
                 type="text"
                 value={form.aboutTitle}
                 onChange={handleChange}
-                maxLength={45}
+                maxLength={120}
                 required
               />
-              <CharCounter current={form.aboutTitle.length} max={45} />
+              <CharCounter current={form.aboutTitle.length} max={120} />
             </div>
 
             <div className="admin-form-group">
@@ -284,10 +284,10 @@ export default function HomeContentManager() {
                 rows={4}
                 value={form.aboutDescription}
                 onChange={handleChange}
-                maxLength={300}
+                maxLength={700}
                 required
               />
-              <CharCounter current={form.aboutDescription.length} max={300} />
+              <CharCounter current={form.aboutDescription.length} max={700} />
             </div>
           </div>
         </div>
@@ -316,21 +316,21 @@ export default function HomeContentManager() {
             <div className="admin-grid-2-col">
               <div className="admin-form-group">
                 <label htmlFor="servicesTitle">Services Heading</label>
-                <textarea id="servicesTitle" name="servicesTitle" rows={3} value={form.servicesTitle} onChange={handleChange} maxLength={80} />
+                <textarea id="servicesTitle" name="servicesTitle" rows={3} value={form.servicesTitle} onChange={handleChange} maxLength={120} />
               </div>
               <div className="admin-form-group">
                 <label htmlFor="featuredProjectsTitle">Featured Projects Heading</label>
-                <textarea id="featuredProjectsTitle" name="featuredProjectsTitle" rows={3} value={form.featuredProjectsTitle} onChange={handleChange} maxLength={80} />
+                <textarea id="featuredProjectsTitle" name="featuredProjectsTitle" rows={3} value={form.featuredProjectsTitle} onChange={handleChange} maxLength={120} />
               </div>
             </div>
             <div className="admin-grid-2-col">
               <div className="admin-form-group">
                 <label htmlFor="servicesDescription">Services Description</label>
-                <textarea id="servicesDescription" name="servicesDescription" rows={3} value={form.servicesDescription} onChange={handleChange} maxLength={240} />
+                <textarea id="servicesDescription" name="servicesDescription" rows={3} value={form.servicesDescription} onChange={handleChange} maxLength={500} />
               </div>
               <div className="admin-form-group">
                 <label htmlFor="featuredProjectsDescription">Featured Projects Description</label>
-                <textarea id="featuredProjectsDescription" name="featuredProjectsDescription" rows={3} value={form.featuredProjectsDescription} onChange={handleChange} maxLength={240} />
+                <textarea id="featuredProjectsDescription" name="featuredProjectsDescription" rows={3} value={form.featuredProjectsDescription} onChange={handleChange} maxLength={500} />
               </div>
             </div>
           </div>
@@ -360,11 +360,11 @@ export default function HomeContentManager() {
             <div className="admin-grid-2-col">
               <div className="admin-form-group">
                 <label htmlFor="whyChooseTitle">Why Choose Heading</label>
-                <textarea id="whyChooseTitle" name="whyChooseTitle" rows={3} value={form.whyChooseTitle} onChange={handleChange} maxLength={80} />
+                <textarea id="whyChooseTitle" name="whyChooseTitle" rows={3} value={form.whyChooseTitle} onChange={handleChange} maxLength={120} />
               </div>
               <div className="admin-form-group">
                 <label htmlFor="whyChooseDescription">Why Choose Description</label>
-                <textarea id="whyChooseDescription" name="whyChooseDescription" rows={3} value={form.whyChooseDescription} onChange={handleChange} maxLength={240} />
+                <textarea id="whyChooseDescription" name="whyChooseDescription" rows={3} value={form.whyChooseDescription} onChange={handleChange} maxLength={500} />
               </div>
             </div>
             <div className="admin-grid-2-col">
@@ -374,12 +374,12 @@ export default function HomeContentManager() {
               </div>
               <div className="admin-form-group">
                 <label htmlFor="processTitle">Process Heading</label>
-                <textarea id="processTitle" name="processTitle" rows={2} value={form.processTitle} onChange={handleChange} maxLength={80} />
+                <textarea id="processTitle" name="processTitle" rows={2} value={form.processTitle} onChange={handleChange} maxLength={120} />
               </div>
             </div>
             <div className="admin-form-group">
               <label htmlFor="processDescription">Process Description</label>
-              <textarea id="processDescription" name="processDescription" rows={2} value={form.processDescription} onChange={handleChange} maxLength={240} />
+              <textarea id="processDescription" name="processDescription" rows={2} value={form.processDescription} onChange={handleChange} maxLength={500} />
             </div>
           </div>
         </div>

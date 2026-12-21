@@ -231,11 +231,11 @@ export default function ServiceEdit() {
                   type="text"
                   value={form.title}
                   onChange={handleChange}
-                  maxLength={60}
+                  maxLength={100}
                   placeholder="e.g. Residential Building Construction"
                   required
                 />
-                <CharCounter current={form.title.length} max={60} />
+                <CharCounter current={form.title.length} max={100} />
               </div>
 
               <div className="admin-form-group">
@@ -262,11 +262,11 @@ export default function ServiceEdit() {
                 rows={3}
                 value={form.shortDescription}
                 onChange={handleChange}
-                maxLength={160}
+                maxLength={400}
                 placeholder="Brief summary displayed on the home page and services catalog cards..."
                 required
               />
-              <CharCounter current={form.shortDescription.length} max={160} />
+              <CharCounter current={form.shortDescription.length} max={400} />
             </div>
 
             <div className="admin-form-group">
@@ -279,10 +279,10 @@ export default function ServiceEdit() {
                 rows={6}
                 value={form.longDescription}
                 onChange={handleChange}
-                maxLength={1200}
+                maxLength={3000}
                 placeholder="In-depth explanation of scope, methodology, structural standards, and client deliverables..."
               />
-              <CharCounter current={form.longDescription.length} max={1200} />
+              <CharCounter current={form.longDescription.length} max={3000} />
             </div>
 
             <div className="admin-form-row-toggles">

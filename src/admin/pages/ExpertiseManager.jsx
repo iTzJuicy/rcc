@@ -213,11 +213,11 @@ export default function ExpertiseManager() {
               <div className="admin-card-body">
                 <div className="admin-form-group">
                   <label>Title</label>
-                  <input value={item.title} maxLength={35} onChange={(e) => updateItem(index, "title", e.target.value)} required />
+                  <input value={item.title} maxLength={80} onChange={(e) => updateItem(index, "title", e.target.value)} required />
                 </div>
                 <div className="admin-form-group">
                   <label>Description</label>
-                  <textarea rows={4} value={item.description} maxLength={800} onChange={(e) => updateItem(index, "description", e.target.value)} required />
+                  <textarea rows={4} value={item.description} maxLength={1500} onChange={(e) => updateItem(index, "description", e.target.value)} required />
                 </div>
               </div>
             </div>
