@@ -2730,15 +2730,11 @@
   width: 36px;
   height: 36px;
   flex-shrink: 0;
-  border: 1px solid rgba(11, 22, 38, .4);
+  border: 1px solid var(--red);
   border-radius: 50%;
-  background: transparent;
-  color: var(--navy);
+  background: var(--red);
+  color: #fff;
   cursor: pointer;
-  transition:
-    background .2s,
-    color .2s,
-    border-color .2s;
 }
 
 .testimonial-control:hover {
