@@ -35,7 +35,21 @@ export default function Projects() {
   const [categoryChips, setCategoryChips] = useState(["All"]);
   const [reloadKey, setReloadKey] = useState(0);
 
+  const showStayTunedPage =
+    !error &&
+    activeCategory === "All" &&
+    activeStatus === "All" &&
+    !searchTerm.trim() &&
+    totalPages >= 1;
+  const displayTotalPages = showStayTunedPage ? totalPages + 1 : totalPages;
+  const isStayTunedPage = showStayTunedPage && currentPage === totalPages + 1;
+
   useEffect(() => {
+    if (isStayTunedPage) {
+      setLoading(false);
+      return undefined;
+    }
+
     let active = true;
     setLoading(true);
     setError("");
@@ -66,7 +80,7 @@ export default function Projects() {
     return () => {
       active = false;
     };
-  }, [activeCategory, activeStatus, currentPage, reloadKey, searchTerm]);
+  }, [activeCategory, activeStatus, currentPage, isStayTunedPage, reloadKey, searchTerm]);
 
   useEffect(() => {
     let active = true;
@@ -234,15 +248,27 @@ export default function Projects() {
                 Try Again
               </button>
             </div>
-          ) : projectList.length > 0 ? (
+          ) : isStayTunedPage ? (
             <>
-              <div className="projects-grid">
-                {projectList.map((project) => (
-                  <ProjectCard key={project.id || project.slug} project={project} />
-                ))}
+              <div className="projects-stay-tuned-page" role="status">
+                <p className="projects-stay-tuned-eyebrow">More Coming Soon</p>
+                <h3>Stay <span>Tuned</span></h3>
+                <p>
+                  We are actively building and planning new residential and commercial developments across Mangaluru. Check back soon for our latest completed projects.
+                </p>
+                <div className="projects-stay-tuned-actions">
+                  <button
+                    type="button"
+                    className="btn"
+                    onClick={() => setCurrentPage(totalPages)}
+                  >
+                    <Icon name="arrowLeft" size={16} />
+                    <span>Back to Projects</span>
+                  </button>
+                </div>
               </div>
 
-              {totalPages > 1 && (
+              {displayTotalPages > 1 && (
                 <nav className="projects-pagination" aria-label="Project pages">
                   <div className="projects-pagination-controls">
                     <button
@@ -252,11 +278,41 @@ export default function Projects() {
                     >
                       Previous
                     </button>
-                    <span aria-current="page">Page {currentPage} of {totalPages}</span>
+                    <span aria-current="page">Page {currentPage} of {displayTotalPages}</span>
                     <button
                       type="button"
                       onClick={() => setCurrentPage((page) => page + 1)}
-                      disabled={currentPage >= totalPages}
+                      disabled={currentPage >= displayTotalPages}
+                    >
+                      Next
+                    </button>
+                  </div>
+                </nav>
+              )}
+            </>
+          ) : projectList.length > 0 ? (
+            <>
+              <div className="projects-grid">
+                {projectList.map((project) => (
+                  <ProjectCard key={project.id || project.slug} project={project} />
+                ))}
+              </div>
+
+              {displayTotalPages > 1 && (
+                <nav className="projects-pagination" aria-label="Project pages">
+                  <div className="projects-pagination-controls">
+                    <button
+                      type="button"
+                      onClick={() => setCurrentPage((page) => page - 1)}
+                      disabled={currentPage === 1}
+                    >
+                      Previous
+                    </button>
+                    <span aria-current="page">Page {currentPage} of {displayTotalPages}</span>
+                    <button
+                      type="button"
+                      onClick={() => setCurrentPage((page) => page + 1)}
+                      disabled={currentPage >= displayTotalPages}
                     >
                       Next
                     </button>

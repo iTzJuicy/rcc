@@ -230,6 +230,50 @@
   cursor: not-allowed;
 }
 
+.projects-stay-tuned-page {
+  max-width: 640px;
+  margin: 12px auto 0;
+  padding: 56px 32px;
+  border: 1px dashed rgba(11, 22, 38, 0.22);
+  border-radius: 14px;
+  background: var(--cream, #f8f5ef);
+  text-align: center;
+}
+
+.projects-stay-tuned-eyebrow {
+  margin: 0 0 12px;
+  color: var(--red);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.projects-stay-tuned-page h3 {
+  margin: 0 0 14px;
+  color: var(--navy);
+  font-size: clamp(28px, 3.2vw, 40px);
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.projects-stay-tuned-page h3 span {
+  color: var(--red);
+}
+
+.projects-stay-tuned-page > p:not(.projects-stay-tuned-eyebrow) {
+  max-width: 480px;
+  margin: 0 auto 26px;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.75;
+}
+
+.projects-stay-tuned-actions {
+  display: flex;
+  justify-content: center;
+}
+
 .project-card-status {
   display: inline-flex;
   align-items: center;

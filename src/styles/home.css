@@ -2465,9 +2465,9 @@
   position: relative;
   z-index: 1;
   display: grid;
-  grid-template-columns: minmax(220px, .9fr) minmax(0, 410px) minmax(0, 1fr);
+  grid-template-columns: minmax(210px, 270px) minmax(0, 1fr);
   align-items: center;
-  gap: 48px;
+  gap: 44px;
 }
 
 .testimonials-preview-heading {
@@ -2488,14 +2488,44 @@
   font-size: clamp(32px, 3.6vw, 50px);
 }
 
-.testimonials-swiper {
+.testimonials-slider-shell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
   width: 100%;
-  max-width: 426px;
+}
+
+.testimonials-swiper {
+  flex: 1 1 auto;
+  width: 100%;
+  max-width: none;
   min-width: 0;
   padding: 16px 8px;
   margin: -16px -8px;
   overflow: hidden;
   user-select: none;
+}
+
+.testimonial-side-control {
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgba(255, 255, 255, .45);
+  background: rgba(6, 27, 36, .72);
+  color: #fff;
+  backdrop-filter: blur(6px);
+  z-index: 2;
+}
+
+.testimonial-side-control:hover {
+  border-color: var(--red);
+  background: var(--red);
+  color: #fff;
+}
+
+.testimonials-swiper .testimonial-controls {
+  display: none;
 }
 
 .testimonials-swiper .swiper-wrapper {
@@ -2589,7 +2619,7 @@
   grid-template-columns: 36px minmax(0, 1fr);
   gap: 12px;
   width: 100%;
-  max-width: 410px;
+  max-width: none;
   min-height: 290px;
   min-width: 0;
   padding: 34px 28px 26px 24px;
@@ -2710,8 +2740,17 @@
   }
 
   .testimonials-preview-container {
-    grid-template-columns: minmax(190px, .8fr) minmax(0, 380px) minmax(0, .5fr);
-    gap: 30px;
+    grid-template-columns: minmax(175px, 220px) minmax(0, 1fr);
+    gap: 28px;
+  }
+
+  .testimonials-slider-shell {
+    gap: 12px;
+  }
+
+  .testimonial-side-control {
+    width: 38px;
+    height: 38px;
   }
 
   .testimonials-preview-image {
@@ -2751,6 +2790,18 @@
   .testimonials-preview-container {
     grid-template-columns: minmax(0, 1fr);
     gap: 26px;
+  }
+
+  .testimonials-slider-shell {
+    display: block;
+  }
+
+  .testimonial-side-control {
+    display: none;
+  }
+
+  .testimonials-swiper .testimonial-controls {
+    display: flex;
   }
 
   .testimonials-preview-heading h2 {

@@ -57,12 +57,22 @@ export default function TestimonialsPreview() {
       slidesPerView: 1,
       spaceBetween: 24,
       grabCursor: true,
-      loop: items.length > 1,
+      loop: items.length > 2,
       speed: 450,
       preventClicks: true,
       preventClicksPropagation: true,
       autoHeight: false,
       watchOverflow: true,
+      breakpoints: {
+        821: {
+          slidesPerView: Math.min(2, items.length || 1),
+          spaceBetween: 24,
+        },
+        1200: {
+          slidesPerView: Math.min(2, items.length || 1),
+          spaceBetween: 28,
+        },
+      },
     });
 
     const handleContainerClick = (e) => {
@@ -130,8 +140,20 @@ export default function TestimonialsPreview() {
           </h2>
         </div>
 
-        {/* Swiper Slider Wrapper (Design unchanged) */}
-        <div className="swiper testimonials-swiper" ref={containerRef}>
+        <div className="testimonials-slider-shell">
+          {!loading && !loadError && items.length > 1 && (
+            <button
+              type="button"
+              className="testimonial-control testimonial-side-control testimonial-side-control--prev"
+              onClick={handlePrev}
+              aria-label="Previous testimonial"
+            >
+              <Icon name="arrowLeft" size={18} />
+            </button>
+          )}
+
+          {/* Swiper Slider Wrapper */}
+          <div className="swiper testimonials-swiper" ref={containerRef}>
           {loadError ? (
             <p role="alert">Testimonials are temporarily unavailable.</p>
           ) : loading ? (
@@ -230,6 +252,18 @@ export default function TestimonialsPreview() {
               </div>
             ))}
           </div>
+          )}
+          </div>
+
+          {!loading && !loadError && items.length > 1 && (
+            <button
+              type="button"
+              className="testimonial-control testimonial-side-control testimonial-side-control--next"
+              onClick={handleNext}
+              aria-label="Next testimonial"
+            >
+              <Icon name="arrowRight" size={18} />
+            </button>
           )}
         </div>
       </Container>
