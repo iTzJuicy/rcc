@@ -15,7 +15,7 @@ const router = express.Router();
 
 router.use((req, res, next) => {
   if (req.method === "GET") {
-    res.setHeader("Cache-Control", "public, max-age=60, s-maxage=120, stale-while-revalidate=300");
+    res.setHeader("Cache-Control", "public, max-age=0, must-revalidate");
   }
   next();
 });
