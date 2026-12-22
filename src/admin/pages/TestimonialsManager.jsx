@@ -311,10 +311,12 @@ export default function TestimonialsManager() {
                   id="testimonialText"
                   rows={4}
                   value={formData.text}
+                  maxLength={350}
                   onChange={(e) => setFormData({ ...formData, text: e.target.value })}
                   placeholder="What did the client say about RCC Infrastructure's service and delivery?"
                   required
                 />
+                <div className="admin-input-hint">{formData.text.length}/350 characters</div>
               </div>
 
               {/* PHOTO UPLOADER */}

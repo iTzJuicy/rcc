@@ -6,16 +6,19 @@ const testimonialSchema = new mongoose.Schema(
       type: String,
       required: [true, "Client name is required"],
       trim: true,
+      maxlength: [80, "Client name cannot exceed 80 characters"],
     },
     location: {
       type: String,
       default: "Mangalore",
       trim: true,
+      maxlength: [60, "Location cannot exceed 60 characters"],
     },
     role: {
       type: String,
       default: "Client",
       trim: true,
+      maxlength: [60, "Role cannot exceed 60 characters"],
     },
     rating: {
       type: Number,
@@ -27,10 +30,12 @@ const testimonialSchema = new mongoose.Schema(
       type: String,
       required: [true, "Testimonial text is required"],
       trim: true,
+      maxlength: [350, "Testimonial text cannot exceed 350 characters"],
     },
     quote: {
       type: String,
       trim: true,
+      maxlength: [350, "Testimonial quote cannot exceed 350 characters"],
     },
     photo: {
       type: String,

@@ -2511,9 +2511,9 @@
 .testimonial-side-control {
   width: 44px;
   height: 44px;
-  border: 1px solid rgba(11, 22, 38, .12);
-  background: #fff;
-  color: var(--navy);
+  border: 1px solid var(--red);
+  background: var(--red);
+  color: #fff;
   box-shadow: 0 6px 20px rgba(0, 0, 0, .28);
   z-index: 2;
 }
@@ -2670,6 +2670,7 @@
   color: #45515a;
   font-size: 14px;
   line-height: 1.85;
+  overflow-wrap: break-word;
 }
 
 .testimonial-card-footer {
