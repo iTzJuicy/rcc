@@ -57,7 +57,7 @@ export default function TestimonialsPreview() {
       slidesPerView: 1,
       spaceBetween: 24,
       grabCursor: true,
-      loop: items.length > 2,
+      loop: items.length > 3,
       speed: 450,
       preventClicks: true,
       preventClicksPropagation: true,
@@ -66,11 +66,11 @@ export default function TestimonialsPreview() {
       breakpoints: {
         821: {
           slidesPerView: Math.min(2, items.length || 1),
-          spaceBetween: 24,
+          spaceBetween: 20,
         },
         1200: {
-          slidesPerView: Math.min(2, items.length || 1),
-          spaceBetween: 28,
+          slidesPerView: Math.min(3, items.length || 1),
+          spaceBetween: 20,
         },
       },
     });
