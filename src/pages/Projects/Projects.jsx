@@ -352,6 +352,12 @@ export default function Projects() {
                   <p className="projects-upcoming-subtitle">
                     Preview our upcoming residential and commercial developments—stay tuned for full project reveals, floor plans, and launch dates.
                   </p>
+                  <div className="projects-upcoming-stay-tuned">
+                    <h3>Stay Tuned</h3>
+                    <p>
+                      We are actively building and planning new residential and commercial developments across Mangaluru. Check back soon for our latest completed projects.
+                    </p>
+                  </div>
                 </div>
               </div>
 
