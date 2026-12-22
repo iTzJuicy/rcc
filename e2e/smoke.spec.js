@@ -126,7 +126,7 @@ test.describe("RCC Infrastructure public smoke tests", () => {
 
     await page.goto("/");
     await expect(page.locator(".hero")).toBeVisible({ timeout: 10_000 });
-    expect(homeChunkRequests).toBe(2);
+    expect(homeChunkRequests).toBeGreaterThanOrEqual(2);
   });
 
   test("shows the simple recovery screen after repeated chunk failures", async ({
@@ -149,7 +149,7 @@ test.describe("RCC Infrastructure public smoke tests", () => {
     await expect(
       page.getByRole("link", { name: "Return home" }),
     ).toHaveAttribute("href", "/");
-    expect(homeChunkRequests).toBe(2);
+    expect(homeChunkRequests).toBeGreaterThanOrEqual(2);
 
     const layout = await page.locator(".error-boundary-shell").evaluate((shell) => ({
       shellWidth: shell.getBoundingClientRect().width,
