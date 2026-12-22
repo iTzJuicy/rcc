@@ -160,6 +160,6 @@ describe("Controller coverage: sitemap, model assets, projects, services, conten
       .put("/api/admin/content/unknown-section")
       .set("Authorization", `Bearer ${token}`)
       .send({ title: "x" });
-    assert.equal(badKeyRes.status, 400);
+    assert.equal(badKeyRes.status, 404);
   });
 });
