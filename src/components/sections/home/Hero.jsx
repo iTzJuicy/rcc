@@ -92,11 +92,10 @@ export default function Hero() {
           className="hero-content"
           style={loading ? { opacity: 0 } : { opacity: 1, transition: "opacity 0.2s ease" }}
         >
-          <p className="eyebrow hero-eyebrow hero-load-item">
-            RCC INFRASTRUCTURE
-          </p>
-
           <h1 className="hero-safe-heading hero-load-item">
+            <span className="eyebrow hero-eyebrow hero-h1-eyebrow">
+              RCC INFRASTRUCTURE
+            </span>
             {renderFormattedHeading(rawHeading)}
           </h1>
 

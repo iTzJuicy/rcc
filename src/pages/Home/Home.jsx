@@ -60,12 +60,23 @@ export default function Home() {
   const { content } = useSiteContent();
   const homeSeo = content?.pageSeo?.home || {};
 
+  const siteOrigin = import.meta.env.VITE_SITE_URL || "https://www.rccinfrastructure.in";
+  const websiteSchema = {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: "RCC Infrastructure",
+    alternateName: ["RCC Infrastructure Mangaluru", "RCC Infrastructure Mangalore"],
+    url: `${siteOrigin}/`,
+  };
+
   return (
     <div className="home-page-wrapper">
       <SEO
-        title={homeSeo.metaTitle || "Home"}
-        description={homeSeo.metaDescription || "RCC Infrastructure delivers construction and development solutions across Mangaluru."}
+        title={homeSeo.metaTitle || "RCC Infrastructure | Construction Company & Builders in Mangaluru"}
+        description={homeSeo.metaDescription || "RCC Infrastructure is a trusted construction company in Mangaluru, Karnataka specializing in residential homes, commercial complexes, apartments, and turnkey civil engineering."}
         ogImage={homeSeo.ogImage}
+        canonicalUrl={`${siteOrigin}/`}
+        jsonLd={websiteSchema}
       />
       <Hero />
       <Impact />

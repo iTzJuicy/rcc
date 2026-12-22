@@ -106,6 +106,36 @@ function withMetadata(template, { title, description, image, route, siteUrl }) {
   html = existingCanonical.test(html)
     ? html.replace(existingCanonical, canonicalTag)
     : html.replace("</head>", `    ${canonicalTag}\n  </head>`);
+
+  if (route === "/" && siteOrigin) {
+    const schema = JSON.stringify([
+      {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        name: "RCC Infrastructure",
+        alternateName: ["RCC Infrastructure Mangaluru", "RCC Infrastructure Mangalore"],
+        url: `${siteOrigin}/`,
+      },
+      {
+        "@context": "https://schema.org",
+        "@type": "ConstructionBusiness",
+        name: "RCC Infrastructure",
+        url: `${siteOrigin}/`,
+        logo: `${siteOrigin}/favicon-512.png`,
+        description,
+        address: {
+          "@type": "PostalAddress",
+          addressLocality: "Mangaluru",
+          addressRegion: "Karnataka",
+          addressCountry: "IN",
+        },
+      },
+    ]);
+    const schemaTag = `<script type="application/ld+json" data-seo-jsonld="true">${schema}</script>`;
+    html = /<script[^>]*data-seo-jsonld="true"[^>]*>[\s\S]*?<\/script>/i.test(html)
+      ? html.replace(/<script[^>]*data-seo-jsonld="true"[^>]*>[\s\S]*?<\/script>/i, schemaTag)
+      : html.replace("</head>", `    ${schemaTag}\n  </head>`);
+  }
   return html;
 }
 
@@ -152,7 +182,7 @@ async function prerender() {
   const template = await fs.readFile(path.join(dist, "index.html"), "utf8");
   const originalTitle = template.match(/<title>([\s\S]*?)<\/title>/i)?.[1] || "Website";
   const brand = originalTitle.includes(" | ") ? originalTitle.split(" | ")[0] : originalTitle;
-  const siteUrl = process.env.VITE_SITE_URL || "";
+  const siteUrl = process.env.VITE_SITE_URL || "https://www.rccinfrastructure.in";
   const apiData = await fetchPrerenderContent(absoluteApiBase());
   const pageSeo = apiData?.content?.pageSeo || {};
 
