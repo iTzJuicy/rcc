@@ -144,7 +144,7 @@
       rgba(5, 43, 79, 0.91) 50%,
       rgba(3, 22, 49, 0.82) 100%
     ),
-    url("/images/vision-mission-bg.jpeg");
+    url("/images/vision-mission-bg.webp");
 
   background-size: cover;
   background-position: center 45%;

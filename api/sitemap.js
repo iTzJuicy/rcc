@@ -1,5 +1,5 @@
 export default async function handler(_request, response) {
-  const backendUrl = process.env.BACKEND_API_URL;
+  const backendUrl = process.env.BACKEND_API_URL || "https://rcc-gwef.onrender.com";
   if (!backendUrl) {
     return response.status(503).send("Sitemap proxy is not configured.");
   }

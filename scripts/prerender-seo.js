@@ -145,28 +145,39 @@ function routeHtmlPath(route) {
 
 async function fetchPrerenderContent(apiBase) {
   if (!apiBase) return null;
-  const [contentResponse, servicesResponse, projectsResponse] = await Promise.all([
-    fetch(`${apiBase}/public/content`),
-    fetch(`${apiBase}/public/services`),
-    fetch(`${apiBase}/public/projects`),
-  ]);
-  if (![contentResponse, servicesResponse, projectsResponse].every((response) => response.ok)) {
-    throw new Error("Could not load content from the configured prerender API.");
+  try {
+    const signal = AbortSignal.timeout(20_000);
+    const [contentResponse, servicesResponse, projectsResponse] = await Promise.all([
+      fetch(`${apiBase}/public/content`, { signal }),
+      fetch(`${apiBase}/public/services`, { signal }),
+      fetch(`${apiBase}/public/projects?limit=200`, { signal }),
+    ]);
+    if (![contentResponse, servicesResponse, projectsResponse].every((response) => response.ok)) {
+      console.warn("[SEO] Prerender API returned non-OK status; continuing with static routes only.");
+      return null;
+    }
+    const [content, services, projects] = await Promise.all([
+      contentResponse.json(),
+      servicesResponse.json(),
+      projectsResponse.json(),
+    ]);
+    return {
+      content: content?.data || {},
+      services: Array.isArray(services?.data) ? services.data : [],
+      projects: Array.isArray(projects?.data) ? projects.data : [],
+    };
+  } catch (error) {
+    console.warn(`[SEO] Could not fetch dynamic records from ${apiBase}: ${error.message}. Continuing with static routes.`);
+    return null;
   }
-  const [content, services, projects] = await Promise.all([
-    contentResponse.json(),
-    servicesResponse.json(),
-    projectsResponse.json(),
-  ]);
-  return {
-    content: content?.data || {},
-    services: Array.isArray(services?.data) ? services.data : [],
-    projects: Array.isArray(projects?.data) ? projects.data : [],
-  };
 }
 
 function absoluteApiBase() {
-  const configured = process.env.PRERENDER_API_URL;
+  if (process.env.SKIP_PRERENDER_API === "true") return null;
+  const configured =
+    process.env.PRERENDER_API_URL ||
+    process.env.VITE_API_BASE_URL ||
+    "https://rcc-gwef.onrender.com/api";
   if (!configured || !/^https?:\/\//i.test(configured)) return null;
   return configured.replace(/\/+$/, "");
 }
@@ -231,7 +242,25 @@ async function prerender() {
     }
   }
 
-  console.log(`[SEO] Generated crawler-readable metadata for ${staticPages.length} static routes${apiData ? " and available content records" : ""}.`);
+  // Generate a dedicated 404.html with noindex so Vercel serves genuine HTTP 404 for unknown routes
+  let notFoundHtml = template.replace(
+    /<title>[\s\S]*?<\/title>/i,
+    `<title>Page Not Found | ${escapeHtml(brand)}</title>`
+  );
+  notFoundHtml = replaceMeta(notFoundHtml, "name", "robots", "noindex, nofollow");
+  notFoundHtml = replaceMeta(
+    notFoundHtml,
+    "name",
+    "description",
+    "The page you are looking for could not be found on RCC Infrastructure."
+  );
+  await fs.writeFile(path.join(dist, "404.html"), notFoundHtml, "utf8");
+
+  const dynamicCount = apiData ? apiData.services.length + apiData.projects.length : 0;
+  console.log(
+    `[SEO] Generated crawler-readable metadata for ${staticPages.length} static routes` +
+      `${apiData ? ` and ${dynamicCount} dynamic routes` : ""} (+ 404.html).`
+  );
 }
 
 prerender().catch((error) => {

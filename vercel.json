@@ -44,7 +44,23 @@
       "destination": "/terms-and-conditions/index.html"
     },
     {
-      "source": "/((?!api|.*\\..*).*)",
+      "source": "/services/:slug",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/projects/upcoming/:slug",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/projects/:slug",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/admin",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/admin/:path*",
       "destination": "/index.html"
     }
   ],

@@ -389,7 +389,7 @@ html {
       rgba(11, 22, 38, 0.9),
       rgba(11, 22, 38, 0.78)
     ),
-    url("/images/vision-mission-bg.jpeg");
+    url("/images/vision-mission-bg.webp");
   background-position: center;
   background-size: cover;
   background-repeat: no-repeat;

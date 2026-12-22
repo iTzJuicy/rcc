@@ -19,7 +19,7 @@ test.describe("RCC Infrastructure public smoke tests", () => {
     expect(titleFrom(aboutHtml)).toMatch(/About/i);
     expect(titleFrom(servicesHtml)).toMatch(/Services/i);
     expect(titleFrom(aboutHtml)).not.toBe(titleFrom(servicesHtml));
-    expect(aboutHtml).toContain('rel="canonical" href="/about"');
+    expect(aboutHtml).toContain('rel="canonical" href="https://www.rccinfrastructure.in/about"');
   });
 
   test("preloader completes and SVG uses unclipped meet aspect ratio", async ({
